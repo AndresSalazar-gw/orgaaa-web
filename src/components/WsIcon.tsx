@@ -20,7 +20,7 @@ const st = stylex.create({
     placeItems: 'center',
     fontSize: '13px',
     fontWeight: 700,
-    background: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     flex: 'none',
   },
   // .wsico.xs
@@ -35,7 +35,8 @@ const st = stylex.create({
     borderWidth: '1px',
     borderStyle: 'dashed',
     borderColor: 'rgba(255, 255, 255, 0.3)',
-    background: 'none',
+    backgroundColor: 'transparent',
+    backgroundImage: 'none',
   },
   // Cuando hay color de workspace: fondo = color, texto negro (como en la versión sin React)
   painted: (c: string) => ({

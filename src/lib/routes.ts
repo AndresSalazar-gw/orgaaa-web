@@ -1,14 +1,18 @@
 /* =========================================================
    ORGAAA · RUTAS
    Cada pantalla es una ruta de Next.js: /hoy, /semana, /orga…
-   guard() protege rutas: sin sesión → bienvenida; sin onboarding → intro.
+   guard() protege rutas: sin sesión → bienvenida; con sesión no vuelve al login; sin onboarding → intro.
    go() navega desde cualquier lugar (también desde acciones fuera de React).
    ========================================================= */
 import { S } from '@/state/store';
 import { UI, closeAll, setUI } from '@/state/ui';
 
 // Pantallas de entrada (antes de iniciar sesión).
-export const ENTRY = ['bienvenida', 'iniciar-sesion', 'registro', 'google', 'intro', 'crear-perfil'] as const;
+export const ENTRY = ['bienvenida', 'iniciar-sesion', 'registro', 'sso-callback', 'intro', 'crear-perfil'] as const;
+// Pantallas que no tienen sentido con la sesión abierta.
+const SIGNED_OUT_ONLY: readonly string[] = ['bienvenida', 'iniciar-sesion', 'registro'];
+// Onboarding: solo con la sesión abierta.
+const ONBOARDING: readonly string[] = ['intro', 'crear-perfil'];
 // Pantallas de la app (con barra lateral).
 export const APP = [
   'hoy',
@@ -38,7 +42,8 @@ export const isApp = (r: string): r is AppRoute => (APP as readonly string[]).in
 export function guard(r: string): RouteName {
   const s = S();
   if (!isEntry(r) && !isApp(r)) r = s.authed ? 'hoy' : 'bienvenida';
-  if (isApp(r) && !s.authed) r = 'bienvenida';
+  if ((isApp(r) || ONBOARDING.includes(r)) && !s.authed) r = 'bienvenida';
+  if (s.authed && SIGNED_OUT_ONLY.includes(r)) r = 'hoy';
   if (isApp(r) && !s.onboarded) r = 'intro';
   if (r === 'nuevo-workspace' && !s.nw) r = 'cuenta';
   return r as RouteName;

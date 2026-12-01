@@ -27,12 +27,12 @@ const st = stylex.create({
     width: '6px',
     height: '6px',
     borderRadius: '50%',
-    background: colors.fa,
+    backgroundColor: colors.fa,
     display: 'block',
   },
   // .dotai.on i
   dotOn: {
-    background: '#6ee7a0',
+    backgroundColor: '#6ee7a0',
     boxShadow: '0 0 10px #6ee7a0',
   },
 });

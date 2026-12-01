@@ -1,9 +1,10 @@
 /* =========================================================
    ORGAAA · ACCIONES DE ENTRADA
-   loginGoogle, googlePick, intro, crear perfil y submit de login/registro.
+   Intro y crear perfil. El login/registro real vive en Clerk (IniciarSesion, Registro).
    setopt vive en @/state/actions (setOpt).
    ========================================================= */
 import { coachStart } from '@/chrome/coach';
+import { markOnboarded } from '@/lib/auth';
 import { userName } from '@/lib/core';
 import { go } from '@/lib/routes';
 import { S, setS } from '@/state/store';
@@ -30,28 +31,6 @@ export function capName(): void {
   setS((s) => {
     s.profile.name = s.profile.name.trim();
   });
-}
-
-// loginGoogle() entra de una (ya onboarded) con el correo de Andrea si no hay uno.
-export function loginGoogle(): void {
-  setS((s) => {
-    s.authed = true;
-    s.onboarded = true;
-    if (!s.profile.email) s.profile.email = 'andrea.m@gmail.com';
-  });
-  toast('Hola de nuevo ✳');
-  go('hoy');
-}
-
-// googlePick() toma nombre y correo de la cuenta simulada y arranca la intro.
-export function googlePick(n: string, m: string): void {
-  setS((s) => {
-    s.authed = true;
-    s.profile.name = n.split(' ')[0];
-    s.profile.email = m;
-    s.introI = 0;
-  });
-  go('intro');
 }
 
 // introNext() pasa a la pestaña siguiente o a Crear perfil.
@@ -137,52 +116,10 @@ export function pfFuente(k: string): void {
 export function pfDone(): void {
   capName();
   setS((s) => {
-    s.authed = true;
     s.onboarded = true;
   });
+  markOnboarded();
   toast(`Bienvenid@, ${userName()} ✳`);
   go('hoy');
   if (!S().coachDone) setTimeout(coachStart, 700);
-}
-
-// submitLogin() valida correo/clave (mensajes tal cual) y entra a Hoy.
-export function submitLogin(email: string, pass: string): void {
-  if (!/\S+@\S+\.\S+/.test(email)) {
-    toast('Revisá tu correo');
-    return;
-  }
-  if (pass.length < 6) {
-    toast('Contraseña: mín. 6');
-    return;
-  }
-  setS((s) => {
-    s.profile.email = email.trim();
-    s.authed = true;
-    s.onboarded = true;
-  });
-  toast('Hola de nuevo ✳');
-  go('hoy');
-}
-
-// submitRegistro() valida nombre/correo/clave y arranca la intro.
-export function submitRegistro(name: string, email: string, pass: string): void {
-  if (!name.trim()) {
-    toast('¿Cómo te llamás?');
-    return;
-  }
-  if (!/\S+@\S+\.\S+/.test(email)) {
-    toast('Revisá tu correo');
-    return;
-  }
-  if (pass.length < 6) {
-    toast('Contraseña: mín. 6');
-    return;
-  }
-  setS((s) => {
-    s.profile.name = name.trim();
-    s.profile.email = email.trim();
-    s.authed = true;
-    s.introI = 0;
-  });
-  go('intro');
 }

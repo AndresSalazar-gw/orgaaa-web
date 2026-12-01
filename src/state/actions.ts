@@ -3,6 +3,7 @@
    Lo que hacían done/focus/moveTo/sim y el mapa A de app.js, sin nodos DOM.
    setS guarda; React redibuja. Toasts copiados tal cual de la versión sin React.
    ========================================================= */
+import { signOutClerk } from '@/lib/auth';
 import { classify, findT, learn, nowStr, openT, uid, wsName, type ClassifyResult } from '@/lib/core';
 import { SIM } from '@/lib/data';
 import { go } from '@/lib/routes';
@@ -242,17 +243,19 @@ export function setOpt(k: string): void {
   });
 }
 
-// logout() cierra sesión y vuelve a la bienvenida.
+// logout() cierra sesión (también en Clerk) y vuelve a la bienvenida.
 export function logout(): void {
   setS((d) => {
     d.authed = false;
   });
+  void signOutClerk();
   go('bienvenida');
 }
 
-// reset() vuelve a la demo desde cero.
+// reset() vuelve a la demo desde cero (y cierra la sesión de Clerk).
 export function reset(): void {
   resetS();
+  void signOutClerk();
   go('bienvenida');
 }
 
