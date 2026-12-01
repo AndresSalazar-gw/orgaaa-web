@@ -38,7 +38,7 @@ const st = stylex.create({
   },
   // .closing .chk — naranja lleno mientras se tacha
   filled: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     borderColor: {
       default: colors.orange,
       ':hover': colors.orange,

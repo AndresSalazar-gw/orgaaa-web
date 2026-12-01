@@ -33,7 +33,9 @@ export const fonts = stylex.defineVars({
 // Vidrio (glassmorphism).
 export const glass = stylex.defineVars({
   bg: 'linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035) 60%)',
-  border: '1px solid rgba(255, 255, 255, 0.13)',
+  // Color del borde del vidrio. Usalo con borderWidth: '1px' y borderStyle: 'solid'
+  // (StyleX descarta el atajo `border`, igual que `background`).
+  borderColor: 'rgba(255, 255, 255, 0.13)',
   shadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 50px -20px rgba(0, 0, 0, 0.6)',
   blur: 'blur(26px) saturate(150%)',
 });
