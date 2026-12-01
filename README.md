@@ -2,59 +2,63 @@
 
 ORGAAA junta los pendientes que te llegan por WhatsApp, Slack, Google Calendar y Notion, los ordena con IA y te dice **cómo empezar** cada uno.
 
-Este repo tiene el prototipo funcional de la versión web. Es HTML, CSS y JavaScript sin dependencias ni build.
+Este repo tiene el prototipo funcional de la versión web, hecho con **Next.js + React + TypeScript + StyleX**.
 
 ## Cómo correrlo
 
-- Abrí `index.html` con **Live Server** en VS Code.
-- También funciona abriendo el archivo directo en el navegador.
-- Los datos se guardan en `localStorage`. Para empezar de cero: **Cuenta → Reiniciar demo**.
+```bash
+npm install
+npm run dev        # abre http://localhost:3000
+```
+
+- `npm run build` compila para producción · `npm start` sirve lo compilado.
+- `npm run typecheck` revisa los tipos · `npm test` monta todas las pantallas y falla si alguna explota.
+- Los datos se guardan en `localStorage` (clave `orgaaa_web_v1`). Para empezar de cero: **Cuenta → Reiniciar demo** o **☰ Pantallas → Empezar desde cero**.
+- Hey Orga habla con Claude desde el servidor (`app/api/orga/route.ts`). Creá un archivo `.env.local` con `ANTHROPIC_API_KEY=...` para probarlo en local. Sin clave, Orga responde con su cerebro de respaldo (palabras clave).
 
 ## Para entender el código
 
-Leé `GUIA-DEL-CODIGO.md`: explica cómo funciona la app y qué concepto se usa en cada archivo. Dentro de los `.js`, cada función tiene un comentario `//` que dice qué hace.
+Leé `GUIA-DEL-CODIGO.md`: explica cómo funciona la app y qué concepto se usa en cada archivo. Cada función y componente tiene un comentario `//` que dice qué hace.
 
 ## Estructura
 
 ```
-index.html            entrada; carga CSS y JS en orden
-css/
-  tokens.css          colores, fuentes y radios  ← branding cambia SOLO esto
-  base.css            reset, vidrio, botones, chips, capas flotantes
-  entry.css           bienvenida, login, registro, intro, crear perfil
-  app.css             barra lateral, Daily, Orga, Cuenta
-  responsive.css      tablet y celular
-js/
-  data.js             datos de ejemplo y textos fijos
-  core.js             estado, utilidades y clasificador de workspaces
-  sketch.js           tachones a mano (rough.js)
-  views-entry.js      pantallas de entrada
-  views-daily.js      Hoy, Semana, Kanban, Libreta, detalle de tarea
-  views-orga.js       Talk with Orga
-  voz.js              "Hey Orga": escucha, entiende y responde con voz
-  views-cuenta.js     Cuenta, Resumen, Progreso, Recap, Conexiones, Widgets, Plan, Nuevo workspace
-  app.js              rutas, acciones, IA y temporizador
+app/                      rutas de Next.js (una carpeta = una pantalla)
+  layout.tsx              fuentes, íconos, metadatos y <Providers>
+  globals.css             reset mínimo + directiva @stylex
+  (entry)/…               bienvenida, iniciar-sesion, registro, google, intro, crear-perfil
+  (app)/…                 hoy, semana, orga, cuenta, resumen, progreso, conexiones, widgets, plan, recap, nuevo-workspace
+  api/orga/route.ts       cerebro de Hey Orga en el servidor (Claude)
+src/
+  state/                  estado guardado (store.ts), estado de pantalla (ui.ts), acciones, IA
+  lib/                    datos de ejemplo, utilidades, rutas, íconos, voz, tachones (rough.js)
+  styles/                 tokens.stylex.ts ← branding cambia SOLO esto · media.stylex.ts · ui.ts (botones, chips…)
+  components/             piezas chicas: Logo, Sq, Av, Ring, Chk… y sketch/ (tachones)
+  chrome/                 barra lateral, fondo, isla, toast, panel, modal, tutorial
+  screens/                entry/ · daily/ · orga/ · cuenta/
+public/                   íconos y manifest (web app instalable)
+tests/                    prueba de humo de todas las pantallas
 ```
 
 ## Flujo
 
 ```
-Bienvenido
+Bienvenida
 ├── Iniciar sesión ─────────────────────────────► Daily
 └── Registrarte → Google → Intro (4) → Crear perfil (4) → Daily
 
 App (barra lateral en escritorio, barra inferior en celular)
 ├── Daily ── Hoy | Semana · vistas Tarjetas / Kanban / Libreta
-├── Hey Orga (⌘K)
+├── Hey Orga (⌘K · ⌘J prende el micrófono)
 └── Cuenta ── perfil y workspaces · Resumen diario · Tu progreso · Tu Recap
               · Conexiones · Widgets · Tu plan · + Nuevo workspace
 ```
 
-Cada pantalla tiene su ruta con `#`: `#bienvenida`, `#hoy`, `#semana`, `#orga`, `#cuenta`, `#resumen`, `#progreso`, `#recap`, `#conexiones`, `#widgets`, `#plan`, `#nuevo-workspace`.
+Cada pantalla tiene su ruta: `/bienvenida`, `/hoy`, `/semana`, `/orga`, `/cuenta`, `/resumen`, `/progreso`, `/recap`, `/conexiones`, `/widgets`, `/plan`, `/nuevo-workspace`. Los links viejos con `#` (por ejemplo `/#hoy`) siguen funcionando.
 
 ## Cómo decide Orga el workspace
 
-Suma señales de cada workspace:
+Suma señales de cada workspace (`classify()` en `src/lib/core.ts`):
 
 | Señal | Peso |
 |---|---|
@@ -65,21 +69,22 @@ Suma señales de cada workspace:
 - 3 o más: asigna solo.
 - 1 o 2: asigna y deja corregir.
 - 0: pregunta "¿Dónde va?".
-- Cuando corregís, Orga agrega esa persona o canal a las reglas (`learn()` en `core.js`).
+- Cuando corregís, Orga agrega esa persona o canal a las reglas (`learn()`).
 
 ## Qué es real y qué es demo
 
 | Parte | Estado |
 |---|---|
 | Flujo, pantallas, workspaces, kanban, foco de 10 min | Funciona |
-| IA (ordenar, consejos, Hey Orga) | Real solo dentro de Claude; afuera usa respuestas de ejemplo |
+| Hey Orga | Real con `ANTHROPIC_API_KEY` en el servidor; si no, respuestas de respaldo |
+| Consejos y "Reordenar" con IA | Real solo dentro de Claude; afuera usa respuestas de ejemplo |
 | Conexiones (WhatsApp, Calendar, Slack, Notion) | Simuladas; muestran la pantalla de permisos |
 | Login y registro | Simulados, sin servidor |
 
 ## Publicar en Netlify
 
-1. En Netlify: **Add new site → Import from GitHub** y elegí este repo.
-2. Build command: vacío. Publish directory: `.`
+1. En Netlify: **Add new site → Import from GitHub** y elegí este repo. Netlify detecta Next.js solo (`netlify.toml` ya trae el comando de build).
+2. En **Site settings → Environment variables** agregá `ANTHROPIC_API_KEY`.
 3. Cada push a `main` se publica solo.
 
 ## Trabajo en equipo
@@ -90,6 +95,7 @@ Cada integrante trabaja en una rama, hace commit y abre un pull request:
 git pull
 git checkout -b nombre/cambio
 # … cambios …
+npm run typecheck && npm test
 git add .
 git commit -m "Describe el cambio"
 git push -u origin nombre/cambio
