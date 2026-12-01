@@ -1,0 +1,25 @@
+/* ORGAAA · CSS GLOBAL MÍNIMO
+   Solo reset y lo que StyleX no puede expresar (selectores globales).
+   Todo lo demás vive en StyleX junto a cada componente. */
+/* La capa "reset" se declara PRIMERO: así tiene la prioridad más baja y StyleX (sus capas priority1…9) siempre le gana. */
+@layer reset;
+@stylex;
+
+@layer reset {
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font-geist), 'Geist', Inter, system-ui, sans-serif;
+    background: #050505;
+    color: #f5f5f7;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  input, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid #ef7a35; outline-offset: 2px; }
+  ::selection { background: #ef7a35; color: #111; }
+}

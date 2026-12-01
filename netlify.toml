@@ -1,9 +1,8 @@
+# Netlify detecta Next.js y usa su runtime oficial (@netlify/plugin-nextjs).
+# La API de Hey Orga vive en app/api/orga/route.ts y necesita ANTHROPIC_API_KEY en las variables de entorno.
 [build]
-  publish = "."
-
-# Carpeta de las funciones del servidor (Hey Orga habla con Claude desde aquí).
-[functions]
-  directory = "netlify/functions"
+  command = "npm run build"
+  publish = ".next"
 
 # El manifest de la web app se sirve con su tipo correcto para que Orga se pueda instalar.
 [[headers]]

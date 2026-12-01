@@ -3,3 +3,9 @@ node_modules/
 .vscode/
 *.log
 _zip/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+.netlify/
+.build-*/

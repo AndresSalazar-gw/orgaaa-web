@@ -1,0 +1,497 @@
+/* =========================================================
+   ORGAAA · ESTILOS DE ENTRADA
+   Traducción de css/ de la versión sin React: entry.css (salvo el wrapper .entry)
+   + reglas de bienvenida en base.css (860px) y split/circ en responsive.css (860px).
+   ========================================================= */
+import * as stylex from '@stylexjs/stylex';
+import { colors, fonts } from '@/styles/tokens.stylex';
+import { MQ } from '@/styles/media.stylex';
+
+export const st = stylex.create({
+  /* ——— Bienvenida ——— */
+  welcome: {
+    position: 'relative',
+    minHeight: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    textAlign: 'center',
+    padding: '90px 24px 70px',
+    overflow: 'hidden',
+    background: '#050505',
+    color: colors.tx,
+  },
+  // .welcome.opt-b
+  welcomeB: {
+    background: colors.orange,
+    color: '#111',
+  },
+  top: {
+    position: 'absolute',
+    top: '22px',
+    left: '28px',
+    right: '28px',
+    display: 'flex',
+    justifyContent: { default: 'space-between', [MQ.phone]: 'center' },
+    alignItems: 'center',
+    fontSize: '14px',
+    fontWeight: 600,
+  },
+  optsw: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+    padding: '4px 4px 4px 14px',
+    borderRadius: '99px',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  optswB: {
+    borderColor: 'rgba(0, 0, 0, 0.2)',
+  },
+  // .optsw .label (no usamos ui.label: acá hereda color y va más opaco)
+  optswLabel: {
+    marginRight: '6px',
+    color: 'inherit',
+    opacity: 0.55,
+  },
+  optBtn: {
+    padding: '7px 13px',
+    borderRadius: '99px',
+    fontSize: '12.5px',
+    fontWeight: 600,
+    opacity: 0.6,
+  },
+  optBtnOn: {
+    opacity: 1,
+    background: colors.tx,
+    color: '#111',
+  },
+  optBtnOnB: {
+    background: '#111',
+    color: colors.orange,
+  },
+  toplink: {
+    opacity: { default: 0.8, ':hover': 1 },
+    display: { [MQ.phone]: 'none' },
+  },
+  // .welcome.opt-a .logo.huge
+  logoA: {
+    color: colors.orange,
+  },
+  // .welcome.opt-c .logo.huge
+  logoC: {
+    color: '#0a0a0a',
+  },
+  claim: {
+    fontSize: 'clamp(19px, 2vw, 24px)',
+    fontWeight: 400,
+    letterSpacing: '-0.02em',
+    marginTop: '34px',
+    color: colors.mu,
+  },
+  claimB: {
+    color: 'rgba(0, 0, 0, 0.55)',
+  },
+  claimC: {
+    marginTop: 'clamp(50px, 7vw, 96px)',
+  },
+  claimInk: {
+    color: colors.tx,
+  },
+  claimInkB: {
+    color: '#111',
+  },
+  acts: {
+    display: 'flex',
+    gap: '10px',
+    marginTop: '40px',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  actBtn: {
+    minWidth: '190px',
+  },
+  ghost: {
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.28)',
+    borderRadius: '99px',
+    padding: '15px 22px',
+    fontWeight: 600,
+    fontSize: '15px',
+    minWidth: '190px',
+    backgroundColor: { ':hover': 'rgba(255, 255, 255, 0.06)' },
+  },
+  ghostB: {
+    borderColor: 'rgba(0, 0, 0, 0.4)',
+    backgroundColor: { ':hover': 'rgba(0, 0, 0, 0.06)' },
+  },
+  foot: {
+    position: 'absolute',
+    bottom: '24px',
+    fontSize: '12.5px',
+    opacity: 0.45,
+  },
+
+  /* ——— Split / lado de marca / formulario ——— */
+  split: {
+    display: 'grid',
+    gridTemplateColumns: { default: 'minmax(0, 1fr) minmax(0, 1fr)', [MQ.phone]: '1fr' },
+    minHeight: '100vh',
+  },
+  brandside: {
+    position: 'relative',
+    padding: '30px 40px 40px',
+    display: 'flex',
+    flexDirection: 'column',
+    overflow: 'hidden',
+    background: '#0a0a0a',
+    color: colors.tx,
+    borderRightWidth: '1px',
+    borderRightStyle: 'solid',
+    borderRightColor: colors.line,
+    minHeight: { [MQ.phone]: '220px' },
+  },
+  brandsideB: {
+    background: colors.orange,
+    color: '#111',
+    borderRightWidth: 0,
+  },
+  logoBrand: {
+    color: colors.orange,
+  },
+  logoBrandB: {
+    color: '#111',
+  },
+  big: {
+    marginTop: 'auto',
+    fontFamily: fonts.cond,
+    fontWeight: 900,
+    fontSize: { default: 'clamp(56px, 7vw, 100px)', [MQ.phone]: '56px' },
+    lineHeight: 0.86,
+    textTransform: 'uppercase',
+    position: 'relative',
+  },
+  bigSpan: {
+    fontWeight: 500,
+    color: colors.mu,
+  },
+  bigSpanB: {
+    color: 'rgba(0, 0, 0, 0.5)',
+  },
+  brandP: {
+    marginTop: '18px',
+    fontSize: '15px',
+    maxWidth: '360px',
+    position: 'relative',
+    color: colors.mu,
+  },
+  brandPB: {
+    color: 'rgba(0, 0, 0, 0.65)',
+  },
+  formside: {
+    position: 'relative',
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: { default: 'center', [MQ.phone]: 'flex-start' },
+    padding: { default: '40px clamp(24px, 6vw, 96px)', [MQ.phone]: '28px 22px 40px' },
+  },
+  inner: {
+    width: '100%',
+    maxWidth: '440px',
+    margin: '0 auto',
+  },
+  back: {
+    position: { default: 'absolute', [MQ.phone]: 'static' },
+    top: '24px',
+    left: '24px',
+    marginBottom: { default: 0, [MQ.phone]: '12px' },
+  },
+  formH1: {
+    marginBottom: '26px',
+  },
+  stack: {
+    display: 'grid',
+    gap: '10px',
+  },
+  or: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    color: colors.fa,
+    fontSize: '12px',
+    margin: '18px 0',
+  },
+  orLine: {
+    flex: 1,
+    height: '1px',
+    background: colors.line,
+  },
+  gbtnGoogle: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '10px',
+    width: '100%',
+    padding: '14px',
+    borderRadius: '99px',
+    backgroundColor: {
+      default: 'rgba(255, 255, 255, 0.06)',
+      ':hover': 'rgba(255, 255, 255, 0.12)',
+    },
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    fontWeight: 600,
+    fontSize: '15px',
+  },
+  gbtnGoogleIcon: {
+    width: '18px',
+    height: '18px',
+  },
+  switch: {
+    marginTop: '22px',
+    fontSize: '14px',
+    color: colors.mu,
+    textAlign: 'center',
+  },
+  switchBtn: {
+    color: '#fff',
+    fontWeight: 600,
+    textDecoration: 'underline',
+    textUnderlineOffset: '3px',
+  },
+
+  /* ——— Google: cuentas ——— */
+  gacc: {
+    padding: '10px',
+  },
+  gaccLabel: {
+    padding: '6px 14px 8px',
+  },
+  accrow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '14px',
+    width: '100%',
+    padding: '14px',
+    borderRadius: '18px',
+    transition: 'background 0.15s',
+    textAlign: 'left',
+    backgroundColor: { ':hover': 'rgba(255, 255, 255, 0.08)' },
+  },
+  accGrow: {
+    flex: 1,
+  },
+  accArrow: {
+    width: '18px',
+    height: '18px',
+    color: colors.mu,
+  },
+  accAvOrange: {
+    backgroundColor: '#EF7A35',
+    width: '40px',
+    height: '40px',
+    fontSize: '15px',
+  },
+  accAvPlus: {
+    width: '40px',
+    height: '40px',
+    borderRadius: '50%',
+    display: 'grid',
+    placeItems: 'center',
+    fontSize: '12px',
+    fontWeight: 700,
+    flex: 'none',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    color: '#fff',
+  },
+  perm: {
+    marginTop: '18px',
+    display: 'grid',
+    gap: '8px',
+  },
+  permItem: {
+    display: 'flex',
+    gap: '10px',
+    alignItems: 'center',
+    fontSize: '13.5px',
+    color: colors.mu,
+  },
+  permCheck: {
+    color: colors.orange,
+    fontWeight: 700,
+  },
+  fineLeft: {
+    textAlign: 'left',
+  },
+
+  /* ——— Intro ——— */
+  artside: {
+    position: 'relative',
+    display: 'grid',
+    placeItems: 'center',
+    padding: { default: '40px', [MQ.phone]: '24px' },
+    borderRightWidth: { default: '1px', [MQ.phone]: '0' },
+    borderRightStyle: 'solid',
+    borderRightColor: colors.line,
+    borderBottomWidth: { default: '0', [MQ.phone]: '1px' },
+    borderBottomStyle: 'solid',
+    borderBottomColor: colors.line,
+    overflow: 'hidden',
+  },
+  stage: {
+    width: { default: 'min(460px, 90%)', [MQ.phone]: 'min(320px, 90%)' },
+    aspectRatio: 1,
+    borderRadius: '40px',
+    display: 'grid',
+    placeItems: 'center',
+    position: 'relative',
+  },
+  dots4: {
+    display: 'flex',
+    gap: '6px',
+  },
+  dot: {
+    width: '6px',
+    height: '6px',
+    borderRadius: '99px',
+    background: colors.fa,
+    transition: 'all 0.3s',
+  },
+  dotOn: {
+    width: '22px',
+    background: '#fff',
+  },
+  introTop: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: '40px',
+  },
+  introEn: {
+    fontSize: '15px',
+    color: colors.mu,
+    marginTop: '16px',
+  },
+  introActs: {
+    display: 'flex',
+    gap: '10px',
+    marginTop: '40px',
+  },
+  ibLg: {
+    width: '52px',
+    height: '52px',
+  },
+  flex1: {
+    flex: 1,
+  },
+  skip: {
+    fontSize: '14px',
+    color: { default: colors.mu, ':hover': '#fff' },
+  },
+
+  /* ——— Crear perfil ——— */
+  qwrap: {
+    minHeight: '100vh',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    padding: '28px 24px 40px',
+  },
+  qtop: {
+    width: '100%',
+    maxWidth: '640px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  qbar: {
+    width: '100%',
+    maxWidth: '640px',
+    height: '3px',
+    borderRadius: '3px',
+    background: 'rgba(255, 255, 255, 0.1)',
+    marginTop: '18px',
+    overflow: 'hidden',
+  },
+  qbarFill: (pct: number) => ({
+    display: 'block',
+    height: '100%',
+    background: colors.orange,
+    transition: 'width 0.4s',
+    width: `${pct}%`,
+  }),
+  qbody: {
+    width: '100%',
+    maxWidth: '640px',
+    marginTop: '8vh',
+  },
+  qH1: {
+    marginBottom: '28px',
+  },
+  qlab: {
+    fontSize: '13px',
+    color: colors.mu,
+    margin: '26px 2px 12px',
+    display: 'flex',
+    gap: '8px',
+    alignItems: 'center',
+  },
+  qfoot: {
+    width: '100%',
+    maxWidth: '640px',
+    display: 'flex',
+    justifyContent: 'flex-start',
+    gap: '10px',
+    marginTop: '40px',
+  },
+  pfBtn: {
+    minWidth: '220px',
+  },
+  pname: {
+    maxWidth: '420px',
+  },
+  circles: {
+    display: 'flex',
+    gap: '14px',
+    flexWrap: 'wrap',
+  },
+  circ: {
+    width: { default: '138px', [MQ.phone]: '104px' },
+    height: { default: '138px', [MQ.phone]: '104px' },
+    borderRadius: '50%',
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '10px',
+    fontSize: { default: '15px', [MQ.phone]: '14px' },
+    fontWeight: 500,
+    transition: 'all 0.2s',
+    transform: { ':hover': 'translateY(-2px)' },
+  },
+  circOn: {
+    background: '#fff',
+    color: '#111',
+  },
+  // .entry .sq — monocromo en la entrada
+  sqEntry: {
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    color: colors.tx,
+  },
+  // .entry .circ.on .sq
+  sqEntryOn: {
+    backgroundColor: '#111',
+    color: '#fff',
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: '#111',
+  },
+});

@@ -1,46 +1,57 @@
 # Guía del código de ORGAAA
 
-Este archivo explica qué hace cada parte del código y qué concepto de programación web se usa en cada lugar. Dentro de los archivos `.js`, los comentarios `//` explican cada función.
+Este archivo explica qué hace cada parte del código y qué concepto de programación web se usa en cada lugar. Dentro de los archivos, los comentarios `//` explican cada función y componente.
 
 ## Cómo está armada la app
 
-1. `index.html` carga los estilos (CSS) y los scripts (JS) en orden.
-2. `data.js` trae los datos de ejemplo. `core.js` guarda el estado en `S`.
-3. Cada pantalla es una función dentro de `V` (por ejemplo `V.hoy`) que devuelve HTML como texto.
-4. `render()` en `app.js` dibuja la pantalla actual con los datos de `S`.
-5. Cada botón tiene `data-a="acción"`. Al tocarlo, `app.js` busca esa acción en el objeto `A`, cambia `S`, guarda con `save()` y vuelve a llamar a `render()`.
+1. **Next.js** arma una ruta por carpeta en `app/` (por ejemplo `app/(app)/hoy/page.tsx` es `/hoy`). Cada `page.tsx` solo dibuja una pantalla de `src/screens/`.
+2. `src/chrome/Providers.tsx` arranca todo: lee lo guardado en `localStorage`, aplica `guard()` (sin sesión → bienvenida) y monta las capas globales (`Chrome.tsx`).
+3. El estado guardado vive en `src/state/store.ts` (`S`). El de pantalla (toast, panel, modal, isla…) en `src/state/ui.ts`.
+4. Cada pantalla es un **componente de React** que lee el estado con `useS(s => …)` y se vuelve a dibujar sola cuando ese pedazo cambia.
+5. Cada botón llama una **acción** (`src/state/actions.ts` o el `actions.ts` de su pantalla), que cambia el estado con `setS(…)`.
 
 ```
-clic en un botón → A.accion() → cambia S → save() → render() → pantalla nueva
+clic → onClick → acción → setS(cambio) → se guarda en localStorage → React redibuja lo que cambió
 ```
 
 ## Conceptos y dónde están
 
 | Concepto | Dónde verlo |
 |---|---|
-| HTML semántico (`main`, `nav`, `aside`, `form`) | `index.html`, `shell()` en `app.js` |
-| Variables CSS (custom properties) | `css/tokens.css` y su uso con `var(--orange)` |
-| Flexbox | `.bar`, `.row`, `.chiprow` en `css/app.css` |
-| CSS Grid | `.shell`, `.daily`, `.weekgrid`, `.kan` en `css/app.css` |
-| Diseño responsive (media queries) | `css/responsive.css` |
-| Animaciones y transiciones CSS | `@keyframes` en `css/base.css` y `css/app.css` |
-| Glassmorphism (`backdrop-filter`) | `.glass` en `css/base.css` |
-| Selección del DOM | `$` y `$$` en `js/core.js` |
-| Template literals (HTML con `${}`) | todas las funciones `V.*` |
-| Arreglos: `map`, `filter`, `find`, `sort`, `some` | `vis()`, `openT()` en `core.js`; `kanban()` en `views-daily.js` |
-| Objetos | `S`, `SRC`, `CONNECT` en `data.js` |
-| Eventos y delegación de eventos | `document.addEventListener('click', …)` en `app.js` |
-| Formularios y validación | evento `submit` en `app.js` |
-| Arrastrar y soltar (Drag and Drop) | Kanban, al final de `app.js` |
-| `localStorage` y JSON | `save()` en `core.js` |
-| Rutas con `#hash` | `go()` y `guard()` en `app.js` |
-| Temporizadores (`setInterval`, `setTimeout`) | `tick()` y `sim()` en `app.js` |
-| Promesas y `async/await` | `advice()`, `reorg()`, `processText()` en `app.js` |
-| Expresiones regulares (regex) | `localParse()` en `views-orga.js` |
-| Web Speech API (voz: oído y boca) | `js/voz.js` (`oir()`, `hablar()`, `responder()`) |
-| SVG y dibujo con una librería (rough.js) | `js/sketch.js` |
-| Seguridad básica (escapar texto) | `esc()` en `core.js` |
-| Lógica de negocio: clasificador por puntaje | `classify()` y `learn()` en `core.js` |
+| Rutas con archivos (App Router de Next.js) | carpeta `app/` |
+| Grupos de rutas y layouts compartidos | `app/(entry)/layout.tsx`, `app/(app)/layout.tsx` |
+| Componentes y props | `src/components/*` (por ejemplo `<Sq k="wa" size="xs" />`) |
+| TypeScript: tipos e interfaces | `src/state/types.ts` (`AppState`, `Task`, `Workspace`) |
+| Estado global con un "store" y `useSyncExternalStore` | `src/state/createStore.ts` |
+| Inmutabilidad con immer | `setS((s) => { s.tasks.push(t) })` en `src/state/*.ts` |
+| Hooks: `useState`, `useEffect`, `useRef` | pantallas en `src/screens/*`, `src/chrome/Chrome.tsx` |
+| Hook propio | `useNow()` en `src/lib/clock.ts` (redibuja cada segundo) |
+| Estilos con StyleX (`stylex.create`, `stylex.props`) | todos los `.styles.ts` y componentes |
+| Variables de diseño (tokens) | `src/styles/tokens.stylex.ts` (`colors.orange`) |
+| Diseño responsive (media queries) | `MQ.phone` en `src/styles/media.stylex.ts` |
+| Animaciones (`stylex.keyframes`) | cada `.styles.ts` (por ejemplo `cmIn` en `src/screens/orga/orga.styles.ts`) |
+| Glassmorphism (`backdropFilter`) | `ui.glass` en `src/styles/ui.ts` |
+| Arreglos: `map`, `filter`, `find`, `sort`, `some` | `vis()`, `openT()` en `src/lib/core.ts` |
+| Formularios controlados y validación | `src/screens/entry/IniciarSesion.tsx`, `Registro.tsx` |
+| Arrastrar y soltar (Drag and Drop) | `src/screens/daily/kanban.tsx` |
+| `localStorage` y JSON | `src/state/store.ts` |
+| Temporizadores (`setInterval`, `setTimeout`) | `src/chrome/Chrome.tsx`, `done()` y `sim()` en `src/state/actions.ts` |
+| Promesas, `async/await` y `fetch` | `src/state/ai.ts`, `preguntarAClaude()` en `src/lib/voz.ts` |
+| API en el servidor (Route Handler) | `app/api/orga/route.ts` |
+| Expresiones regulares (regex) | `src/screens/orga/chat.ts` |
+| Web Speech API (voz: oído y boca) | `src/lib/voz.ts` (`oir()`, `hablar()`, `responder()`) |
+| SVG y dibujo con una librería (rough.js) | `src/lib/sketch.ts` y `src/components/sketch/` |
+| Seguridad: React escapa el texto solo | todo JSX (nunca `dangerouslySetInnerHTML` con texto del usuario) |
+| Lógica de negocio: clasificador por puntaje | `classify()` y `learn()` en `src/lib/core.ts` |
+| Pruebas automáticas | `tests/screens.test.tsx` (Vitest + Testing Library) |
+
+## Reglas de StyleX que conviene saber
+
+- Los estilos se escriben al lado del componente con `stylex.create({...})` y se aplican con `{...stylex.props(st.a, on && st.on)}`.
+- No hay selectores descendientes (`.row .t`): cada elemento lleva su propio estilo. Para "cuando el padre tiene hover" se usa `stylex.when.ancestor(':hover')`.
+- Las media queries van dentro de cada propiedad: `padding: { default: '24px', [MQ.phone]: '16px' }`.
+- Un `stylex.keyframes()` tiene que declararse en el mismo archivo donde se usa.
+- El único CSS global es `app/globals.css` (reset).
 
 ## Archivos por persona
 
@@ -48,6 +59,6 @@ Para que no choquen los cambios, cada persona trabaja en archivos distintos:
 
 | Persona | Archivos |
 |---|---|
-| Andrés (flujo y funcionalidad) | `js/*.js` |
-| Chris (branding) | `css/tokens.css`, `css/entry.css` |
-| John (branding) | logo y textos de la intro (`js/data.js`), carpeta `assets/` |
+| Andrés (flujo y funcionalidad) | `src/state/`, `src/lib/`, `src/screens/` |
+| Chris (branding) | `src/styles/tokens.stylex.ts`, `src/screens/entry/entry.styles.ts` |
+| John (branding) | logo (`src/components/Logo.tsx`), textos de la intro (`src/lib/data.ts`), carpeta `public/assets/` |

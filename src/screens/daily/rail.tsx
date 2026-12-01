@@ -1,0 +1,104 @@
+'use client';
+import * as stylex from '@stylexjs/stylex';
+import DotAi from '@/components/DotAi';
+import Ring from '@/components/Ring';
+import Sq from '@/components/Sq';
+import { findT, srcOn, vis } from '@/lib/core';
+import { SRC } from '@/lib/data';
+import { I } from '@/lib/icons';
+import { openTask, sim } from '@/state/actions';
+import { useS } from '@/state/store';
+import { useUI } from '@/state/ui';
+import { ui } from '@/styles/ui';
+import { st } from './daily.styles';
+import { ico } from './ico';
+
+// Riel derecho: Te escribieron (mensajes), agenda de hoy y avance del día.
+export default function Rail() {
+  const s = useS();
+  const aiLive = useUI((u) => !!u.ai.sample);
+  const items = s.inbox.filter((m) => srcOn(m.src, s)).slice(0, 5);
+  const evs = s.events.filter((e) => e.d === 0 && srcOn(e.src, s) && (s.ws === 'todo' || e.ws === s.ws));
+  const all = vis(s);
+  const dn = all.filter((t) => t.done).length;
+  const tot = all.filter((t) => !t.moved || t.done).length;
+  const p = tot ? dn / tot : 0;
+
+  return (
+    <aside {...stylex.props(st.rail)}>
+      <div {...stylex.props(ui.glass, st.panel)} data-coach="rail-panel">
+        <div {...stylex.props(st.ph)}>
+          <span>Te escribieron</span>
+          <DotAi on={aiLive} />
+        </div>
+        {items.length ? (
+          items.map((m, i) => {
+            const t = m.taskId ? findT(m.taskId, s) : undefined;
+            return (
+              <div
+                key={m.id}
+                {...stylex.props(st.msg, m.fresh && st.msgEnter, i === items.length - 1 && st.msgLast)}
+              >
+                <Sq k={m.src} size="xs" />
+                <div {...stylex.props(st.msgB)}>
+                  <div {...stylex.props(st.n)}>
+                    <span>
+                      {m.from} · {m.chat || ''}
+                    </span>
+                    <span>{m.time}</span>
+                  </div>
+                  <div {...stylex.props(st.g, m.reading && st.gReading)}>
+                    {m.reading ? (
+                      <>
+                        Orga está leyendo
+                        <span {...stylex.props(ui.dots)} />
+                      </>
+                    ) : (
+                      m.gist
+                    )}
+                  </div>
+                </div>
+                {t ? (
+                  <button type="button" onClick={() => openTask(t.id)} {...stylex.props(st.tag)}>
+                    {t.done ? '✓' : '→ tarea'}
+                  </button>
+                ) : null}
+              </div>
+            );
+          })
+        ) : (
+          <p {...stylex.props(ui.label)}>Nada nuevo.</p>
+        )}
+        <button type="button" onClick={sim} {...stylex.props(ui.gbtn, ui.glass, st.simFull)}>
+          {ico(I.plus, ui.gbtnIcon)} Simular mensaje
+        </button>
+      </div>
+      <div {...stylex.props(ui.glass, st.panel)}>
+        <div {...stylex.props(st.ph)}>
+          <span>Agenda de hoy</span>
+          <span>{SRC.gcal.name}</span>
+        </div>
+        {evs.length ? (
+          evs.map((e, i) => (
+            <div key={`${e.t}-${e.title}-${i}`} {...stylex.props(st.ev)}>
+              <span {...stylex.props(st.evH)}>{e.t}</span>
+              <span {...stylex.props(st.evT)}>{e.title}</span>
+              <Sq k={e.src} size="xs" />
+            </div>
+          ))
+        ) : (
+          <p {...stylex.props(ui.label)}>Sin eventos.</p>
+        )}
+      </div>
+      <div {...stylex.props(ui.glass, st.panel, st.mini)}>
+        <Ring p={p} r={22} sw={5} xstyle={st.miniRing} />
+        <div>
+          <b {...stylex.props(st.miniB)}>
+            {dn} de {tot}
+          </b>
+          <div {...stylex.props(ui.label)}>cerradas hoy</div>
+        </div>
+      </div>
+    </aside>
+  );
+}
