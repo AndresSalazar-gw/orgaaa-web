@@ -9,3 +9,8 @@ next-env.d.ts
 *.tsbuildinfo
 .netlify/
 .build-*/
+
+# Claves locales (Clerk, etc.)
+.env*.local
+.env
+.clerk/

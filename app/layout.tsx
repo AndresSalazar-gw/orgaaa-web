@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Big_Shoulders, Geist, Caveat } from 'next/font/google';
 import './globals.css';
+import { ClerkProvider } from '@clerk/nextjs';
 import Providers from '@/chrome/Providers';
 
 // Fuentes de Google, servidas por Next.js (sin pedidos externos en el navegador).
@@ -33,7 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${geist.variable} ${cond.variable} ${hand.variable}`}>
       <body>
-        <Providers>{children}</Providers>
+        {/* Clerk maneja la sesión; las pantallas de login son nuestras (src/screens/entry). */}
+        <ClerkProvider signInUrl="/iniciar-sesion" signUpUrl="/registro" afterSignOutUrl="/bienvenida">
+          <Providers>{children}</Providers>
+        </ClerkProvider>
       </body>
     </html>
   );

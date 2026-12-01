@@ -10,6 +10,20 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: () => {}, replace: (p: string) => nav.replaced.push(p) }),
 }));
 
+// Clerk falso: sin sesión y con métodos que no hacen nada (las pruebas no llaman a la red).
+vi.mock('@clerk/nextjs', () => {
+  const ok = async () => ({ error: null });
+  const signIn = { status: null, sso: ok, emailCode: { sendCode: ok, verifyCode: ok }, finalize: ok };
+  const signUp = { status: null, sso: ok, create: ok, verifications: { sendEmailCode: ok, verifyEmailCode: ok }, finalize: ok };
+  return {
+    useSignIn: () => ({ signIn, errors: {}, fetchStatus: 'idle' }),
+    useSignUp: () => ({ signUp, errors: {}, fetchStatus: 'idle' }),
+    useUser: () => ({ isLoaded: true, user: null }),
+    useClerk: () => ({ signOut: ok, user: null }),
+    HandleSSOCallback: () => null,
+  };
+});
+
 import { resetS, setS } from '@/state/store';
 import { setUI } from '@/state/ui';
 import type { RouteName } from '@/lib/routes';
@@ -19,7 +33,7 @@ import EntryLayout from '@/chrome/EntryLayout';
 import Bienvenida from '@/screens/entry/Bienvenida';
 import IniciarSesion from '@/screens/entry/IniciarSesion';
 import Registro from '@/screens/entry/Registro';
-import Google from '@/screens/entry/Google';
+import SsoCallback from '@/screens/entry/SsoCallback';
 import Intro from '@/screens/entry/Intro';
 import CrearPerfil from '@/screens/entry/CrearPerfil';
 import Hoy from '@/screens/daily/Hoy';
@@ -64,7 +78,7 @@ const entry: [RouteName, ComponentType][] = [
   ['bienvenida', Bienvenida],
   ['iniciar-sesion', IniciarSesion],
   ['registro', Registro],
-  ['google', Google],
+  ['sso-callback', SsoCallback],
   ['intro', Intro],
   ['crear-perfil', CrearPerfil],
 ];
