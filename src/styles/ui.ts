@@ -74,9 +74,12 @@ const dotsKf = stylex.keyframes({
 export const ui = stylex.create({
   /* Vidrio */
   glass: {
-    background: glass.bg,
+    backgroundImage: glass.bg,
     backdropFilter: glass.blur,
-    border: glass.border,
+    // border separado: StyleX 0.19 descarta el atajo "border".
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: glass.borderColor,
     boxShadow: glass.shadow,
     borderRadius: sizes.rHero,
   },
@@ -121,7 +124,7 @@ export const ui = stylex.create({
     padding: '15px 22px',
     fontWeight: 600,
     fontSize: '15px',
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
     transition: 'transform 0.12s, opacity 0.2s',
     transform: {
@@ -144,7 +147,7 @@ export const ui = stylex.create({
     padding: '15px 22px',
     fontWeight: 600,
     fontSize: '15px',
-    background: '#111',
+    backgroundColor: '#111',
     color: '#fff',
   },
   gbtn: {
@@ -208,11 +211,11 @@ export const ui = stylex.create({
       default: 'rgba(255, 255, 255, 0.16)',
       ':hover': 'rgba(255, 255, 255, 0.4)',
     },
-    background: 'rgba(255, 255, 255, 0.04)',
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
     transition: 'all 0.15s',
   },
   chipOn: {
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
     // .chip.on viene después de .chip:hover: el borde blanco gana también en hover
     borderColor: {
@@ -246,7 +249,7 @@ export const ui = stylex.create({
       default: 'rgba(255, 255, 255, 0.14)',
       ':focus': 'rgba(255, 255, 255, 0.4)',
     },
-    background: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     outline: 'none',
     '::placeholder': {
       color: colors.fa,
@@ -263,14 +266,14 @@ export const ui = stylex.create({
     fontWeight: 700,
     padding: '4px 9px',
     borderRadius: '99px',
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
   },
   badgeLime: {
-    background: colors.lime,
+    backgroundColor: colors.lime,
   },
   badgeGhost: {
-    background: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     color: colors.mu,
   },
   // Color del workspace: style={{ ['--c']: '#EF7A35' } as React.CSSProperties}
@@ -283,7 +286,7 @@ export const ui = stylex.create({
     fontSize: '11.5px',
     fontWeight: 600,
     whiteSpace: 'nowrap',
-    background: 'color-mix(in srgb, var(--c) 22%, transparent)',
+    backgroundColor: 'color-mix(in srgb, var(--c) 22%, transparent)',
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'color-mix(in srgb, var(--c) 60%, transparent)',
@@ -307,6 +310,8 @@ export const ui = stylex.create({
     position: 'absolute',
     zIndex: 1,
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     textTransform: 'uppercase',
     lineHeight: 0.88,
@@ -315,7 +320,7 @@ export const ui = stylex.create({
     pointerEvents: 'none',
   },
   sLime: {
-    background: colors.lime,
+    backgroundColor: colors.lime,
     padding: '9px 14px 10px',
     fontSize: '24px',
     transform: 'rotate(-9deg)',
@@ -329,7 +334,7 @@ export const ui = stylex.create({
     fontWeight: 800,
   },
   sOval: {
-    background: colors.pink,
+    backgroundColor: colors.pink,
     borderWidth: '3px',
     borderStyle: 'solid',
     borderColor: '#111',
@@ -339,7 +344,7 @@ export const ui = stylex.create({
     transform: 'rotate(14deg)',
   },
   sBar: {
-    background: '#fff',
+    backgroundColor: '#fff',
     padding: '9px 13px',
     transform: 'rotate(-6deg)',
     fontSize: '13px',

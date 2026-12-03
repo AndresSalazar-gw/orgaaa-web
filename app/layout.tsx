@@ -5,7 +5,9 @@ import Providers from '@/chrome/Providers';
 
 // Fuentes de Google, servidas por Next.js (sin pedidos externos en el navegador).
 const geist = Geist({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-geist' });
-const cond = Big_Shoulders({ subsets: ['latin'], weight: ['500', '800', '900'], variable: '--font-cond' });
+// Big Shoulders va como fuente variable (sin "weight") para poder pedir el eje opsz:
+// con opsz 72 recupera el corte "Display" de la versión vieja (ver fonts.condVariation).
+const cond = Big_Shoulders({ subsets: ['latin'], axes: ['opsz'], variable: '--font-cond' });
 const hand = Caveat({ subsets: ['latin'], weight: ['500', '700'], variable: '--font-hand' });
 
 // Metadatos: título, descripción, íconos y web app instalable.

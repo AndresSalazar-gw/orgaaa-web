@@ -87,7 +87,7 @@ export const st = stylex.create({
   },
   accSep: {
     height: '1px',
-    background: colors.line,
+    backgroundColor: colors.line,
     margin: '6px 12px',
   },
   wsrow: {
@@ -119,7 +119,8 @@ export const st = stylex.create({
     borderWidth: '1px',
     borderStyle: 'dashed',
     borderColor: 'rgba(255, 255, 255, 0.3)',
-    background: 'none',
+    backgroundColor: 'transparent',
+    backgroundImage: 'none',
   },
   userIco: {
     width: '16px',
@@ -170,7 +171,8 @@ export const st = stylex.create({
   },
   paneH1: {
     fontWeight: 500,
-    fontSize: { default: '40px', [MQ.phone]: '36px' },
+    // 40px también en celular: en la versión vieja ".pane h1" le gana al "h1 {36px}" del celular.
+    fontSize: '40px',
     lineHeight: 1,
     letterSpacing: '-0.045em',
     marginBottom: '24px',
@@ -220,7 +222,9 @@ export const st = stylex.create({
     marginTop: '8px',
     borderRadius: sizes.rRow,
     transition: 'opacity 0.35s, transform 0.35s, background 0.2s',
-    background: {
+    // backgroundImage y no background: StyleX 0.19 descarta el atajo "background".
+    backgroundImage: {
+      default: null,
       ':hover': 'linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 60%)',
     },
   },
@@ -302,7 +306,7 @@ export const st = stylex.create({
     maxWidth: '460px',
   },
   pvWa: {
-    background: '#0b141a',
+    backgroundColor: '#0b141a',
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'rgba(255, 255, 255, 0.08)',
@@ -316,15 +320,19 @@ export const st = stylex.create({
     marginBottom: '10px',
   },
   bub: {
-    background: '#005c4b',
-    borderRadius: '4px 16px 16px 16px',
-    padding: '12px 14px',
-    fontSize: '14px',
+    backgroundColor: '#005c4b',
+    // En la versión vieja el .bub del chat (voz.css) pisaba a este: radio 20px,
+    // padding 12/16, letra 15.5px y ancho máximo 82%. Lo copiamos para que se vea igual.
+    borderRadius: '20px',
+    padding: '12px 16px',
+    // En celular, como el .bub del chat: 15px y hasta 88% de ancho.
+    fontSize: { default: '15.5px', [MQ.phone]: '15px' },
     lineHeight: 1.5,
+    maxWidth: { default: 'min(560px, 82%)', [MQ.phone]: '88%' },
     whiteSpace: 'pre-wrap',
   },
   pvMail: {
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
   },
   pvMailLabel: {
@@ -344,7 +352,7 @@ export const st = stylex.create({
     lineHeight: 1.4,
   },
   pvWidp: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
     width: '220px',
     aspectRatio: '1',
@@ -381,7 +389,7 @@ export const st = stylex.create({
     gridColumn: '1 / -1',
     height: '6px',
     borderRadius: '6px',
-    background: 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
     overflow: 'hidden',
   },
   wbarI: {
@@ -473,7 +481,7 @@ export const st = stylex.create({
       width: '6px',
       height: '6px',
       borderRadius: '50%',
-      background: '#6ee7a0',
+      backgroundColor: '#6ee7a0',
     },
   },
   how: {
@@ -492,6 +500,8 @@ export const st = stylex.create({
   howB: {
     display: 'block',
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     fontSize: '26px',
     color: colors.orange,
@@ -557,7 +567,7 @@ export const st = stylex.create({
     alignItems: 'flex-start',
     padding: '12px 14px',
     borderRadius: '16px',
-    background: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     fontSize: '14px',
     textAlign: 'left',
     width: '100%',
@@ -576,7 +586,7 @@ export const st = stylex.create({
     marginTop: '1px',
   },
   ckOn: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     borderColor: colors.orange,
     color: '#111',
   },
@@ -597,7 +607,7 @@ export const st = stylex.create({
     alignItems: 'center',
     padding: '18px',
     borderRadius: '20px',
-    background: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     marginTop: '16px',
     marginBottom: '16px',
   },
@@ -605,7 +615,7 @@ export const st = stylex.create({
     width: '96px',
     height: '96px',
     borderRadius: '12px',
-    background: '#fff',
+    backgroundColor: '#fff',
     flex: 'none',
     padding: '8px',
   },
@@ -697,7 +707,7 @@ export const st = stylex.create({
     lineHeight: 1.1,
   },
   wsmallOr: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
   },
   wsmallFoot: {
@@ -716,7 +726,7 @@ export const st = stylex.create({
   pillc: {
     whiteSpace: 'nowrap',
     overflow: 'hidden',
-    background: '#000',
+    backgroundColor: '#000',
     borderRadius: '99px',
     height: '40px',
     display: 'flex',
@@ -738,7 +748,7 @@ export const st = stylex.create({
   },
   exp: {
     marginTop: '10px',
-    background: '#000',
+    backgroundColor: '#000',
     borderRadius: '30px',
     padding: '16px 20px',
     borderWidth: '1px',
@@ -757,11 +767,11 @@ export const st = stylex.create({
   macmock: {
     borderRadius: '16px',
     overflow: 'hidden',
-    background: 'linear-gradient(135deg, #3a2213, #120b07)',
+    backgroundImage: 'linear-gradient(135deg, #3a2213, #120b07)',
   },
   mb: {
     height: '26px',
-    background: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -776,7 +786,7 @@ export const st = stylex.create({
     transform: 'translateX(-50%)',
     top: 0,
     height: '26px',
-    background: '#000',
+    backgroundColor: '#000',
     borderRadius: '0 0 12px 12px',
     paddingLeft: '14px',
     paddingRight: '14px',
@@ -792,7 +802,7 @@ export const st = stylex.create({
     alignItems: 'flex-end',
   },
   dw: {
-    background: 'rgba(255, 255, 255, 0.14)',
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
     backdropFilter: 'blur(10px)',
     borderRadius: '16px',
     padding: '12px 14px',
@@ -816,7 +826,7 @@ export const st = stylex.create({
     gap: '14px',
   },
   planPro: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
     borderWidth: 0,
   },
@@ -825,7 +835,7 @@ export const st = stylex.create({
   },
   badgePro: {
     alignSelf: 'flex-start',
-    background: '#111',
+    backgroundColor: '#111',
     color: '#fff',
   },
   pr: {
@@ -865,7 +875,7 @@ export const st = stylex.create({
     position: 'fixed',
     inset: 0,
     zIndex: 55,
-    background: 'rgba(0, 0, 0, 0.85)',
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
     display: 'grid',
     placeItems: 'center',
     backdropFilter: 'blur(8px)',
@@ -895,10 +905,10 @@ export const st = stylex.create({
     flex: 1,
     height: '3px',
     borderRadius: '3px',
-    background: 'rgba(0, 0, 0, 0.2)',
+    backgroundColor: 'rgba(0, 0, 0, 0.2)',
   },
   rbarOn: {
-    background: 'currentColor',
+    backgroundColor: 'currentColor',
   },
   rtop: {
     display: 'flex',
@@ -921,6 +931,8 @@ export const st = stylex.create({
   },
   rbig: {
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     fontSize: '76px',
     lineHeight: 0.86,
@@ -941,7 +953,7 @@ export const st = stylex.create({
     alignSelf: 'flex-start',
     padding: '12px 18px',
     borderRadius: '99px',
-    background: 'currentColor',
+    backgroundColor: 'currentColor',
     fontWeight: 600,
     fontSize: '14px',
     position: 'relative',
@@ -958,7 +970,7 @@ export const st = stylex.create({
     width: '44px',
     height: '44px',
     borderRadius: '50%',
-    background: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     color: '#fff',
     fontSize: '20px',
     zIndex: 2,
@@ -1019,14 +1031,14 @@ export const st = stylex.create({
     maxWidth: 'none',
     height: '3px',
     borderRadius: '3px',
-    background: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     marginTop: '18px',
     overflow: 'hidden',
   },
   qbarI: {
     display: 'block',
     height: '100%',
-    background: colors.orange,
+    backgroundColor: colors.orange,
     transition: 'width 0.4s',
   },
   qbarW: (pct: number) => ({ width: `${pct}%` }),
@@ -1088,7 +1100,7 @@ export const st = stylex.create({
     transform: { ':hover': 'translateY(-2px)' },
   },
   circOn: {
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
   },
   addrow: {
@@ -1127,7 +1139,8 @@ export const st = stylex.create({
     fontSize: '13.5px',
   },
   nwH1: {
-    marginBottom: '28px',
+    // En la versión vieja este h1 no está dentro de .qbody, así que no lleva el margen de 28px.
+    marginBottom: 0,
   },
   dotBg: (c: string) => ({ backgroundColor: c }),
 });

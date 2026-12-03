@@ -9,3 +9,14 @@ next-env.d.ts
 *.tsbuildinfo
 .netlify/
 .build-*/
+
+# Capturas de la comparación de diseño (solo locales)
+comparacion/
+
+# Variables de entorno con claves: nunca se suben
+.env
+.env*.local
+.env*.production
+
+# Build de prueba en carpeta aparte (NEXT_DIST_DIR=.next-build)
+.next-build/

@@ -28,12 +28,18 @@ export const fonts = stylex.defineVars({
   sans: "var(--font-geist), 'Geist', Inter, system-ui, sans-serif",
   cond: "var(--font-cond), 'Big Shoulders Display', Impact, sans-serif",
   hand: "var(--font-hand), 'Caveat', cursive",
+  // Big Shoulders trae un eje de tamaño óptico (opsz 10–72). En 72 se ve como la vieja
+  // "Big Shoulders Display": letras más angostas y livianas (el "AAA" delgado del logo).
+  condVariation: "'opsz' 72",
 });
 
 // Vidrio (glassmorphism).
 export const glass = stylex.defineVars({
   bg: 'linear-gradient(155deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.035) 60%)',
   border: '1px solid rgba(255, 255, 255, 0.13)',
+  // Solo el color del borde: StyleX 0.19 descarta el atajo "border", así que se usa
+  // borderWidth + borderStyle + borderColor con este valor.
+  borderColor: 'rgba(255, 255, 255, 0.13)',
   shadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 50px -20px rgba(0, 0, 0, 0.6)',
   blur: 'blur(26px) saturate(150%)',
 });

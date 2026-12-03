@@ -19,12 +19,12 @@ export const st = stylex.create({
     textAlign: 'center',
     padding: '90px 24px 70px',
     overflow: 'hidden',
-    background: '#050505',
+    backgroundColor: '#050505',
     color: colors.tx,
   },
   // .welcome.opt-b
   welcomeB: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
   },
   top: {
@@ -33,7 +33,9 @@ export const st = stylex.create({
     left: '28px',
     right: '28px',
     display: 'flex',
-    justifyContent: { default: 'space-between', [MQ.phone]: 'center' },
+    // space-between también en celular: en la versión vieja el "center" de base.css
+    // quedaba pisado por entry.css, así que el selector de temas va a la izquierda.
+    justifyContent: 'space-between',
     alignItems: 'center',
     fontSize: '14px',
     fontWeight: 600,
@@ -53,6 +55,9 @@ export const st = stylex.create({
   },
   // .optsw .label (no usamos ui.label: acá hereda color y va más opaco)
   optswLabel: {
+    // Tamaño de .label (12px / 1.35), que en la versión vieja también tenía esta etiqueta.
+    fontSize: '12px',
+    lineHeight: 1.35,
     marginRight: '6px',
     color: 'inherit',
     opacity: 0.55,
@@ -66,11 +71,11 @@ export const st = stylex.create({
   },
   optBtnOn: {
     opacity: 1,
-    background: colors.tx,
+    backgroundColor: colors.tx,
     color: '#111',
   },
   optBtnOnB: {
-    background: '#111',
+    backgroundColor: '#111',
     color: colors.orange,
   },
   toplink: {
@@ -148,7 +153,7 @@ export const st = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
-    background: '#0a0a0a',
+    backgroundColor: '#0a0a0a',
     color: colors.tx,
     borderRightWidth: '1px',
     borderRightStyle: 'solid',
@@ -156,7 +161,7 @@ export const st = stylex.create({
     minHeight: { [MQ.phone]: '220px' },
   },
   brandsideB: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
     borderRightWidth: 0,
   },
@@ -169,6 +174,8 @@ export const st = stylex.create({
   big: {
     marginTop: 'auto',
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     fontSize: { default: 'clamp(56px, 7vw, 100px)', [MQ.phone]: '56px' },
     lineHeight: 0.86,
@@ -228,7 +235,7 @@ export const st = stylex.create({
   orLine: {
     flex: 1,
     height: '1px',
-    background: colors.line,
+    backgroundColor: colors.line,
   },
   gbtnGoogle: {
     display: 'flex',
@@ -359,12 +366,12 @@ export const st = stylex.create({
     width: '6px',
     height: '6px',
     borderRadius: '99px',
-    background: colors.fa,
+    backgroundColor: colors.fa,
     transition: 'all 0.3s',
   },
   dotOn: {
     width: '22px',
-    background: '#fff',
+    backgroundColor: '#fff',
   },
   introTop: {
     display: 'flex',
@@ -414,14 +421,14 @@ export const st = stylex.create({
     maxWidth: '640px',
     height: '3px',
     borderRadius: '3px',
-    background: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     marginTop: '18px',
     overflow: 'hidden',
   },
   qbarFill: (pct: number) => ({
     display: 'block',
     height: '100%',
-    background: colors.orange,
+    backgroundColor: colors.orange,
     transition: 'width 0.4s',
     width: `${pct}%`,
   }),
@@ -475,7 +482,7 @@ export const st = stylex.create({
     transform: { ':hover': 'translateY(-2px)' },
   },
   circOn: {
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
   },
   // .entry .sq — monocromo en la entrada

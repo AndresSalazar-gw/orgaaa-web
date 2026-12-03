@@ -48,7 +48,7 @@ export const st = stylex.create({
     color: colors.mu,
   },
   segBtnOn: {
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
   },
   segIcon: {
@@ -222,14 +222,14 @@ export const st = stylex.create({
     gridColumn: '1 / -1',
     height: 3,
     borderRadius: 3,
-    background: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     marginTop: 18,
     overflow: 'hidden',
   },
   progI: {
     display: 'block',
     height: '100%',
-    background: colors.orange,
+    backgroundColor: colors.orange,
     transition: 'width 1s linear',
   },
   barW: (pct: number) => ({ width: pct + '%' }),
@@ -258,7 +258,8 @@ export const st = stylex.create({
     marginTop: 8,
     borderRadius: sizes.rRow,
     transition: 'opacity 0.35s, transform 0.35s, background 0.2s',
-    background: {
+    // backgroundImage y no background: StyleX 0.19 descarta el atajo "background".
+    backgroundImage: {
       default: glass.bg,
       ':hover': 'linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 60%)',
     },
@@ -318,7 +319,9 @@ export const st = stylex.create({
     display: 'grid',
     gap: 14,
     position: { default: 'sticky', [MQ.tablet]: 'static' },
-    top: 20,
+    // Como ".daily > .rail" de la versión vieja: el riel no arranca pegado a los botones de la barra.
+    top: 28,
+    marginTop: { default: 32, [MQ.tablet]: 24 },
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
       [MQ.tablet]: 'repeat(2, minmax(0, 1fr))',
@@ -441,7 +444,7 @@ export const st = stylex.create({
     transition: 'background 0.2s',
   },
   wcolOn: {
-    background: 'linear-gradient(155deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06) 60%)',
+    backgroundImage: 'linear-gradient(155deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06) 60%)',
   },
   wh: {
     display: 'flex',
@@ -476,7 +479,7 @@ export const st = stylex.create({
     fontSize: 12.5,
     padding: '8px 9px',
     borderRadius: 12,
-    background: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     lineHeight: 1.25,
     borderLeftWidth: 3,
     borderLeftStyle: 'solid',
@@ -489,7 +492,7 @@ export const st = stylex.create({
     marginBottom: 2,
   },
   wiTask: {
-    background: 'rgba(239, 122, 53, 0.1)',
+    backgroundColor: 'rgba(239, 122, 53, 0.1)',
     cursor: 'pointer',
   },
   statgrid: {
@@ -528,14 +531,14 @@ export const st = stylex.create({
     borderRadius: 24,
     padding: 12,
     minHeight: 420,
-    background: 'rgba(255, 255, 255, 0.025)',
+    backgroundColor: 'rgba(255, 255, 255, 0.025)',
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: colors.line,
     transition: 'background 0.2s, border-color 0.2s',
   },
   kcolOver: {
-    background: 'rgba(239, 122, 53, 0.08)',
+    backgroundColor: 'rgba(239, 122, 53, 0.08)',
     borderColor: 'rgba(239, 122, 53, 0.6)',
   },
   kh: {
@@ -619,7 +622,11 @@ export const st = stylex.create({
       top: 30,
       bottom: 30,
       width: 16,
-      background: 'radial-gradient(circle, #050505 7px, transparent 8px) 0 0 / 16px 88px repeat-y',
+      // Agujeros del cuaderno: el atajo "background" separado en sus partes.
+      backgroundImage: 'radial-gradient(circle, #050505 7px, transparent 8px)',
+      backgroundPosition: '0 0',
+      backgroundSize: '16px 88px',
+      backgroundRepeat: 'repeat-y',
     },
   },
   paperPh: {
@@ -652,7 +659,7 @@ export const st = stylex.create({
     cursor: 'pointer',
   },
   hl: {
-    background: 'linear-gradient(transparent 55%, rgba(255, 228, 92, 0.85) 55% 90%, transparent 90%)',
+    backgroundImage: 'linear-gradient(transparent 55%, rgba(255, 228, 92, 0.85) 55% 90%, transparent 90%)',
   },
   lnSmall: {
     marginLeft: 'auto',
@@ -745,7 +752,7 @@ export const st = stylex.create({
     marginTop: 18,
     padding: '14px 16px',
     borderRadius: 16,
-    background: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
     fontSize: 14,
     lineHeight: 1.45,
   },
