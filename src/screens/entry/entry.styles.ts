@@ -7,6 +7,12 @@ import * as stylex from '@stylexjs/stylex';
 import { colors, fonts } from '@/styles/tokens.stylex';
 import { MQ } from '@/styles/media.stylex';
 
+// Latido del punto naranja mientras volvemos de Google.
+const pulse = stylex.keyframes({
+  '0%, 100%': { opacity: 0.25, transform: 'scale(0.8)' },
+  '50%': { opacity: 1, transform: 'scale(1.15)' },
+});
+
 export const st = stylex.create({
   /* ——— Bienvenida ——— */
   welcome: {
@@ -19,12 +25,12 @@ export const st = stylex.create({
     textAlign: 'center',
     padding: '90px 24px 70px',
     overflow: 'hidden',
-    background: '#050505',
+    backgroundColor: '#050505',
     color: colors.tx,
   },
   // .welcome.opt-b
   welcomeB: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
   },
   top: {
@@ -66,11 +72,11 @@ export const st = stylex.create({
   },
   optBtnOn: {
     opacity: 1,
-    background: colors.tx,
+    backgroundColor: colors.tx,
     color: '#111',
   },
   optBtnOnB: {
-    background: '#111',
+    backgroundColor: '#111',
     color: colors.orange,
   },
   toplink: {
@@ -148,7 +154,7 @@ export const st = stylex.create({
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
-    background: '#0a0a0a',
+    backgroundColor: '#0a0a0a',
     color: colors.tx,
     borderRightWidth: '1px',
     borderRightStyle: 'solid',
@@ -156,7 +162,7 @@ export const st = stylex.create({
     minHeight: { [MQ.phone]: '220px' },
   },
   brandsideB: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
     borderRightWidth: 0,
   },
@@ -228,7 +234,7 @@ export const st = stylex.create({
   orLine: {
     flex: 1,
     height: '1px',
-    background: colors.line,
+    backgroundColor: colors.line,
   },
   gbtnGoogle: {
     display: 'flex',
@@ -265,68 +271,60 @@ export const st = stylex.create({
     textUnderlineOffset: '3px',
   },
 
-  /* ——— Google: cuentas ——— */
-  gacc: {
-    padding: '10px',
-  },
-  gaccLabel: {
-    padding: '6px 14px 8px',
-  },
-  accrow: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '14px',
-    width: '100%',
-    padding: '14px',
-    borderRadius: '18px',
-    transition: 'background 0.15s',
-    textAlign: 'left',
-    backgroundColor: { ':hover': 'rgba(255, 255, 255, 0.08)' },
-  },
-  accGrow: {
-    flex: 1,
-  },
-  accArrow: {
-    width: '18px',
-    height: '18px',
+  /* ——— Código por correo (OTP) ——— */
+  sent: {
+    marginTop: '-12px',
+    marginBottom: '22px',
+    fontSize: '14.5px',
+    lineHeight: 1.5,
     color: colors.mu,
   },
-  accAvOrange: {
-    backgroundColor: '#EF7A35',
-    width: '40px',
-    height: '40px',
-    fontSize: '15px',
+  sentMail: {
+    color: colors.tx,
+    fontWeight: 600,
+    wordBreak: 'break-all',
   },
-  accAvPlus: {
-    width: '40px',
-    height: '40px',
-    borderRadius: '50%',
-    display: 'grid',
-    placeItems: 'center',
-    fontSize: '12px',
-    fontWeight: 700,
-    flex: 'none',
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-    color: '#fff',
+  code: {
+    fontFamily: fonts.cond,
+    fontWeight: 800,
+    fontSize: '34px',
+    letterSpacing: '0.42em',
+    textAlign: 'center',
+    paddingLeft: '0.42em',
+    fontVariantNumeric: 'tabular-nums',
   },
-  perm: {
-    marginTop: '18px',
-    display: 'grid',
-    gap: '8px',
-  },
-  permItem: {
+  codeActs: {
     display: 'flex',
-    gap: '10px',
+    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: '12px',
+    marginTop: '18px',
     fontSize: '13.5px',
     color: colors.mu,
   },
-  permCheck: {
-    color: colors.orange,
-    fontWeight: 700,
+  linkBtn: {
+    color: { default: colors.tx, ':disabled': colors.fa },
+    fontWeight: 600,
+    textDecoration: 'underline',
+    textUnderlineOffset: '3px',
+    cursor: { default: 'pointer', ':disabled': 'default' },
   },
-  fineLeft: {
-    textAlign: 'left',
+  // Pantalla de espera al volver de Google.
+  wait: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '12px',
+    color: colors.mu,
+    fontSize: '15px',
+  },
+  waitDot: {
+    width: '10px',
+    height: '10px',
+    borderRadius: '50%',
+    backgroundColor: colors.orange,
+    animationName: pulse,
+    animationDuration: '1.1s',
+    animationIterationCount: 'infinite',
   },
 
   /* ——— Intro ——— */
@@ -359,12 +357,12 @@ export const st = stylex.create({
     width: '6px',
     height: '6px',
     borderRadius: '99px',
-    background: colors.fa,
+    backgroundColor: colors.fa,
     transition: 'all 0.3s',
   },
   dotOn: {
     width: '22px',
-    background: '#fff',
+    backgroundColor: '#fff',
   },
   introTop: {
     display: 'flex',
@@ -414,14 +412,14 @@ export const st = stylex.create({
     maxWidth: '640px',
     height: '3px',
     borderRadius: '3px',
-    background: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     marginTop: '18px',
     overflow: 'hidden',
   },
   qbarFill: (pct: number) => ({
     display: 'block',
     height: '100%',
-    background: colors.orange,
+    backgroundColor: colors.orange,
     transition: 'width 0.4s',
     width: `${pct}%`,
   }),
@@ -475,7 +473,7 @@ export const st = stylex.create({
     transform: { ':hover': 'translateY(-2px)' },
   },
   circOn: {
-    background: '#fff',
+    backgroundColor: '#fff',
     color: '#111',
   },
   // .entry .sq — monocromo en la entrada

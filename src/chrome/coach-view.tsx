@@ -38,7 +38,7 @@ const st = stylex.create({
     position: 'fixed',
     padding: '18px',
     borderRadius: '22px',
-    background: 'linear-gradient(155deg, rgba(44, 44, 48, 0.97), rgba(18, 18, 20, 0.98))',
+    backgroundImage: 'linear-gradient(155deg, rgba(44, 44, 48, 0.97), rgba(18, 18, 20, 0.98))',
     borderWidth: '1px',
     borderStyle: 'solid',
     borderColor: 'rgba(255, 255, 255, 0.14)',

@@ -70,7 +70,7 @@ export const st = stylex.create({
     width: '30px',
     height: '30px',
     borderRadius: '50%',
-    background: `radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 34%),
+    backgroundImage: `radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 34%),
       radial-gradient(circle at 60% 70%, ${colors.orange}, rgba(239, 122, 53, 0.4) 70%)`,
     boxShadow: '0 0 18px -4px rgba(239, 122, 53, 0.7)',
   },
@@ -119,14 +119,16 @@ export const st = stylex.create({
   },
   // .cm.bot .bub — vidrio
   bubBot: {
-    background: glass.bg,
-    border: glass.border,
+    backgroundImage: glass.bg,
+    borderWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: glass.borderColor,
     borderBottomLeftRadius: '6px',
     backdropFilter: glass.blur,
   },
   // .cm.yo .bub — naranja
   bubYo: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
     borderBottomRightRadius: '6px',
     fontWeight: 500,
@@ -149,7 +151,7 @@ export const st = stylex.create({
     width: '7px',
     height: '7px',
     borderRadius: '50%',
-    background: colors.mu,
+    backgroundColor: colors.mu,
     animationName: tdot,
     animationDuration: '1s',
     animationTimingFunction: 'ease-in-out',
@@ -176,7 +178,7 @@ export const st = stylex.create({
     gap: '10px',
     padding: '9px 12px',
     borderRadius: '14px',
-    background: 'rgba(255, 255, 255, 0.06)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     fontSize: '14px',
   },
   // .ctask > span
@@ -212,7 +214,7 @@ export const st = stylex.create({
     display: 'grid',
     placeItems: 'center',
     borderRadius: '50%',
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: colors.bg,
     fontSize: '12px',
     fontWeight: 700,
@@ -276,7 +278,8 @@ export const st = stylex.create({
   chatInput: {
     flex: 1,
     minWidth: 0,
-    background: 'none',
+    backgroundColor: 'transparent',
+    backgroundImage: 'none',
     borderWidth: 0,
     outline: 'none',
     color: colors.tx,
@@ -298,7 +301,7 @@ export const st = stylex.create({
   },
   // .cmic
   cmic: {
-    background: colors.orange,
+    backgroundColor: colors.orange,
     color: '#111',
   },
   // .chat-in.on .cmic
@@ -333,7 +336,7 @@ export const st = stylex.create({
     width: '3px',
     height: '6px',
     borderRadius: '3px',
-    background: '#111',
+    backgroundColor: '#111',
     animationName: vbar,
     animationDuration: '0.9s',
     animationTimingFunction: 'ease-in-out',

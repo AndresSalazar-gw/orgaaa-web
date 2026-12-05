@@ -1,21 +1,69 @@
 'use client';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
+import { useSignIn } from '@clerk/nextjs';
 import { I } from '@/lib/icons';
 import { go } from '@/lib/routes';
+import { authError, finishAuth } from '@/lib/auth';
 import { useS } from '@/state/store';
+import { toast } from '@/state/ui';
 import { ui } from '@/styles/ui';
-import { loginGoogle, submitLogin } from './actions';
 import BrandSide from './brand-side';
+import CodeStep from './code-step';
 import { st } from './entry.styles';
 import FormSide from './form-side';
 import { ico } from './ico';
 
-// IniciarSesion() entra con Google o con correo. El formulario se valida en actions.
+const OK_MAIL = /\S+@\S+\.\S+/;
+
+// IniciarSesion() entra con Google o con un código que llega al correo (Clerk, UI propia).
 export default function IniciarSesion() {
   const saved = useS((s) => s.profile.email);
+  const { signIn, fetchStatus } = useSignIn();
   const [email, setEmail] = useState(saved);
-  const [pass, setPass] = useState('');
+  const [step, setStep] = useState<'email' | 'code'>('email');
+  const busy = fetchStatus === 'fetching';
+
+  const google = async () => {
+    const { error } = await signIn.sso({
+      strategy: 'oauth_google',
+      redirectUrl: '/',
+      redirectCallbackUrl: '/sso-callback',
+    });
+    if (error) toast(authError(error));
+  };
+
+  const sendCode = async (): Promise<boolean> => {
+    const mail = email.trim();
+    if (!OK_MAIL.test(mail)) {
+      toast('Revisá tu correo');
+      return false;
+    }
+    const { error } = await signIn.emailCode.sendCode({ emailAddress: mail });
+    if (error) {
+      toast(authError(error));
+      return false;
+    }
+    setStep('code');
+    return true;
+  };
+
+  const verify = useCallback(
+    async (code: string) => {
+      const { error } = await signIn.emailCode.verifyCode({ code });
+      if (error) {
+        toast(authError(error));
+        return;
+      }
+      if (signIn.status !== 'complete') {
+        toast('Falta un paso para entrar. Probá con Google.');
+        return;
+      }
+      await signIn.finalize({ navigate: finishAuth('hoy', () => toast('Hola de nuevo ✳')) });
+    },
+    [signIn],
+  );
+
   return (
     <div {...stylex.props(st.split)}>
       <BrandSide
@@ -24,53 +72,61 @@ export default function IniciarSesion() {
         p="Tu día ya está ordenado. Entrá y empezá por lo primero."
       />
       <FormSide backTo="bienvenida">
-        <h1 {...stylex.props(ui.h1, st.formH1)}>
-          Iniciar
-          <br />
-          <span {...stylex.props(ui.h1Span)}>sesión.</span>
-        </h1>
-        <button type="button" {...stylex.props(st.gbtnGoogle)} onClick={loginGoogle}>
-          {ico(I.google, st.gbtnGoogleIcon)}
-          Continuar con Google
-        </button>
-        <div {...stylex.props(st.or)}>
-          <span {...stylex.props(st.orLine)} />
-          o con tu correo
-          <span {...stylex.props(st.orLine)} />
-        </div>
-        <form
-          {...stylex.props(st.stack)}
-          onSubmit={(e) => {
-            e.preventDefault();
-            submitLogin(email, pass);
-          }}
-        >
-          <input
-            {...stylex.props(ui.inp)}
-            type="email"
-            placeholder="Correo"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+        {step === 'code' ? (
+          <CodeStep
+            email={email.trim()}
+            busy={busy}
+            cta="Entrar"
+            onVerify={verify}
+            onResend={sendCode}
+            onChangeEmail={() => setStep('email')}
           />
-          <input
-            {...stylex.props(ui.inp)}
-            type="password"
-            placeholder="Contraseña"
-            autoComplete="current-password"
-            value={pass}
-            onChange={(e) => setPass(e.target.value)}
-          />
-          <button {...stylex.props(ui.wbtn, ui.wbtnFull)} type="submit">
-            Entrar
-          </button>
-        </form>
-        <p {...stylex.props(st.switch)}>
-          ¿No tenés cuenta?{' '}
-          <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('registro')}>
-            Registrate
-          </button>
-        </p>
+        ) : (
+          <>
+            <h1 {...stylex.props(ui.h1, st.formH1)}>
+              Iniciar
+              <br />
+              <span {...stylex.props(ui.h1Span)}>sesión.</span>
+            </h1>
+            <button type="button" {...stylex.props(st.gbtnGoogle)} onClick={google} disabled={busy}>
+              {ico(I.google, st.gbtnGoogleIcon)}
+              Continuar con Google
+            </button>
+            <div {...stylex.props(st.or)}>
+              <span {...stylex.props(st.orLine)} />
+              o con tu correo
+              <span {...stylex.props(st.orLine)} />
+            </div>
+            <form
+              {...stylex.props(st.stack)}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void sendCode();
+              }}
+            >
+              <input
+                {...stylex.props(ui.inp)}
+                type="email"
+                placeholder="Correo"
+                aria-label="Correo"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <button {...stylex.props(ui.wbtn, ui.wbtnFull)} type="submit" disabled={busy}>
+                {busy ? 'Mandando…' : 'Mandame un código'}
+              </button>
+            </form>
+            <p {...stylex.props(ui.fine)}>Sin contraseñas: te llega un código al correo.</p>
+            <p {...stylex.props(st.switch)}>
+              ¿No tenés cuenta?{' '}
+              <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('registro')}>
+                Registrate
+              </button>
+            </p>
+          </>
+        )}
+        <div id="clerk-captcha" />
       </FormSide>
     </div>
   );

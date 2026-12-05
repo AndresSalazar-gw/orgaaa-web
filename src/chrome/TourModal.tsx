@@ -17,7 +17,6 @@ const TOUR = [
       ['bienvenida', 'Bienvenido'],
       ['iniciar-sesion', 'Iniciar sesión'],
       ['registro', 'Registrarte'],
-      ['google', 'Entrar con Google'],
       ['intro', 'Intro (4)'],
       ['crear-perfil', 'Crear perfil (4)'],
     ],

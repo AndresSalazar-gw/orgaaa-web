@@ -3,12 +3,16 @@
    ORGAAA · ARRANQUE (contrato fijo, no editar sin avisar)
    1) Lee el estado guardado (localStorage) una sola vez, ya en el navegador.
    2) Registra el router de Next.js para que go() funcione desde cualquier lado.
-   3) Mantiene UI.route igual a la URL y aplica guard() (sin sesión → bienvenida, etc.).
-   4) Hasta leer localStorage no dibuja nada (así no parpadea la demo de ejemplo).
+   3) Copia la sesión de Clerk al estado (S.authed, perfil) cada vez que cambia.
+   4) Mantiene UI.route igual a la URL y aplica guard() (sin sesión → bienvenida, etc.).
+   5) Hasta leer localStorage Y saber si hay sesión en Clerk no dibuja nada
+      (así no parpadea la demo ni rebota al volver de Google).
    ========================================================= */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { loadS, setS } from '@/state/store';
+import { useClerk, useUser } from '@clerk/nextjs';
+import { applyUser, setClerk, type ClerkUser } from '@/lib/auth';
+import { loadS, setS, useS } from '@/state/store';
 import { setUI, UI, useUI } from '@/state/ui';
 import { guard, setNavigator, type RouteName } from '@/lib/routes';
 import Chrome from '@/chrome/Chrome';
@@ -17,9 +21,16 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const hydrated = useUI((u) => u.hydrated);
+  const authed = useS((s) => s.authed);
+  const clerk = useClerk();
+  const { isLoaded, user } = useUser();
+  const loaded = useRef(false);
+
+  useEffect(() => setClerk(clerk), [clerk]);
 
   // Arranque: leer localStorage y limpiar lo que no tiene sentido después de recargar.
   useEffect(() => {
+    loaded.current = true;
     loadS();
     setS((s) => {
       s.inbox.forEach((m) => {
@@ -28,8 +39,17 @@ export default function Providers({ children }: { children: React.ReactNode }) {
       });
       if (s.focus && s.focus.start + s.focus.dur - Date.now() <= 0) s.focus = null;
     });
-    setUI((u) => void (u.hydrated = true));
   }, []);
+
+  // Sesión: cuando Clerk ya sabe quién es (o que no hay nadie), lo pasamos al estado.
+  // Recién ahí marcamos hydrated, así guard() decide con la sesión real.
+  const userKey = user ? `${user.id}:${user.updatedAt?.valueOf() ?? ''}` : '';
+  useEffect(() => {
+    if (!isLoaded || !loaded.current) return;
+    applyUser((user as ClerkUser | null | undefined) ?? null);
+    setUI((u) => void (u.hydrated = true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLoaded, userKey]);
 
   useEffect(() => setNavigator((p) => router.push(p)), [router]);
 
@@ -46,7 +66,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     // Al entrar al Recap, empieza desde la primera lámina.
     if (ok === 'recap' && UI().route !== 'recap') setS((s) => void (s.recapI = 0));
     setUI((u) => void (u.route = ok as RouteName));
-  }, [pathname, hydrated, router]);
+  }, [pathname, hydrated, authed, router]);
 
   if (!hydrated) return null;
   return (
