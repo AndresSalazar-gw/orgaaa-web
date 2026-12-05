@@ -28,6 +28,9 @@ export const fonts = stylex.defineVars({
   sans: "var(--font-geist), 'Geist', Inter, system-ui, sans-serif",
   cond: "var(--font-cond), 'Big Shoulders Display', Impact, sans-serif",
   hand: "var(--font-hand), 'Caveat', cursive",
+  // Big Shoulders trae un eje de tamaño óptico (opsz 10–72). En 72 se ve como la vieja
+  // "Big Shoulders Display": letras más angostas y livianas (el "AAA" delgado del logo).
+  condVariation: "'opsz' 72",
 });
 
 // Vidrio (glassmorphism).

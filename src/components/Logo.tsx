@@ -13,6 +13,8 @@ const st = stylex.create({
   // .logo — ORG en negro/heredado (900) + AAA delgada (500)
   root: {
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     textTransform: 'uppercase',
     lineHeight: 0.82,
     whiteSpace: 'nowrap',
@@ -22,7 +24,9 @@ const st = stylex.create({
     fontWeight: 900,
   },
   aaa: {
-    fontWeight: 500,
+    // 420 en la "Big Shoulders" nueva = el 500 de la vieja "Big Shoulders Display"
+    // (medido: mismo ancho de "AAA", 277 px vs 278 px). Los pesos cambiaron de escala.
+    fontWeight: 420,
   },
   // .welcome .logo.huge
   huge: {
