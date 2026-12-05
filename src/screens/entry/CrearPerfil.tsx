@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import { FUENTES, RUBROS, SRC, USOS } from '@/lib/data';
 import { I } from '@/lib/icons';
 import type { SrcKey } from '@/state/types';
@@ -122,7 +122,8 @@ function cuerpoDelPaso(
                   {...stylex.props(ui.glass, st.circ, on && st.circOn)}
                   onClick={() => pfApp(k)}
                 >
-                  <Sq k={k} xstyle={on ? st.sqEntryOn : st.sqEntry} />
+                  {/* Logo real de la app, en blanco; neutro o negro según si está elegida. */}
+                  <AppLogo k={k} xstyle={on ? st.sqEntryOn : st.sqEntry} />
                   {SRC[k].name}
                 </button>
               );

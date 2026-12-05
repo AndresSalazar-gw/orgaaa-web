@@ -367,9 +367,6 @@ export const st = stylex.create({
   previewMt: {
     marginTop: '12px',
   },
-  sqInk: {
-    color: '#111',
-  },
   logo22: { fontSize: '22px' },
   logo20: { fontSize: '20px' },
   logo24: { fontSize: '24px' },
