@@ -9,20 +9,18 @@ import { ui } from '@/styles/ui';
 import { brandOpt, type BrandOpt } from './actions';
 import { st } from './entry.styles';
 
-// Propuestas visuales de la bienvenida. La primera es la de por defecto.
+// Vistas de la bienvenida. La primera es la de por defecto.
 const BRAND_OPTS: [BrandOpt, string][] = [
-  ['c', 'Manchón'],
   ['a', 'Noche'],
   ['b', 'Naranja'],
 ];
 
-// colorDelClaim() elige el naranja del tachón, o negro si la propuesta es Naranja.
+// colorDelClaim() elige el naranja del tachón, o negro si la vista es Naranja.
 function colorDelClaim(opt: BrandOpt): string {
   switch (opt) {
     case 'b':
       return '#111';
     case 'a':
-    case 'c':
       return '#EF7A35';
     default: {
       const _n: never = opt;
@@ -31,13 +29,11 @@ function colorDelClaim(opt: BrandOpt): string {
   }
 }
 
-// estiloDelLogo() pinta el ORGAAA según la propuesta (a naranja, c negro, b hereda).
+// estiloDelLogo() pinta el ORGAAA según la vista (a naranja, b hereda).
 function estiloDelLogo(opt: BrandOpt) {
   switch (opt) {
     case 'a':
       return st.logoA;
-    case 'c':
-      return st.logoC;
     case 'b':
       return undefined;
     default: {
@@ -47,16 +43,15 @@ function estiloDelLogo(opt: BrandOpt) {
   }
 }
 
-// Bienvenida() es la pantalla 1: Bienvenido a Orga, con las 3 propuestas.
+// Bienvenida() es la pantalla 1: Bienvenido a Orga, con las 2 vistas (Noche / Naranja).
 export default function Bienvenida() {
   const opt = brandOpt(useS((s) => s.brandOpt));
   const isB = opt === 'b';
-  const isC = opt === 'c';
   return (
     <div {...stylex.props(st.welcome, isB && st.welcomeB)}>
       <div {...stylex.props(st.top)}>
         <span {...stylex.props(st.optsw, isB && st.optswB)}>
-          <span {...stylex.props(st.optswLabel)}>Propuesta</span>
+          <span {...stylex.props(st.optswLabel)}>Vistas</span>
           {BRAND_OPTS.map(([k, l]) => (
             <button
               key={k}
@@ -68,14 +63,12 @@ export default function Bienvenida() {
             </button>
           ))}
         </span>
-        <button type="button" {...stylex.props(st.toplink)} onClick={() => go('iniciar-sesion')}>
-          Iniciar sesión
-        </button>
+        {/* El link "Iniciar sesión" de arriba a la derecha se quitó: ya está el botón principal abajo. */}
       </div>
       <WelcomeScribble>
         <Logo size="huge" xstyle={estiloDelLogo(opt)} />
       </WelcomeScribble>
-      <p {...stylex.props(st.claim, isB && st.claimB, isC && st.claimC)}>
+      <p {...stylex.props(st.claim, isB && st.claimB)}>
         Del caos,{' '}
         <Ink kind="under" k={`claim-${opt}`} color={colorDelClaim(opt)} xstyle={isB ? st.claimInkB : st.claimInk}>
           te ordenaaa.

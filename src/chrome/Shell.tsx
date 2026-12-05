@@ -279,7 +279,8 @@ export default function Shell({ children }: { children: ReactNode }) {
               data-coach="orga-btn"
               onClick={() => go('orga')}
             >
-              {ico(I.mic, st.navIcon)}
+              {/* Garabato de Orga en vez del micrófono (este botón abre el chat). */}
+              {ico(I.garabato, st.navIcon)}
               Hey Orga
               <Kbd xstyle={st.orgaKbd}>⌘K</Kbd>
             </button>

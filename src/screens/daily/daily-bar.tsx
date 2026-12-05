@@ -61,7 +61,8 @@ export default function DailyBar({ tab }: { tab: Tab }) {
         aria-label="Hablar con Orga"
         {...stylex.props(ui.gbtn, ui.glass, st.vozBtn)}
       >
-        {ico(I.mic, st.vozIcon)}
+        {/* Garabato de Orga en vez del micrófono. */}
+        {ico(I.garabato, st.vozIcon)}
         Hey Orga
       </button>
       <button

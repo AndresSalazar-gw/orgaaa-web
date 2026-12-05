@@ -517,19 +517,6 @@ export const st = stylex.create({
     marginTop: '6px',
     marginBottom: '18px',
   },
-  sqApp: {
-    width: '52px',
-    height: '52px',
-    borderRadius: '16px',
-    fontSize: '13px',
-  },
-  sqAppOrga: {
-    width: '52px',
-    height: '52px',
-    borderRadius: '16px',
-    fontSize: '13px',
-    color: '#111',
-  },
   mlAuto: {
     marginLeft: 'auto',
   },

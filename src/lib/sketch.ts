@@ -307,7 +307,7 @@ export function skTabs(box: HTMLElement, act: HTMLElement, line: HTMLElement) {
   lastTab = to;
 }
 
-// welcomeScribble() dibuja la mancha o el círculo de la bienvenida según la propuesta (a/b/c).
+// welcomeScribble() dibuja el círculo a mano alrededor del AAA según la vista (a = Noche naranja, b = Naranja negro).
 export function welcomeScribble(box: HTMLElement, lg: HTMLElement, o: string) {
   const W = lg.offsetWidth;
   const H = lg.offsetHeight;
@@ -320,21 +320,18 @@ export function welcomeScribble(box: HTMLElement, lg: HTMLElement, o: string) {
   const svg = skSvg(W + pad * 2, H + pad * 2, -pad, -pad);
   const rc = rough.svg(svg);
   const seed = 7;
-  if (o === 'a' || o === 'b') {
-    svg.appendChild(
-      rc.ellipse(pad + ax + aw / 2, pad + H / 2, aw + 44, H + 26, {
-        stroke: o === 'a' ? ORANGE : '#111',
-        strokeWidth: 4,
-        roughness: 2.1,
-        bowing: 1.4,
-        seed,
-      }),
-    );
-  } else {
-    inkBlob(svg, pad + W / 2, pad + H / 2, W * 0.62, H * 0.78, 11);
-  }
+  // (La mancha de tinta detrás de todo el logo era del tema "Manchón", que se quitó.)
+  svg.appendChild(
+    rc.ellipse(pad + ax + aw / 2, pad + H / 2, aw + 44, H + 26, {
+      stroke: o === 'b' ? '#111' : ORANGE,
+      strokeWidth: 4,
+      roughness: 2.1,
+      bowing: 1.4,
+      seed,
+    }),
+  );
   box.appendChild(svg);
-  if (o !== 'c') skDraw(svg, 'welcome-' + o, 900);
+  skDraw(svg, 'welcome-' + o, 900);
 }
 
 // brandScribble() dibuja la mancha del lado de marca en login y registro.
@@ -368,7 +365,6 @@ export function brandScribble(box: HTMLElement, o: string, hash = '') {
     g.style.opacity = '.08';
     svg.appendChild(g);
   }
-  if (o === 'c') inkBlob(svg, W * 0.86, H * 0.16, W * 0.38, W * 0.34, 13);
   box.appendChild(svg);
   if (o === 'a') skDraw(svg, 'bs-' + o + hash, 900);
 }

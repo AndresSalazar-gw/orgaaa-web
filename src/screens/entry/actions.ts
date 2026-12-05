@@ -10,19 +10,20 @@ import { go } from '@/lib/routes';
 import { S, setS } from '@/state/store';
 import { toast } from '@/state/ui';
 
-export type BrandOpt = 'a' | 'b' | 'c';
+// a = Noche, b = Naranja. (El tema "Manchón", 'c', se quitó.)
+export type BrandOpt = 'a' | 'b';
 
 const APPS = ['wa', 'gcal', 'slack', 'notion'] as const;
 
-// brandOpt() es la propuesta visual de la bienvenida (c = Manchón por defecto).
+// brandOpt() es la vista de la bienvenida (Noche por defecto).
+// Si alguien tenía guardado 'c' (Manchón, ya no existe), cae en Noche.
 export function brandOpt(raw: string | undefined = S().brandOpt): BrandOpt {
   switch (raw) {
     case 'a':
     case 'b':
-    case 'c':
       return raw;
     default:
-      return 'c';
+      return 'a';
   }
 }
 

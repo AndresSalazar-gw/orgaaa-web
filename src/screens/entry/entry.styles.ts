@@ -84,17 +84,9 @@ export const st = stylex.create({
     backgroundColor: '#111',
     color: colors.orange,
   },
-  toplink: {
-    opacity: { default: 0.8, ':hover': 1 },
-    display: { [MQ.phone]: 'none' },
-  },
   // .welcome.opt-a .logo.huge
   logoA: {
     color: colors.orange,
-  },
-  // .welcome.opt-c .logo.huge
-  logoC: {
-    color: '#0a0a0a',
   },
   claim: {
     fontSize: 'clamp(19px, 2vw, 24px)',
@@ -105,9 +97,6 @@ export const st = stylex.create({
   },
   claimB: {
     color: 'rgba(0, 0, 0, 0.55)',
-  },
-  claimC: {
-    marginTop: 'clamp(50px, 7vw, 96px)',
   },
   claimInk: {
     color: colors.tx,
