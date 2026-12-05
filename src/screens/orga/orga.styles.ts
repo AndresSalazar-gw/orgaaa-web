@@ -64,20 +64,33 @@ export const st = stylex.create({
   sp: {
     flex: 1,
   },
-  // .corb — orbe naranja de Orga (su "foto de perfil")
+  // .corb — "foto de perfil" de Orga: el garabato naranja sobre un círculo oscuro (antes, una esfera naranja).
+  // Mismo tamaño que la esfera (30px; 40px en el encabezado) y el mismo resplandor naranja suave.
   corb: {
     flex: 'none',
     width: '30px',
     height: '30px',
     borderRadius: '50%',
-    backgroundImage: `radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 34%),
-      radial-gradient(circle at 60% 70%, ${colors.orange}, rgba(239, 122, 53, 0.4) 70%)`,
+    display: 'grid',
+    placeItems: 'center',
+    backgroundColor: '#141414',
+    color: colors.orange,
     boxShadow: '0 0 18px -4px rgba(239, 122, 53, 0.7)',
   },
   // .corb.sm
   corbSm: {
     width: '40px',
     height: '40px',
+  },
+  // El garabato adentro del círculo (≈70% del ancho).
+  corbIcon: {
+    width: '21px',
+    height: '21px',
+    display: 'block',
+  },
+  corbIconSm: {
+    width: '28px',
+    height: '28px',
   },
   // .chat-log
   log: {

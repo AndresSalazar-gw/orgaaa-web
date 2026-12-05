@@ -24,6 +24,7 @@ import {
   type ChatDraft,
   type DraftTarea,
 } from './chat';
+import OrgaAvatar from './orga-avatar';
 import { st } from './orga.styles';
 
 const VACIO: ChatMsg[] = [];
@@ -156,7 +157,7 @@ function MsgOrga({
   const avisos = m.avisos === true && canAsk;
   return (
     <div {...stylex.props(st.cm)}>
-      <span {...stylex.props(st.corb)} />
+      <OrgaAvatar />
       <div {...stylex.props(st.bub, st.bubBot)}>
         {m.text}
         {razon ? <p {...stylex.props(st.crazon)}>{razon}</p> : null}
@@ -224,7 +225,7 @@ function Sugerencias() {
 function Typing() {
   return (
     <div {...stylex.props(st.cm)}>
-      <span {...stylex.props(st.corb)} />
+      <OrgaAvatar />
       <div {...stylex.props(st.bub, st.bubBot, st.typing)} role="status" aria-label="Orga está pensando…">
         <i {...stylex.props(st.tdot)} />
         <i {...stylex.props(st.tdot, st.tdot2)} />
@@ -258,7 +259,7 @@ export default function ChatLog({ logRef }: { logRef: RefObject<HTMLDivElement |
   return (
     <div ref={logRef} {...stylex.props(st.log)}>
       <div {...stylex.props(st.cm)}>
-        <span {...stylex.props(st.corb)} />
+        <OrgaAvatar />
         <div {...stylex.props(st.bub, st.bubBot)}>
           Hola {nm}. Preguntame qué tenés hoy, o contame de corrido todo lo que tenés pendiente y yo lo ordeno.
         </div>
