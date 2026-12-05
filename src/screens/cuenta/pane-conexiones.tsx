@@ -104,7 +104,7 @@ export default function PaneConexiones() {
           </div>
           <div>
             <div {...stylex.props(st.ctileNm)}>Hey Orga</div>
-            <div {...stylex.props(st.ctileSt)}>Le hablás y ordena. Solo cuando tocás el orbe.</div>
+            <div {...stylex.props(st.ctileSt)}>Le hablás y ordena. Solo te escucha cuando lo llamás.</div>
           </div>
           <div {...stylex.props(st.ctileFt)}>
             <button type="button" {...stylex.props(ui.gbtn, ui.glass)} onClick={() => go('orga')}>
