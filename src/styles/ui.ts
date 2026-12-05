@@ -309,6 +309,8 @@ export const ui = stylex.create({
     position: 'absolute',
     zIndex: 1,
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     textTransform: 'uppercase',
     lineHeight: 0.88,

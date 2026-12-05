@@ -171,7 +171,8 @@ export const st = stylex.create({
   },
   paneH1: {
     fontWeight: 500,
-    fontSize: { default: '40px', [MQ.phone]: '36px' },
+    // 40px también en celular: en la versión vieja ".pane h1" le gana al "h1 {36px}" del celular.
+    fontSize: '40px',
     lineHeight: 1,
     letterSpacing: '-0.045em',
     marginBottom: '24px',
@@ -319,10 +320,14 @@ export const st = stylex.create({
   },
   bub: {
     backgroundColor: '#005c4b',
-    borderRadius: '4px 16px 16px 16px',
-    padding: '12px 14px',
-    fontSize: '14px',
+    // En la versión vieja el .bub del chat (voz.css) pisaba a este: radio 20px,
+    // padding 12/16, letra 15.5px y ancho máximo 82%. Lo copiamos para que se vea igual.
+    borderRadius: '20px',
+    padding: '12px 16px',
+    // En celular, como el .bub del chat: 15px y hasta 88% de ancho.
+    fontSize: { default: '15.5px', [MQ.phone]: '15px' },
     lineHeight: 1.5,
+    maxWidth: { default: 'min(560px, 82%)', [MQ.phone]: '88%' },
     whiteSpace: 'pre-wrap',
   },
   pvMail: {
@@ -494,6 +499,8 @@ export const st = stylex.create({
   howB: {
     display: 'block',
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     fontSize: '26px',
     color: colors.orange,
@@ -923,6 +930,8 @@ export const st = stylex.create({
   },
   rbig: {
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     fontSize: '76px',
     lineHeight: 0.86,
@@ -1129,7 +1138,8 @@ export const st = stylex.create({
     fontSize: '13.5px',
   },
   nwH1: {
-    marginBottom: '28px',
+    // En la versión vieja este h1 no está dentro de .qbody, así que no lleva el margen de 28px.
+    marginBottom: 0,
   },
   dotBg: (c: string) => ({ backgroundColor: c }),
 });

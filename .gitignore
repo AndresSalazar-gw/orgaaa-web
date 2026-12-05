@@ -14,3 +14,10 @@ next-env.d.ts
 .env*.local
 .env
 .clerk/
+.env*.production
+
+# Capturas de la comparación de diseño (solo locales)
+comparacion/
+
+# Build de prueba en carpeta aparte (NEXT_DIST_DIR=.next-build)
+.next-build/

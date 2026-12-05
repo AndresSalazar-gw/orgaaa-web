@@ -318,7 +318,9 @@ export const st = stylex.create({
     display: 'grid',
     gap: 14,
     position: { default: 'sticky', [MQ.tablet]: 'static' },
-    top: 20,
+    // Como ".daily > .rail" de la versión vieja: el riel no arranca pegado a los botones de la barra.
+    top: 28,
+    marginTop: { default: 32, [MQ.tablet]: 24 },
     gridTemplateColumns: {
       default: 'minmax(0, 1fr)',
       [MQ.tablet]: 'repeat(2, minmax(0, 1fr))',

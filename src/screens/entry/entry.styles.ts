@@ -39,7 +39,9 @@ export const st = stylex.create({
     left: '28px',
     right: '28px',
     display: 'flex',
-    justifyContent: { default: 'space-between', [MQ.phone]: 'center' },
+    // space-between también en celular: en la versión vieja el "center" de base.css
+    // quedaba pisado por entry.css, así que el selector de temas va a la izquierda.
+    justifyContent: 'space-between',
     alignItems: 'center',
     fontSize: '14px',
     fontWeight: 600,
@@ -59,6 +61,9 @@ export const st = stylex.create({
   },
   // .optsw .label (no usamos ui.label: acá hereda color y va más opaco)
   optswLabel: {
+    // Tamaño de .label (12px / 1.35), que en la versión vieja también tenía esta etiqueta.
+    fontSize: '12px',
+    lineHeight: 1.35,
     marginRight: '6px',
     color: 'inherit',
     opacity: 0.55,
@@ -175,6 +180,8 @@ export const st = stylex.create({
   big: {
     marginTop: 'auto',
     fontFamily: fonts.cond,
+    // Tamaño óptico 72 = el corte "Display" angosto de la versión vieja.
+    fontVariationSettings: fonts.condVariation,
     fontWeight: 900,
     fontSize: { default: 'clamp(56px, 7vw, 100px)', [MQ.phone]: '56px' },
     lineHeight: 0.86,
