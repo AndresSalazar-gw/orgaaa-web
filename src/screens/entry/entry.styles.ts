@@ -530,24 +530,24 @@ export const st = stylex.create({
   // En celular las dos partes (marca + formulario) van una debajo de la otra, sin estirarse:
   // si no, la grilla reparte el alto de la pantalla y deja un hueco antes del formulario.
   // En celular: UNA columna de todo el alto (100dvh, el alto real con la barra de Safari).
-  // La marca, el formulario y su contenido usan display: contents, así todas las piezas son
-  // hijas directas de esta columna:
-  //   fila volver + logo (arriba) · título, subtítulo y formulario (un bloque) · "¿No tenés cuenta?" (abajo).
-  // El bloque del medio se centra con dos márgenes automáticos (arriba del título y arriba del
-  // link de abajo), que se reparten el espacio libre. Si no hay espacio (pantallas bajas como
-  // 375×667) esos márgenes valen 0: el bloque empieza arriba y la página hace scroll, sin encimarse.
+  // La marca, el formulario, su contenido y el <form> usan display: contents, así todas las
+  // piezas son hijas directas de esta columna, en tres zonas:
+  //   ARRIBA (pegado):   volver + logo, título y subtítulo.
+  //   MEDIO (centrado):  Google, "o con tu correo" y los campos.
+  //   ABAJO (pegado):    botón principal y, debajo, "¿No tenés cuenta?" / "¿Ya tenés cuenta?".
+  // El medio se centra con dos márgenes automáticos (arriba de Google y arriba del botón),
+  // que se reparten el espacio libre. Si no hay espacio (pantallas bajas) valen 0: nada se
+  // encima y la página hace scroll.
   splitCompacto: {
     display: { default: 'grid', [MQ.phone]: 'flex' },
     flexDirection: 'column',
     minHeight: { default: '100vh', [MQ.phone]: '100dvh' },
-    padding: { default: 0, [MQ.phone]: '18px 22px calc(20px + env(safe-area-inset-bottom))' },
+    padding: { default: 0, [MQ.phone]: '18px 22px calc(24px + env(safe-area-inset-bottom))' },
   },
   // Título: en celular con aire arriba (ya no está pegado al fondo del bloque).
-  // Título en celular: abre el bloque del medio. marginTop auto lo centra con el espacio libre;
-  // paddingTop deja un mínimo de aire bajo el logo cuando no sobra espacio.
+  // Título en celular: pegado arriba, debajo del logo (empieza cerca de y = 130 en 390×844).
   bigCompacto: {
-    marginTop: 'auto',
-    paddingTop: { default: 0, [MQ.phone]: '32px' },
+    marginTop: { default: 'auto', [MQ.phone]: 'clamp(40px, 9dvh, 88px)' },
   },
   // Segunda línea del título en celular: un poco más separada de la primera,
   // para que el círculo a mano rodee "NUEVO." sin cruzar "HOLA DE".
@@ -575,6 +575,8 @@ export const st = stylex.create({
   // Subtítulo: más cerca del título; deja lugar justo para el círculo a mano de "NUEVO.".
   brandPCompacto: {
     marginTop: { default: '18px', [MQ.phone]: '26px' },
+    // Aire mínimo antes de Google cuando no sobra espacio (el margen automático vale 0).
+    marginBottom: { default: 0, [MQ.phone]: '32px' },
   },
   // Formulario en celular: un poco menos de aire arriba.
   // Formulario en celular: display contents (sus piezas van a la columna de splitCompacto).
@@ -584,15 +586,25 @@ export const st = stylex.create({
   innerCompacto: {
     display: { default: 'block', [MQ.phone]: 'contents' },
   },
-  // "Continuar con Google": unos 40px debajo del subtítulo.
+  // "Continuar con Google": abre el grupo del medio (margen automático arriba).
   googleCompacto: {
-    marginTop: { default: 0, [MQ.phone]: '40px' },
+    marginTop: { default: 0, [MQ.phone]: 'auto' },
   },
-  // "¿No tenés cuenta? Registrate": abajo de todo. marginTop auto la empuja al fondo (y centra
-  // el bloque del medio); paddingTop deja aire cuando no sobra espacio.
+  // El <form> en celular: sus campos y su botón pasan a la columna (el envío funciona igual).
+  formCompacto: {
+    display: { default: 'grid', [MQ.phone]: 'contents' },
+  },
+  // Campos en celular: separados entre sí como en el formulario (gap de 10px).
+  inputCompacto: {
+    marginBottom: { default: 0, [MQ.phone]: '10px' },
+  },
+  // Botón principal: abre el grupo de abajo (margen automático arriba), cerca del pulgar.
+  botonCompacto: {
+    marginTop: { default: 0, [MQ.phone]: 'auto' },
+  },
+  // "¿No tenés cuenta? Registrate": justo debajo del botón principal.
   switchCompacto: {
-    marginTop: { default: '22px', [MQ.phone]: 'auto' },
-    paddingTop: { default: 0, [MQ.phone]: '28px' },
+    marginTop: { default: '22px', [MQ.phone]: '16px' },
   },
   // Título del formulario y "Sin contraseñas…": se esconden en celular.
   ocultoEnCelular: {

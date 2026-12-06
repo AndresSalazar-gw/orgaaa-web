@@ -100,14 +100,14 @@ export default function IniciarSesion() {
               <span {...stylex.props(st.orLine)} />
             </div>
             <form
-              {...stylex.props(st.stack)}
+              {...stylex.props(st.stack, st.formCompacto)}
               onSubmit={(e) => {
                 e.preventDefault();
                 void sendCode();
               }}
             >
               <input
-                {...stylex.props(ui.inp)}
+                {...stylex.props(ui.inp, st.inputCompacto)}
                 type="email"
                 placeholder="Correo"
                 aria-label="Correo"
@@ -115,7 +115,7 @@ export default function IniciarSesion() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <button {...stylex.props(ui.wbtn, ui.wbtnFull)} type="submit" disabled={busy}>
+              <button {...stylex.props(ui.wbtn, ui.wbtnFull, st.botonCompacto)} type="submit" disabled={busy}>
                 {busy ? 'Mandando…' : 'Mandame un código'}
               </button>
             </form>
