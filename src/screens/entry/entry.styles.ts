@@ -480,6 +480,93 @@ export const st = stylex.create({
     borderColor: 'rgba(255, 255, 255, 0.18)',
     color: colors.tx,
   },
+  /* ---------- Login y Registro en celular: una sola columna, más limpia ----------
+     Ojo con StyleX: un estilo que pisa una propiedad la reemplaza ENTERA (también su default).
+     Por eso cada "default" repite el valor de escritorio, y solo cambia en MQ.phone. */
+  // Lado de marca sin bloque de color propio en celular: el fondo sigue igual hasta abajo.
+  brandsideCompacto: {
+    backgroundColor: { default: '#0a0a0a', [MQ.phone]: 'transparent' },
+    borderRightWidth: { default: '1px', [MQ.phone]: 0 },
+    minHeight: { default: 'auto', [MQ.phone]: 0 },
+    padding: { default: '30px 40px 40px', [MQ.phone]: '18px 22px 0' },
+  },
+  // Lo mismo con la vista Naranja: en escritorio sigue naranja; en celular, fondo oscuro.
+  brandsideCompactoB: {
+    backgroundColor: { default: colors.orange, [MQ.phone]: 'transparent' },
+    color: { default: '#111', [MQ.phone]: colors.tx },
+    borderRightWidth: 0,
+    minHeight: { default: 'auto', [MQ.phone]: 0 },
+    padding: { default: '30px 40px 40px', [MQ.phone]: '18px 22px 0' },
+  },
+  // Fila de arriba: botón volver (solo celular) + logo.
+  brandTop: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '14px',
+    position: 'relative',
+  },
+  // Volver del lado de marca: solo en celular (en escritorio está en el formulario).
+  backCelular: {
+    display: { default: 'none', [MQ.phone]: 'grid' },
+  },
+  // Volver del formulario: se esconde en celular (ya está arriba, junto al logo).
+  backEscritorio: {
+    display: { default: 'grid', [MQ.phone]: 'none' },
+  },
+  // Vista Naranja en celular: logo naranja y "NUEVO." gris, porque el fondo es oscuro.
+  logoCelularB: {
+    color: { default: '#111', [MQ.phone]: colors.orange },
+  },
+  bigSpanCelularB: {
+    color: { default: 'rgba(0, 0, 0, 0.5)', [MQ.phone]: colors.mu },
+  },
+  brandPCelularB: {
+    color: { default: 'rgba(0, 0, 0, 0.65)', [MQ.phone]: colors.mu },
+  },
+  // En celular las dos partes (marca + formulario) van una debajo de la otra, sin estirarse:
+  // si no, la grilla reparte el alto de la pantalla y deja un hueco antes del formulario.
+  splitCompacto: {
+    alignContent: { default: 'normal', [MQ.phone]: 'start' },
+  },
+  // Título: en celular con aire arriba (ya no está pegado al fondo del bloque).
+  bigCompacto: {
+    marginTop: { default: 'auto', [MQ.phone]: '34px' },
+  },
+  // Segunda línea del título en celular: un poco más separada de la primera,
+  // para que el círculo a mano rodee "NUEVO." sin cruzar "HOLA DE".
+  accentCelular: {
+    display: { default: 'none', [MQ.phone]: 'inline-block' },
+    marginTop: '18px',
+    marginLeft: '10px',
+  },
+  // El trazo mide su caja: con relleno a los costados (y margen negativo para no mover el texto)
+  // el óvalo sale más ancho y el punto final ("NUEVO.", "AL ORDEN.") queda adentro con aire.
+  accentInk: {
+    paddingLeft: '12px',
+    paddingRight: '26px',
+    paddingTop: '2px',
+    paddingBottom: '2px',
+    marginLeft: '-12px',
+  },
+  // Dos versiones de una parte: una para escritorio y otra para celular.
+  soloEscritorio: {
+    display: { default: 'inline', [MQ.phone]: 'none' },
+  },
+  soloCelular: {
+    display: { default: 'none', [MQ.phone]: 'inline' },
+  },
+  // Subtítulo: más cerca del título; deja lugar justo para el círculo a mano de "NUEVO.".
+  brandPCompacto: {
+    marginTop: { default: '18px', [MQ.phone]: '26px' },
+  },
+  // Formulario en celular: un poco menos de aire arriba.
+  formsideCompacto: {
+    paddingTop: { default: '40px', [MQ.phone]: '26px' },
+  },
+  // Título del formulario y "Sin contraseñas…": se esconden en celular.
+  ocultoEnCelular: {
+    display: { default: 'block', [MQ.phone]: 'none' },
+  },
   // .entry .circ.on .sq
   sqEntryOn: {
     backgroundColor: '#111',

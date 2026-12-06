@@ -28,7 +28,7 @@ export default function Hero({ top }: HeroProps) {
   if (!top && w && !s.tasks.some((t) => t.ws === w.id)) {
     const who = [...w.channels, ...w.people].slice(0, 3).join(', ') || 'sus reglas';
     return (
-      <div {...stylex.props(ui.glass, st.hero, st.heroEmpty)} data-coach="hero">
+      <div {...stylex.props(ui.glass, st.hero, st.tarjetaCelular, st.heroEmpty)} data-coach="hero">
         <div>
           <WsIcon icon={w.icon} color={w.color} xstyle={st.heroWsico} />
           <h2 {...stylex.props(st.h2)}>{w.name} está listo.</h2>
@@ -43,7 +43,7 @@ export default function Hero({ top }: HeroProps) {
 
   if (!top) {
     return (
-      <div {...stylex.props(ui.glass, st.hero, st.heroEmpty)} data-coach="hero">
+      <div {...stylex.props(ui.glass, st.hero, st.tarjetaCelular, st.heroEmpty)} data-coach="hero">
         <div>
           <IntroArt k="done" variant="donemark" />
           <h2 {...stylex.props(st.h2)}>Todo cerrado.</h2>
@@ -65,7 +65,7 @@ export default function Hero({ top }: HeroProps) {
   if (f && f.id === top.id) {
     return (
       <div
-        {...stylex.props(ui.glass, st.hero, isClosing && st.heroClosing)}
+        {...stylex.props(ui.glass, st.hero, st.tarjetaCelular, isClosing && st.heroClosing)}
         data-coach="hero"
         data-id={top.id}
       >
@@ -104,7 +104,7 @@ export default function Hero({ top }: HeroProps) {
 
   return (
     <div
-      {...stylex.props(ui.glass, st.hero, isClosing && st.heroClosing)}
+      {...stylex.props(ui.glass, st.hero, st.tarjetaCelular, isClosing && st.heroClosing)}
       data-coach="hero"
       data-id={top.id}
     >

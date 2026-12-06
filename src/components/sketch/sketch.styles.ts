@@ -172,11 +172,11 @@ export const st = stylex.create({
     filter: 'blur(34px)',
     opacity: 0.55,
   },
-  // .tintasvg
+  // .tintasvg — muy tenue (antes 0.22): acompaña, no compite con el contenido.
   tintasvg: {
     width: '100%',
     height: '100%',
-    opacity: 0.22,
+    opacity: 0.15,
   },
 });
 

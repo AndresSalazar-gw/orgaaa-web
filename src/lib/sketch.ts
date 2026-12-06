@@ -565,7 +565,7 @@ export function drawHandRing(el: HTMLElement, p: number) {
   return svg;
 }
 
-// drawBgTinta() fondo 'Tinta': tachones naranjas suaves en las esquinas.
+// drawBgTinta() fondo 'Tinta': un zigzag naranja suave que llena el recuadro W×H que recibe.
 export function drawBgTinta(box: HTMLElement, W = typeof window !== 'undefined' ? window.innerWidth : 0, H = typeof window !== 'undefined' ? window.innerHeight : 0) {
   if (!W || !H) return null;
   const svg = document.createElementNS(NS, 'svg');
@@ -573,23 +573,12 @@ export function drawBgTinta(box: HTMLElement, W = typeof window !== 'undefined' 
   svg.setAttribute('aria-hidden', 'true');
   const rc = rough.svg(svg);
   const o = { stroke: ORANGE, strokeWidth: 2.4, roughness: 2.2 };
+  // Un solo zigzag, dentro del recuadro chico de arriba a la derecha (zona vacía, encima del contenido).
+  // Antes había además un círculo y dos trazos abajo que cruzaban títulos, campos y tarjetas.
+  const paso = Math.min(24, (W - 8) / 8);
   const zz: [number, number][] = [];
-  for (let i = 0; i < 9; i++) zz.push([W * 0.78 + i * 26, H * 0.08 + (i % 2 ? 40 : 0)]);
+  for (let i = 0; i < 9; i++) zz.push([4 + i * paso, 6 + (i % 2 ? H - 12 : 0)]);
   svg.appendChild(rc.curve(zz, { ...o, seed: 2 }));
-  svg.appendChild(rc.ellipse(W * 0.93, H * 0.3, 160, 120, { ...o, seed: 4 }));
-  svg.appendChild(
-    rc.curve(
-      [
-        [W * 0.03, H * 0.78],
-        [W * 0.1, H * 0.7],
-        [W * 0.16, H * 0.8],
-        [W * 0.22, H * 0.72],
-        [W * 0.3, H * 0.84],
-      ],
-      { ...o, seed: 6 },
-    ),
-  );
-  svg.appendChild(rc.line(W * 0.05, H * 0.9, W * 0.25, H * 0.87, { ...o, seed: 9 }));
   box.appendChild(svg);
   return svg;
 }

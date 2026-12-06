@@ -65,13 +65,14 @@ export default function IniciarSesion() {
   );
 
   return (
-    <div {...stylex.props(st.split)}>
+    <div {...stylex.props(st.split, st.splitCompacto)}>
       <BrandSide
         lead="Hola de"
         accent="nuevo."
         p="Tu día ya está ordenado. Entrá y empezá por lo primero."
+        compacto={{ backTo: 'bienvenida', pCelular: 'Tu día ya está ordenado. Entrá y empezá.' }}
       />
-      <FormSide backTo="bienvenida">
+      <FormSide backTo="bienvenida" compacto>
         {step === 'code' ? (
           <CodeStep
             email={email.trim()}
@@ -83,7 +84,8 @@ export default function IniciarSesion() {
           />
         ) : (
           <>
-            <h1 {...stylex.props(ui.h1, st.formH1)}>
+            {/* En celular este título se esconde: el título grande ya está arriba. */}
+            <h1 {...stylex.props(ui.h1, st.formH1, st.ocultoEnCelular)}>
               Iniciar
               <br />
               <span {...stylex.props(ui.h1Span)}>sesión.</span>
@@ -117,7 +119,7 @@ export default function IniciarSesion() {
                 {busy ? 'Mandando…' : 'Mandame un código'}
               </button>
             </form>
-            <p {...stylex.props(ui.fine)}>Sin contraseñas: te llega un código al correo.</p>
+            <p {...stylex.props(ui.fine, st.ocultoEnCelular)}>Sin contraseñas: te llega un código al correo.</p>
             <p {...stylex.props(st.switch)}>
               ¿No tenés cuenta?{' '}
               <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('registro')}>

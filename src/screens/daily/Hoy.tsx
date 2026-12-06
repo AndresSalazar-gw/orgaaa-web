@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { Ink } from '@/components/sketch';
 import { findT, openT, vis } from '@/lib/core';
@@ -61,6 +62,8 @@ function HoyCards() {
   const now = o.filter((t) => t.prio === 1).length;
   const moved = vis(s).filter((t) => !t.done && t.moved);
   const dn = vis(s).filter((t) => t.done);
+  // "Cerraste" empieza plegado cada vez que entrás: lo hecho no compite con lo que falta.
+  const [verCerradas, setVerCerradas] = useState(false);
   return (
     <>
       <DailyBar tab="hoy" />
@@ -113,13 +116,21 @@ function HoyCards() {
           ) : null}
           {dn.length ? (
             <>
-              <div {...stylex.props(st.sect)}>
+              <button
+                type="button"
+                {...stylex.props(st.cerraste)}
+                aria-expanded={verCerradas}
+                onClick={() => setVerCerradas((v) => !v)}
+              >
                 <span>Cerraste</span>
-                <span>{dn.length}</span>
-              </div>
-              {dn.map((t) => (
-                <Row key={t.id} t={t} kind="done" />
-              ))}
+                <span>
+                  {dn.length}
+                  <span {...stylex.props(st.cerrasteFlecha, verCerradas && st.cerrasteFlechaAbierta)} aria-hidden="true">
+                    ›
+                  </span>
+                </span>
+              </button>
+              {verCerradas ? dn.map((t) => <Row key={t.id} t={t} kind="done" />) : null}
             </>
           ) : null}
         </div>

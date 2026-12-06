@@ -33,7 +33,7 @@ export default function Row({ t, kind }: RowProps) {
   switch (kind) {
     case 'open':
       return (
-        <div {...stylex.props(ui.glass, st.row, closing && st.rowClosing)} data-id={t.id}>
+        <div {...stylex.props(ui.glass, st.row, st.filaCelular, closing && st.rowClosing)} data-id={t.id}>
           <Chk closing={closing} onClick={() => done(t.id)} label="Marcar hecha" />
           <span {...stylex.props(st.t)} onClick={() => openTask(t.id)}>
             {title}
@@ -44,7 +44,7 @@ export default function Row({ t, kind }: RowProps) {
       );
     case 'moved':
       return (
-        <div {...stylex.props(ui.glass, st.row)} data-id={t.id}>
+        <div {...stylex.props(ui.glass, st.row, st.filaCelular)} data-id={t.id}>
           <span {...stylex.props(st.t, st.tMoved)} onClick={() => openTask(t.id)}>
             {t.title}
           </span>
@@ -55,7 +55,7 @@ export default function Row({ t, kind }: RowProps) {
       );
     case 'done':
       return (
-        <div {...stylex.props(ui.glass, st.row, st.rowDone)}>
+        <div {...stylex.props(ui.glass, st.row, st.filaCelular, st.rowDone)}>
           <span {...stylex.props(st.t)}>{title}</span>
           <button type="button" onClick={() => undo(t.id)} {...stylex.props(st.back)}>
             Deshacer

@@ -27,17 +27,28 @@ export default function DailyBar({ tab }: { tab: Tab }) {
   const reorgBusy = useUI((u) => u.reorgBusy);
   return (
     <div {...stylex.props(st.bar)}>
-      <SkTabs activeKey={tab}>
-        <button type="button" data-sktab="hoy" onClick={() => go('hoy')}>
-          Hoy
-        </button>
-        <button type="button" data-sktab="semana" onClick={() => go('semana')}>
-          Semana
-        </button>
-      </SkTabs>
+      {/* Escritorio: pestañas Hoy | Semana y la fecha con el workspace. */}
+      <div {...stylex.props(st.tabsEscritorio)}>
+        <SkTabs activeKey={tab}>
+          <button type="button" data-sktab="hoy" onClick={() => go('hoy')}>
+            Hoy
+          </button>
+          <button type="button" data-sktab="semana" onClick={() => go('semana')}>
+            Semana
+          </button>
+        </SkTabs>
+      </div>
       <span {...stylex.props(st.when)}>
         {dayStr()} · {wsName(s.ws, s)}
       </span>
+      {/* Celular: un solo encabezado "Hoy · <fecha>" y un link a la otra vista. */}
+      <div {...stylex.props(st.hoyCel)}>
+        <b {...stylex.props(st.hoyCelTitulo)}>{tab === 'hoy' ? 'Hoy' : 'Semana'}</b>
+        <span {...stylex.props(st.hoyCelFecha)}>· {dayStr()}</span>
+        <button type="button" {...stylex.props(st.hoyCelLink)} onClick={() => go(tab === 'hoy' ? 'semana' : 'hoy')}>
+          {tab === 'hoy' ? 'Semana ›' : '‹ Hoy'}
+        </button>
+      </div>
       <span {...stylex.props(st.sp)} />
       {tab === 'hoy' ? (
         <div {...stylex.props(ui.glass, st.seg)} data-coach="seg">
@@ -68,7 +79,7 @@ export default function DailyBar({ tab }: { tab: Tab }) {
       <button
         type="button"
         onClick={() => void reorg()}
-        {...stylex.props(ui.gbtn, ui.glass, reorgBusy && ui.gbtnBusy)}
+        {...stylex.props(ui.gbtn, ui.glass, st.reorgBtn, reorgBusy && ui.gbtnBusy)}
       >
         ✳ Reordenar
       </button>

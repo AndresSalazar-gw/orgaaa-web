@@ -85,13 +85,14 @@ export default function Registro() {
   );
 
   return (
-    <div {...stylex.props(st.split)}>
+    <div {...stylex.props(st.split, st.splitCompacto)}>
       <BrandSide
         lead="Del caaaos"
         accent="al orden."
         p="Conectá lo que ya ocupás. Orga lee, ordena y te dice cómo empezar."
+        compacto={{ backTo: 'bienvenida', pCelular: 'Conectá lo que ya ocupás. Orga lo ordena.' }}
       />
-      <FormSide backTo="bienvenida">
+      <FormSide backTo="bienvenida" compacto>
         {step === 'code' ? (
           <CodeStep
             email={email.trim()}
@@ -103,7 +104,8 @@ export default function Registro() {
           />
         ) : (
           <>
-            <h1 {...stylex.props(ui.h1, st.formH1)}>
+            {/* En celular este título se esconde: el título grande ya está arriba. */}
+            <h1 {...stylex.props(ui.h1, st.formH1, st.ocultoEnCelular)}>
               Creá tu
               <br />
               <span {...stylex.props(ui.h1Span)}>cuenta.</span>
@@ -145,7 +147,7 @@ export default function Registro() {
                 {busy ? 'Mandando…' : 'Mandame un código'}
               </button>
             </form>
-            <p {...stylex.props(ui.fine)}>Sin contraseñas: te llega un código al correo.</p>
+            <p {...stylex.props(ui.fine, st.ocultoEnCelular)}>Sin contraseñas: te llega un código al correo.</p>
             <p {...stylex.props(st.switch)}>
               ¿Ya tenés cuenta?{' '}
               <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('iniciar-sesion')}>
