@@ -531,13 +531,11 @@ export const st = stylex.create({
   // si no, la grilla reparte el alto de la pantalla y deja un hueco antes del formulario.
   // En celular: UNA columna de todo el alto (100dvh, el alto real con la barra de Safari).
   // La marca, el formulario, su contenido y el <form> usan display: contents, así todas las
-  // piezas son hijas directas de esta columna, en tres zonas:
-  //   ARRIBA (pegado):   volver + logo, título y subtítulo.
-  //   MEDIO (centrado):  Google, "o con tu correo" y los campos.
-  //   ABAJO (pegado):    botón principal y, debajo, "¿No tenés cuenta?" / "¿Ya tenés cuenta?".
-  // El medio se centra con dos márgenes automáticos (arriba de Google y arriba del botón),
-  // que se reparten el espacio libre. Si no hay espacio (pantallas bajas) valen 0: nada se
-  // encima y la página hace scroll.
+  // piezas son hijas directas de esta columna y fluyen de arriba hacia abajo:
+  //   volver + logo · título y subtítulo · (48px) · Google, "o con tu correo", campos,
+  //   botón y, 16px debajo, "¿No tenés cuenta?" / "¿Ya tenés cuenta?".
+  // Sin márgenes automáticos: el espacio libre queda abajo. En pantallas bajas nada se encima
+  // y la página hace scroll.
   splitCompacto: {
     display: { default: 'grid', [MQ.phone]: 'flex' },
     flexDirection: 'column',
@@ -575,10 +573,8 @@ export const st = stylex.create({
   // Subtítulo: más cerca del título; deja lugar justo para el círculo a mano de "NUEVO.".
   brandPCompacto: {
     marginTop: { default: '18px', [MQ.phone]: '26px' },
-    // Aire mínimo antes de Google cuando no sobra espacio (el margen automático vale 0).
-    marginBottom: { default: 0, [MQ.phone]: '32px' },
+    // (la separación con Google la pone googleCompacto: 48px)
   },
-  // Formulario en celular: un poco menos de aire arriba.
   // Formulario en celular: display contents (sus piezas van a la columna de splitCompacto).
   formsideCompacto: {
     display: { default: 'flex', [MQ.phone]: 'contents' },
@@ -586,9 +582,9 @@ export const st = stylex.create({
   innerCompacto: {
     display: { default: 'block', [MQ.phone]: 'contents' },
   },
-  // "Continuar con Google": abre el grupo del medio (margen automático arriba).
+  // "Continuar con Google": abre el bloque del formulario, 48px debajo del subtítulo.
   googleCompacto: {
-    marginTop: { default: 0, [MQ.phone]: 'auto' },
+    marginTop: { default: 0, [MQ.phone]: '48px' },
   },
   // El <form> en celular: sus campos y su botón pasan a la columna (el envío funciona igual).
   formCompacto: {
@@ -598,9 +594,9 @@ export const st = stylex.create({
   inputCompacto: {
     marginBottom: { default: 0, [MQ.phone]: '10px' },
   },
-  // Botón principal: abre el grupo de abajo (margen automático arriba), cerca del pulgar.
+  // Botón principal: sigue a los campos (10px, como el gap del formulario: lo pone inputCompacto).
   botonCompacto: {
-    marginTop: { default: 0, [MQ.phone]: 'auto' },
+    marginTop: 0,
   },
   // "¿No tenés cuenta? Registrate": justo debajo del botón principal.
   switchCompacto: {
