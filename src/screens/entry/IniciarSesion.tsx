@@ -90,7 +90,7 @@ export default function IniciarSesion() {
               <br />
               <span {...stylex.props(ui.h1Span)}>sesión.</span>
             </h1>
-            <button type="button" {...stylex.props(st.gbtnGoogle)} onClick={google} disabled={busy}>
+            <button type="button" {...stylex.props(st.gbtnGoogle, st.googleCompacto)} onClick={google} disabled={busy}>
               {ico(I.google, st.gbtnGoogleIcon)}
               Continuar con Google
             </button>
@@ -120,7 +120,7 @@ export default function IniciarSesion() {
               </button>
             </form>
             <p {...stylex.props(ui.fine, st.ocultoEnCelular)}>Sin contraseñas: te llega un código al correo.</p>
-            <p {...stylex.props(st.switch)}>
+            <p {...stylex.props(st.switch, st.switchCompacto)}>
               ¿No tenés cuenta?{' '}
               <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('registro')}>
                 Registrate

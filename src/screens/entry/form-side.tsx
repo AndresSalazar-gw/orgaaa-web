@@ -29,7 +29,7 @@ export default function FormSide({ backTo, compacto, children }: FormSideProps) 
           {ico(I.back, ui.ibIcon)}
         </button>
       ) : null}
-      <div {...stylex.props(st.inner)}>{children}</div>
+      <div {...stylex.props(st.inner, compacto && st.innerCompacto)}>{children}</div>
     </div>
   );
 }
