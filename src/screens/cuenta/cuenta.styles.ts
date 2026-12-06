@@ -367,9 +367,6 @@ export const st = stylex.create({
   previewMt: {
     marginTop: '12px',
   },
-  sqInk: {
-    color: '#111',
-  },
   logo22: { fontSize: '22px' },
   logo20: { fontSize: '20px' },
   logo24: { fontSize: '24px' },
@@ -516,19 +513,6 @@ export const st = stylex.create({
     gap: '12px',
     marginTop: '6px',
     marginBottom: '18px',
-  },
-  sqApp: {
-    width: '52px',
-    height: '52px',
-    borderRadius: '16px',
-    fontSize: '13px',
-  },
-  sqAppOrga: {
-    width: '52px',
-    height: '52px',
-    borderRadius: '16px',
-    fontSize: '13px',
-    color: '#111',
   },
   mlAuto: {
     marginLeft: 'auto',

@@ -1,7 +1,7 @@
 'use client';
 import * as stylex from '@stylexjs/stylex';
 import Logo from '@/components/Logo';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import WsIcon from '@/components/WsIcon';
 import { srcOn, userName } from '@/lib/core';
 import { DIGEST } from '@/lib/data';
@@ -49,7 +49,8 @@ function PreviewOut({ out, txt, hr, D }: { out: string; txt: string; hr: string;
       return (
         <div {...stylex.props(st.pv, st.pvWa)}>
           <div {...stylex.props(st.pvh)}>
-            <Sq k="voz" size="xs" xstyle={st.sqInk} />
+            {/* Nuestro ícono de Orga (quien manda el resumen). */}
+            <AppLogo k="voz" size="xs" />
             Orga <span {...stylex.props(ui.label)}>· WhatsApp · {hr}</span>
           </div>
           <div {...stylex.props(st.bub)}>{txt}</div>
@@ -65,7 +66,8 @@ function PreviewOut({ out, txt, hr, D }: { out: string; txt: string; hr: string;
     case 'noti':
       return (
         <div {...stylex.props(st.pv, st.pvNoti, ui.glass)}>
-          <Sq k="voz" size="xs" xstyle={st.sqInk} />
+          {/* Nuestro ícono de Orga (quien manda el resumen). */}
+          <AppLogo k="voz" size="xs" />
           <div>
             <b>Orga</b>
             <br />

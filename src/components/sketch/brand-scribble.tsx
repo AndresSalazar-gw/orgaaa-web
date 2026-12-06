@@ -4,11 +4,13 @@ import { usePathname } from 'next/navigation';
 import * as stylex from '@stylexjs/stylex';
 import { brandScribble, clearSketch } from '@/lib/sketch';
 import { useS } from '@/state/store';
+import { brandOpt } from '@/screens/entry/actions';
 import { st } from './sketch.styles';
 
 // BrandScribble() mancha del lado de marca (login, registro, Google). Va dentro de .brandside.
 export function BrandScribble() {
-  const opt = useS((s) => (typeof s.brandOpt === 'string' ? s.brandOpt : 'c'));
+  // Misma vista que la bienvenida (Noche por defecto; el viejo 'c' = Manchón cae en Noche).
+  const opt = brandOpt(useS((s) => s.brandOpt));
   const path = usePathname() || '';
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

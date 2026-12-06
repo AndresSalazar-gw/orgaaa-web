@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import Ring from '@/components/Ring';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import { findT, fmt, progress, short } from '@/lib/core';
 import { useNow } from '@/lib/clock';
 import { SRC } from '@/lib/data';
@@ -86,7 +86,7 @@ export default function Island() {
     body = (
       <>
         <span {...stylex.props(st.l)}>
-          {isSrc(flash.src) ? <Sq k={flash.src} size="xs" /> : null}
+          {isSrc(flash.src) ? <AppLogo k={flash.src} size="xs" /> : null}
           {short(flash.text, 46)}
         </span>
         <span {...stylex.props(ui.o)}>✳</span>

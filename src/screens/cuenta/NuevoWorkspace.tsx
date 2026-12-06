@@ -1,7 +1,7 @@
 'use client';
 import { cloneElement, useEffect, useState, type FormEvent } from 'react';
 import * as stylex from '@stylexjs/stylex';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import WsIcon from '@/components/WsIcon';
 import { I } from '@/lib/icons';
 import { NW_CH, NW_COLORS, NW_KW, NW_PEOPLE, NW_TIME, NW_TYPES, SRC } from '@/lib/data';
@@ -117,7 +117,7 @@ function NwStepBody({
           {chKeys.map((k) => (
             <div key={k}>
               <p {...stylex.props(st.qlab)}>
-                <Sq k={k} size="xs" /> {SRC[k].name}
+                <AppLogo k={k} size="xs" /> {SRC[k].name}
               </p>
               <Chips arr={NW_CH[k]} sel={channels} onPick={nwCh} />
             </div>

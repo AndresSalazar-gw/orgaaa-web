@@ -3,12 +3,14 @@ import { useLayoutEffect, useRef } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import { clearSketch, welcomeScribble } from '@/lib/sketch';
 import { useS } from '@/state/store';
+import { brandOpt } from '@/screens/entry/actions';
 import { st } from './sketch.styles';
 import { afterFonts } from './use-paint';
 
 // WelcomeScribble() mancha/círculo detrás del logo de la bienvenida (propuesta a/b/c).
 export function WelcomeScribble({ children }: { children: React.ReactNode }) {
-  const opt = useS((s) => (typeof s.brandOpt === 'string' ? s.brandOpt : 'c'));
+  // Misma vista que la bienvenida (Noche por defecto; el viejo 'c' = Manchón cae en Noche).
+  const opt = brandOpt(useS((s) => s.brandOpt));
   const scribRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

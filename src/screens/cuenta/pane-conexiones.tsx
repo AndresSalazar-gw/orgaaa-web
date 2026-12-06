@@ -1,6 +1,6 @@
 'use client';
 import * as stylex from '@stylexjs/stylex';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import { CONNECT, SRC } from '@/lib/data';
 import { go } from '@/lib/routes';
 import { useS } from '@/state/store';
@@ -67,7 +67,8 @@ function Tile({ k }: { k: SrcKey }) {
   return (
     <div {...stylex.props(ui.glass, st.ctile, !on && st.ctileOff)}>
       <div {...stylex.props(st.ctileH)}>
-        <Sq k={k} />
+        {/* Logo real de la app (antes: cuadrito con siglas). */}
+        <AppLogo k={k} />
         {howLabel ? <span {...stylex.props(ui.label)}>{howLabel}</span> : null}
       </div>
       <div>
@@ -97,12 +98,13 @@ export default function PaneConexiones() {
         ))}
         <div {...stylex.props(ui.glass, st.ctile)}>
           <div {...stylex.props(st.ctileH)}>
-            <Sq k="voz" xstyle={st.sqInk} />
+            {/* Nuestro ícono de Orga (el garabato sobre naranja). */}
+            <AppLogo k="voz" />
             <span {...stylex.props(ui.label)}>Micrófono</span>
           </div>
           <div>
             <div {...stylex.props(st.ctileNm)}>Hey Orga</div>
-            <div {...stylex.props(st.ctileSt)}>Le hablás y ordena. Solo cuando tocás el orbe.</div>
+            <div {...stylex.props(st.ctileSt)}>Le hablás y ordena. Solo te escucha cuando lo llamás.</div>
           </div>
           <div {...stylex.props(st.ctileFt)}>
             <button type="button" {...stylex.props(ui.gbtn, ui.glass)} onClick={() => go('orga')}>

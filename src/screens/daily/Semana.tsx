@@ -1,5 +1,6 @@
 'use client';
 import * as stylex from '@stylexjs/stylex';
+import AppLogo from '@/components/AppLogo';
 import { Ink } from '@/components/sketch';
 import { openT, srcOn, vis, wsCol } from '@/lib/core';
 import { SRC } from '@/lib/data';
@@ -65,6 +66,8 @@ export default function Semana() {
                     style={{ ...x.style, ['--c' as string]: SRC[e.src].color }}
                   >
                     <small {...stylex.props(st.wiSmall)}>
+                      {/* Logo real de la app del evento, antes de la hora. */}
+                      <AppLogo k={e.src} size="mini" />
                       {e.t} · {SRC[e.src].name}
                     </small>
                     {e.title}

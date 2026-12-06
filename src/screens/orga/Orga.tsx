@@ -7,6 +7,7 @@ import { useS } from '@/state/store';
 import { setUI, UI, useUI } from '@/state/ui';
 import { ui } from '@/styles/ui';
 import ChatLog from './chat-log';
+import OrgaAvatar from './orga-avatar';
 import { chatClear, chatLabel, chatMic, enviar } from './chat';
 import { st } from './orga.styles';
 
@@ -61,7 +62,7 @@ export default function Orga() {
   return (
     <div {...stylex.props(st.chat)}>
       <div {...stylex.props(st.hd)}>
-        <span {...stylex.props(st.corb, st.corbSm)} />
+        <OrgaAvatar grande />
         <div>
           <b {...stylex.props(st.hdName)}>Orga</b>
           <span {...stylex.props(ui.label)}>{label}</span>

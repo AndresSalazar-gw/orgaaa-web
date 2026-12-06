@@ -2,7 +2,7 @@
 import * as stylex from '@stylexjs/stylex';
 import DotAi from '@/components/DotAi';
 import Ring from '@/components/Ring';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import { findT, srcOn, vis } from '@/lib/core';
 import { SRC } from '@/lib/data';
 import { I } from '@/lib/icons';
@@ -39,7 +39,8 @@ export default function Rail() {
                 key={m.id}
                 {...stylex.props(st.msg, m.fresh && st.msgEnter, i === items.length - 1 && st.msgLast)}
               >
-                <Sq k={m.src} size="xs" />
+                {/* Logo real de la app que mandó el mensaje. */}
+                <AppLogo k={m.src} size="xs" />
                 <div {...stylex.props(st.msgB)}>
                   <div {...stylex.props(st.n)}>
                     <span>
@@ -83,7 +84,8 @@ export default function Rail() {
             <div key={`${e.t}-${e.title}-${i}`} {...stylex.props(st.ev)}>
               <span {...stylex.props(st.evH)}>{e.t}</span>
               <span {...stylex.props(st.evT)}>{e.title}</span>
-              <Sq k={e.src} size="xs" />
+              {/* Logo real de la app del evento. */}
+              <AppLogo k={e.src} size="xs" />
             </div>
           ))
         ) : (

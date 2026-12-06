@@ -1,6 +1,6 @@
 'use client';
 import * as stylex from '@stylexjs/stylex';
-import Sq from '@/components/Sq';
+import AppLogo from '@/components/AppLogo';
 import { CONNECT, SRC } from '@/lib/data';
 import { useS } from '@/state/store';
 import type { SrcKey } from '@/state/types';
@@ -24,10 +24,11 @@ export default function ConnectModal({ k }: { k: string }) {
   if (c.how === 'number') {
     return (
       <div>
+        {/* Logos reales: la app y Orga, unidos por una rayita. */}
         <div {...stylex.props(st.oauthApps)}>
-          <Sq k="wa" xstyle={st.sqApp} />
+          <AppLogo k="wa" size="lg" />
           <span {...stylex.props(st.dash)} />
-          <Sq k="voz" xstyle={st.sqAppOrga} />
+          <AppLogo k="voz" size="lg" />
         </div>
         <h3 {...stylex.props(st.oauthH3)}>Orga en WhatsApp</h3>
         <p {...stylex.props(st.who)}>{c.note}</p>
@@ -92,10 +93,11 @@ export default function ConnectModal({ k }: { k: string }) {
 
   return (
     <div>
+      {/* Logos reales: la app y Orga, unidos por una rayita. */}
       <div {...stylex.props(st.oauthApps)}>
-        <Sq k="voz" xstyle={st.sqAppOrga} />
+        <AppLogo k="voz" size="lg" />
         <span {...stylex.props(st.dash)} />
-        <Sq k={k} xstyle={st.sqApp} />
+        <AppLogo k={k} size="lg" />
       </div>
       <h3 {...stylex.props(st.oauthH3)}>
         ORGAAA quiere acceder

@@ -485,7 +485,10 @@ export const st = stylex.create({
     borderLeftColor: 'var(--c, #888)',
   },
   wiSmall: {
-    display: 'block',
+    // flex: para alinear el logo mini de la app con la hora.
+    display: 'flex',
+    alignItems: 'center',
+    gap: 5,
     color: colors.mu,
     fontSize: 11,
     marginBottom: 2,

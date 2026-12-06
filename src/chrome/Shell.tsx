@@ -82,19 +82,30 @@ const st = stylex.create({
     height: '20px',
     flex: 'none',
   },
-  // .nav button.orga-btn — el hover de .nav button no debe pintar el texto de blanco.
+  // Botón "Hey Orga": en reposo, transparente con contorno naranja de 1.5px y texto/garabato naranja.
+  // En hover y foco se llena de naranja (texto oscuro). El fondo va con backgroundColor
+  // (StyleX 0.19 descarta el atajo `background`).
+  // El contorno es una sombra interior y no un border: Chrome redondea border-width a píxeles
+  // enteros (1.5px se veía como 1px). La sombra no se redondea ni agranda el botón.
   orgaBtn: {
-    color: { default: '#111', ':hover': '#111' },
-    backgroundColor: { default: colors.orange, ':hover': colors.orange },
+    boxShadow: `inset 0 0 0 1.5px ${colors.orange}`,
+    color: { default: colors.orange, ':hover': '#111', ':focus-visible': '#111' },
+    backgroundColor: { default: 'transparent', ':hover': colors.orange, ':focus-visible': colors.orange },
+    transition: 'background-color 0.2s ease, color 0.2s ease',
     marginTop: '4px',
     marginBottom: '4px',
-    filter: { ':hover': 'brightness(1.06)' },
   },
-  // .nav button kbd (atajo de Hey Orga: borde oscuro)
+  // Con el chat abierto (/orga) queda lleno de naranja, como antes.
+  orgaBtnOn: {
+    color: { default: '#111', ':hover': '#111' },
+    backgroundColor: { default: colors.orange, ':hover': colors.orange },
+  },
+  // .nav button kbd (atajo ⌘K): toma el color del botón (naranja en reposo, oscuro lleno).
   orgaKbd: {
     marginLeft: 'auto',
-    borderColor: 'rgba(0, 0, 0, 0.25)',
-    color: 'rgba(0, 0, 0, 0.6)',
+    borderColor: 'currentColor',
+    color: 'inherit',
+    opacity: 0.6,
   },
   // .side .sec
   sec: {
@@ -275,11 +286,12 @@ export default function Shell({ children }: { children: ReactNode }) {
             </button>
             <button
               type="button"
-              {...stylex.props(st.navBtn, st.orgaBtn)}
+              {...stylex.props(st.navBtn, st.orgaBtn, sec === 'orga' && st.orgaBtnOn)}
               data-coach="orga-btn"
               onClick={() => go('orga')}
             >
-              {ico(I.mic, st.navIcon)}
+              {/* Garabato de Orga en vez del micrófono (este botón abre el chat). */}
+              {ico(I.garabato, st.navIcon)}
               Hey Orga
               <Kbd xstyle={st.orgaKbd}>⌘K</Kbd>
             </button>
