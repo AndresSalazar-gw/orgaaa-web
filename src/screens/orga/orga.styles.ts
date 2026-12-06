@@ -64,6 +64,11 @@ export const st = stylex.create({
   sp: {
     flex: 1,
   },
+  // "Nueva charla" en una sola línea: no se parte ni se achica (el texto de al lado sí puede achicarse).
+  nuevaCharla: {
+    whiteSpace: 'nowrap',
+    flexShrink: 0,
+  },
   // .corb — "foto de perfil" de Orga: el garabato naranja sobre un círculo oscuro (antes, una esfera naranja).
   // Mismo tamaño que la esfera (30px; 40px en el encabezado) y el mismo resplandor naranja suave.
   corb: {
@@ -312,13 +317,19 @@ export const st = stylex.create({
     display: 'grid',
     placeItems: 'center',
   },
-  // .cmic
+  // .cmic — micrófono de la caja de texto: en reposo solo contorno naranja (el naranja lleno
+  // de la barra de abajo ya marca que estás en Hey Orga; así no compiten dos naranjas).
+  // Contorno con sombra interior (Chrome redondea border-width).
   cmic: {
+    backgroundColor: 'transparent',
+    boxShadow: `inset 0 0 0 1.5px ${colors.orange}`,
+    color: colors.orange,
+    transition: 'background-color 0.2s ease, color 0.2s ease',
+  },
+  // .chat-in.on .cmic — escuchando: se llena de naranja y late con el halo.
+  cmicOn: {
     backgroundColor: colors.orange,
     color: '#111',
-  },
-  // .chat-in.on .cmic
-  cmicOn: {
     animationName: vpulse,
     animationDuration: '1.2s',
     animationTimingFunction: 'ease-in-out',

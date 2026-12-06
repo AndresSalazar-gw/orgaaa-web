@@ -57,7 +57,7 @@ export default function BrandSide({ lead, accent, p, compacto }: BrandSideProps)
         {/* Celular compacto: la misma línea gris, rodeada con un círculo a mano (como marcada con plumón). */}
         {c ? (
           <span {...stylex.props(st.accentCelular)}>
-            <Ink kind="circle" k={'brand-' + accent} xstyle={[st.bigSpan, isB && st.bigSpanCelularB, st.accentInk]}>
+            <Ink kind="ovalo" k={'brand-' + accent} xstyle={[st.bigSpan, isB && st.bigSpanCelularB, st.accentInk]}>
               {accent}
             </Ink>
           </span>

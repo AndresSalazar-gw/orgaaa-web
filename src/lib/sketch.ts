@@ -90,7 +90,7 @@ const drawnSk = new Set<string>();
 // Última posición de la línea de pestañas (para deslizarla al cambiar).
 let lastTab: { left: number; width: number } | null = null;
 
-export type InkKind = 'under' | 'strike' | 'circle' | 'box' | 'boxcheck';
+export type InkKind = 'under' | 'strike' | 'circle' | 'ovalo' | 'box' | 'boxcheck';
 export type ArtKey = 'chaos' | 'apps' | 'pick' | 'track' | 'done' | 'splat' | 'circle';
 
 // skSeed() convierte un texto en un número 'semilla': así el mismo tachón sale siempre igual.
@@ -252,6 +252,13 @@ export function drawInk(el: HTMLElement, type: InkKind, key: string, color = ORA
     case 'circle': {
       svg = skSvg(w + 34, h + 26, -17, -13);
       svg.appendChild(rc(svg).ellipse((w + 34) / 2, (h + 26) / 2, w + 26, h + 18, { ...o, strokeWidth: 4, roughness: 2.2 }));
+      break;
+    }
+    // ovalo: como circle pero ceñido a los costados (casi no sobresale de la caja).
+    // Sirve cerca del borde de la pantalla, por ejemplo el "NUEVO." del login en celular.
+    case 'ovalo': {
+      svg = skSvg(w + 12, h + 26, -6, -13);
+      svg.appendChild(rc(svg).ellipse((w + 12) / 2, (h + 26) / 2, w + 4, h + 18, { ...o, strokeWidth: 4, roughness: 2.2 }));
       break;
     }
     case 'box':

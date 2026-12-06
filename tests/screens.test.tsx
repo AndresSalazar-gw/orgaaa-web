@@ -103,7 +103,8 @@ describe('pantallas de la app', () => {
     loggedIn('hoy');
     setView(v);
     const { container } = render(<Shell><Hoy /></Shell>);
-    expect(container.textContent).toContain('Daily');
+    // La pestaña y el ítem de la barra lateral ahora se llaman "Hoy" (antes "Daily").
+    expect(container.textContent).toContain('Hoy');
   });
   it('semana', () => {
     loggedIn('semana');

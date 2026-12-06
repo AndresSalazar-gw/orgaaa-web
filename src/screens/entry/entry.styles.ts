@@ -525,28 +525,33 @@ export const st = stylex.create({
   },
   // En celular las dos partes (marca + formulario) van una debajo de la otra, sin estirarse:
   // si no, la grilla reparte el alto de la pantalla y deja un hueco antes del formulario.
+  // En celular: columna que ocupa todo el alto (100dvh, el alto real con la barra de Safari).
+  // Arriba la marca; el formulario crece y se apoya abajo, cerca del pulgar.
   splitCompacto: {
-    alignContent: { default: 'normal', [MQ.phone]: 'start' },
+    display: { default: 'grid', [MQ.phone]: 'flex' },
+    flexDirection: 'column',
+    minHeight: { default: '100vh', [MQ.phone]: '100dvh' },
   },
   // Título: en celular con aire arriba (ya no está pegado al fondo del bloque).
+  // Título en celular: con aire arriba (en el tercio superior, no pegado al logo).
   bigCompacto: {
-    marginTop: { default: 'auto', [MQ.phone]: '34px' },
+    marginTop: { default: 'auto', [MQ.phone]: 'clamp(40px, 9dvh, 88px)' },
   },
   // Segunda línea del título en celular: un poco más separada de la primera,
   // para que el círculo a mano rodee "NUEVO." sin cruzar "HOLA DE".
   accentCelular: {
     display: { default: 'none', [MQ.phone]: 'inline-block' },
     marginTop: '18px',
-    marginLeft: '10px',
   },
-  // El trazo mide su caja: con relleno a los costados (y margen negativo para no mover el texto)
-  // el óvalo sale más ancho y el punto final ("NUEVO.", "AL ORDEN.") queda adentro con aire.
+  // El óvalo (Ink 'ovalo') se apoya en los bordes de esta caja. Con el relleno, la palabra
+  // queda adentro con aire (también el punto final), y con el margen la caja empieza a
+  // 28px del borde: el trazo (que ondula unos 10px afuera de la caja) queda dentro del margen de la pantalla.
   accentInk: {
-    paddingLeft: '12px',
+    paddingLeft: '4px',
     paddingRight: '26px',
     paddingTop: '2px',
     paddingBottom: '2px',
-    marginLeft: '-12px',
+    marginLeft: '6px',
   },
   // Dos versiones de una parte: una para escritorio y otra para celular.
   soloEscritorio: {
@@ -560,8 +565,13 @@ export const st = stylex.create({
     marginTop: { default: '18px', [MQ.phone]: '26px' },
   },
   // Formulario en celular: un poco menos de aire arriba.
+  // Formulario en celular: ocupa el resto del alto y se apoya abajo. El margen de abajo
+  // respeta la zona segura del iPhone (la rayita de inicio).
   formsideCompacto: {
+    flexGrow: { default: 0, [MQ.phone]: 1 },
+    justifyContent: { default: 'center', [MQ.phone]: 'flex-end' },
     paddingTop: { default: '40px', [MQ.phone]: '26px' },
+    paddingBottom: { default: '40px', [MQ.phone]: 'calc(24px + env(safe-area-inset-bottom))' },
   },
   // Título del formulario y "Sin contraseñas…": se esconden en celular.
   ocultoEnCelular: {

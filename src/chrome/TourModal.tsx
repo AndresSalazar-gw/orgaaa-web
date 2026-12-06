@@ -22,7 +22,8 @@ const TOUR = [
     ],
   ],
   [
-    'Daily',
+    // Grupo de pantallas del día (antes "Daily").
+    'Hoy',
     [
       ['hoy', 'Hoy'],
       ['semana', 'Semana'],
