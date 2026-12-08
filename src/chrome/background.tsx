@@ -4,6 +4,7 @@ import { bgKey, type BgKey } from '@/chrome/bg';
 import { BgManchas, BgTinta } from '@/components/sketch';
 import { useS } from '@/state/store';
 import { useUI } from '@/state/ui';
+import { MQ } from '@/styles/media.stylex';
 
 // Keyframe drift declarado aquí: StyleX no deja importar keyframes a stylex.create() de otro archivo.
 const drift = stylex.keyframes({
@@ -27,6 +28,17 @@ const st = stylex.create({
   // body.brand .fx (ruta bienvenida)
   hide: {
     display: 'none',
+  },
+  // Garabato del fondo 'Tinta': un recuadro chico arriba a la derecha que se mueve CON la página
+  // (no fijo), así nunca queda encima de títulos, campos o tarjetas al hacer scroll.
+  tinta: {
+    position: 'absolute',
+    top: { default: '12px', [MQ.phone]: '10px' },
+    right: { default: '24px', [MQ.phone]: '16px' },
+    width: { default: '200px', [MQ.phone]: '130px' },
+    height: { default: '40px', [MQ.phone]: '30px' },
+    zIndex: 0,
+    pointerEvents: 'none',
   },
   // .fx i
   orb: {
@@ -290,18 +302,26 @@ export default function Background() {
   const orbs = orbsOf(bg);
   const grain = grainOf(bg);
   return (
-    <div {...stylex.props(st.fx, rootOf(bg), hide && st.hide)} aria-hidden="true">
-      <i {...stylex.props(st.orb, st.a, orbs.a && st.show)} />
-      <i {...stylex.props(st.orb, st.b, orbs.b && st.show)} />
-      <i {...stylex.props(st.orb, st.c, orbs.c && st.show)} />
-      <i {...stylex.props(st.orb, st.d, orbs.d && st.show)} />
-      <i {...stylex.props(st.orb, orbs.e === 'aurora' && st.eAurora, orbs.e === 'soft' && st.eSoft, orbs.e && st.show)} />
-      <i {...stylex.props(st.orb, st.f, orbs.f && st.show)} />
-      <i {...stylex.props(st.orb, st.g, orbs.g && st.show)} />
-      {bg === 'tinta' ? <BgTinta /> : null}
-      {bg === 'manchas' ? <BgManchas /> : null}
-      {grain === 'heavy' ? <div {...stylex.props(st.grainHeavy)} /> : null}
-      {grain === 'light' ? <div {...stylex.props(st.grainLight)} /> : null}
-    </div>
+    <>
+      <div {...stylex.props(st.fx, rootOf(bg), hide && st.hide)} aria-hidden="true">
+        <i {...stylex.props(st.orb, st.a, orbs.a && st.show)} />
+        <i {...stylex.props(st.orb, st.b, orbs.b && st.show)} />
+        <i {...stylex.props(st.orb, st.c, orbs.c && st.show)} />
+        <i {...stylex.props(st.orb, st.d, orbs.d && st.show)} />
+        <i {...stylex.props(st.orb, orbs.e === 'aurora' && st.eAurora, orbs.e === 'soft' && st.eSoft, orbs.e && st.show)} />
+        <i {...stylex.props(st.orb, st.f, orbs.f && st.show)} />
+        <i {...stylex.props(st.orb, st.g, orbs.g && st.show)} />
+        {bg === 'manchas' ? <BgManchas /> : null}
+        {grain === 'heavy' ? <div {...stylex.props(st.grainHeavy)} /> : null}
+        {grain === 'light' ? <div {...stylex.props(st.grainLight)} /> : null}
+      </div>
+      {/* Zigzag del fondo 'Tinta', fuera de la capa fija y DESPUÉS de ella
+          (si va antes, el fondo de la capa .fx lo tapa). Ver st.tinta. */}
+      {bg === 'tinta' && !hide ? (
+        <div {...stylex.props(st.tinta)} aria-hidden="true">
+          <BgTinta />
+        </div>
+      ) : null}
+    </>
   );
 }

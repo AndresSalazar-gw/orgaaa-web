@@ -20,19 +20,67 @@ export const st = stylex.create({
   bar: {
     display: 'flex',
     alignItems: 'center',
-    gap: 16,
+    // En celular, menos espacio entre piezas para que el encabezado y Reordenar entren en una fila.
+    gap: { default: 16, [MQ.phone]: 10 },
     flexWrap: 'wrap',
     minHeight: 44,
   },
   when: {
     fontSize: 13.5,
     color: colors.mu,
+    // En celular la fecha va en el encabezado "Hoy · <fecha>" (ver hoyCel).
+    display: { default: 'inline', [MQ.phone]: 'none' },
+  },
+  // Pestañas Hoy | Semana: en celular se reemplazan por el encabezado "Hoy · <fecha> · Semana ›".
+  // display: contents = en escritorio el envoltorio no cambia nada del layout.
+  tabsEscritorio: {
+    display: { default: 'contents', [MQ.phone]: 'none' },
+  },
+  // Encabezado de celular: título grande + fecha + link a la otra vista (Semana / Hoy).
+  hoyCel: {
+    display: { default: 'none', [MQ.phone]: 'flex' },
+    alignItems: 'baseline',
+    flexWrap: 'wrap',
+    columnGap: 8,
+    // Ocupa el espacio libre y se puede achicar: si no entra, "Semana ›" baja debajo de la fecha
+    // y Reordenar sigue arriba a la derecha.
+    flex: '1 1 0',
+    minWidth: 0,
+  },
+  hoyCelTitulo: {
+    fontSize: 24,
+    fontWeight: 600,
+    letterSpacing: '-0.02em',
+    color: colors.tx,
+  },
+  hoyCelFecha: {
+    fontSize: 15,
+    color: colors.mu,
+  },
+  // "Semana ›": objetivo táctil de 44px de alto sin agrandar la fila.
+  hoyCelLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    minHeight: 44,
+    marginTop: -10,
+    marginBottom: -10,
+    paddingLeft: 6,
+    paddingRight: 6,
+    fontSize: 15,
+    fontWeight: 600,
+    color: colors.tx,
   },
   sp: {
     flex: 1,
+    // En celular el encabezado ya ocupa el espacio libre (hoyCel tiene flex: 1).
+    display: { default: 'block', [MQ.phone]: 'none' },
   },
   seg: {
-    display: 'flex',
+    // En celular: barra de ancho completo, en su propia fila debajo del encabezado.
+    display: { default: 'flex', [MQ.phone]: 'grid' },
+    gridTemplateColumns: { default: 'none', [MQ.phone]: 'repeat(3, minmax(0, 1fr))' },
+    width: { default: 'auto', [MQ.phone]: '100%' },
+    order: { default: 0, [MQ.phone]: 9 },
     padding: 4,
     borderRadius: 99,
     gap: 2,
@@ -40,11 +88,14 @@ export const st = stylex.create({
   segBtn: {
     display: 'flex',
     alignItems: 'center',
+    // En celular: solo texto, centrado, y 44px de alto (objetivo táctil cómodo).
+    justifyContent: { default: 'flex-start', [MQ.phone]: 'center' },
+    minHeight: { default: 'auto', [MQ.phone]: 44 },
     gap: 7,
     padding: '8px 13px',
     borderRadius: 99,
-    fontSize: 13,
-    fontWeight: 500,
+    fontSize: { default: 13, [MQ.phone]: 14 },
+    fontWeight: { default: 500, [MQ.phone]: 600 },
     color: colors.mu,
   },
   segBtnOn: {
@@ -54,15 +105,25 @@ export const st = stylex.create({
   segIcon: {
     width: 16,
     height: 16,
+    // En celular el selector es solo texto.
+    display: { default: 'block', [MQ.phone]: 'none' },
   },
   // .bar .seg span — en celular solo quedan los íconos
+  // El nombre de la vista se ve siempre (antes en celular quedaba solo el ícono).
   segLabel: {
-    display: { default: 'inline', [MQ.phone]: 'none' },
+    display: 'inline',
   },
   // .vozbtn — el texto se esconde en celular (queda el mic)
   vozBtn: {
-    fontSize: { default: 13.5, [MQ.phone]: 0 },
-    gap: { default: 8, [MQ.phone]: 0 },
+    fontSize: 13.5,
+    gap: 8,
+    // En celular no va: Hey Orga ya está en el botón central de la barra de abajo.
+    display: { default: 'inline-flex', [MQ.phone]: 'none' },
+  },
+  // Reordenar más chico en celular (al lado del encabezado).
+  reorgBtn: {
+    padding: { default: '11px 16px', [MQ.phone]: '8px 14px' },
+    fontSize: { default: '13.5px', [MQ.phone]: '13px' },
   },
   vozIcon: {
     width: 16,
@@ -262,6 +323,52 @@ export const st = stylex.create({
       default: glass.bg,
       ':hover': 'linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 60%)',
     },
+  },
+  // Tarjetas de Hoy en celular (hero y paneles): sin borde ni sombra, con un fondo sutil.
+  // En escritorio repiten los valores del vidrio (ui.glass), así no cambia nada.
+  tarjetaCelular: {
+    borderColor: { default: glass.borderColor, [MQ.phone]: 'transparent' },
+    boxShadow: { default: glass.shadow, [MQ.phone]: 'none' },
+    backgroundImage: { default: glass.bg, [MQ.phone]: 'none' },
+    backgroundColor: { default: 'transparent', [MQ.phone]: 'rgba(255, 255, 255, 0.045)' },
+  },
+  // Lo mismo para las filas de tareas, que además tienen su degradado al pasar el mouse.
+  filaCelular: {
+    borderColor: { default: glass.borderColor, [MQ.phone]: 'transparent' },
+    boxShadow: { default: glass.shadow, [MQ.phone]: 'none' },
+    backgroundImage: {
+      default: glass.bg,
+      ':hover': 'linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05) 60%)',
+      [MQ.phone]: 'none',
+    },
+    backgroundColor: { default: 'transparent', [MQ.phone]: 'rgba(255, 255, 255, 0.045)' },
+    // Un poco más de espacio entre filas en celular (separan el espacio y el fondo, no un borde).
+    marginTop: { default: 8, [MQ.phone]: 10 },
+  },
+  // "Cerraste": fila tocable (plegada por defecto) con la cantidad y una flecha.
+  cerraste: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '100%',
+    minHeight: 44,
+    marginTop: 30,
+    paddingLeft: 14,
+    paddingRight: 14,
+    borderRadius: 14,
+    fontSize: 13,
+    color: colors.mu,
+    backgroundColor: { default: 'rgba(255, 255, 255, 0.035)', ':hover': 'rgba(255, 255, 255, 0.06)' },
+    transition: 'background-color 0.2s',
+  },
+  // La flecha gira cuando la sección está abierta.
+  cerrasteFlecha: {
+    display: 'inline-block',
+    marginLeft: 8,
+    transition: 'transform 0.2s',
+  },
+  cerrasteFlechaAbierta: {
+    transform: 'rotate(90deg)',
   },
   rowClosing: {
     opacity: 0.25,

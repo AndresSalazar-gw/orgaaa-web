@@ -4,7 +4,7 @@ import { setUI, UI } from '@/state/ui';
 
 // Pasos del mini tutorial: [data-coach, título, texto]. Escritorio y celular usan el mismo atributo.
 export const COACH = [
-  ['nav-hoy', 'Daily', 'Tu día ordenado. Lo primero, arriba.'],
+  ['nav-hoy', 'Hoy', 'Tu día ordenado. Lo primero, arriba.'],
   ['tabs', 'Hoy o Semana', 'Cambiá entre tu día y tu calendario.'],
   ['seg', 'Vistas', 'Tarjetas, Kanban o Libreta. Como te guste.'],
   ['hero', 'Ahora', 'Lo que va primero y cómo empezarlo. La flecha arranca 10 min de foco.'],

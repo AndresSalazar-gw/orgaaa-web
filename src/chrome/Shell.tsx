@@ -220,20 +220,25 @@ const st = stylex.create({
     width: '21px',
     height: '21px',
   },
-  // .tabbar .mic
+  // .tabbar .mic — mismo criterio que "Hey Orga" en escritorio: en reposo, transparente con
+  // contorno naranja de 1.5px (sombra interior: Chrome redondea border-width) y micrófono naranja.
+  // Se llena de naranja al presionarlo y con foco de teclado.
   mic: {
     flex: 'none',
     width: '52px',
     height: '52px',
     borderRadius: '50%',
-    backgroundColor: colors.orange,
-    color: '#111',
+    boxShadow: `inset 0 0 0 1.5px ${colors.orange}`,
+    backgroundColor: { default: 'transparent', ':active': colors.orange, ':focus-visible': colors.orange },
+    color: { default: colors.orange, ':active': '#111', ':focus-visible': '#111' },
+    transition: 'background-color 0.2s ease, color 0.2s ease',
     marginLeft: '6px',
     marginRight: '6px',
   },
-  // .tabbar .mic.on — el naranja se queda; el ícono sigue negro.
+  // .tabbar .mic.on — en /orga queda lleno de naranja, con el micrófono oscuro.
   micOn: {
-    color: '#111',
+    backgroundColor: { default: colors.orange, ':active': colors.orange },
+    color: { default: '#111', ':active': '#111' },
   },
 });
 
@@ -282,7 +287,8 @@ export default function Shell({ children }: { children: ReactNode }) {
               onClick={() => go('hoy')}
             >
               {ico(I.daily, st.navIcon)}
-              Daily
+              {/* La pantalla se llama Hoy (antes decía "Daily"). */}
+              Hoy
             </button>
             <button
               type="button"
@@ -347,7 +353,8 @@ export default function Shell({ children }: { children: ReactNode }) {
           onClick={() => go('hoy')}
         >
           {ico(I.daily, st.tabIcon)}
-          Daily
+          {/* La pantalla se llama Hoy (antes la pestaña decía "Daily"). */}
+          Hoy
         </button>
         <button
           type="button"

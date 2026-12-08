@@ -480,6 +480,132 @@ export const st = stylex.create({
     borderColor: 'rgba(255, 255, 255, 0.18)',
     color: colors.tx,
   },
+  /* ---------- Login y Registro en celular: una sola columna, más limpia ----------
+     Ojo con StyleX: un estilo que pisa una propiedad la reemplaza ENTERA (también su default).
+     Por eso cada "default" repite el valor de escritorio, y solo cambia en MQ.phone. */
+  // Lado de marca sin bloque de color propio en celular: el fondo sigue igual hasta abajo.
+  brandsideCompacto: {
+    // display: contents en celular: sus partes (logo, título, subtítulo) pasan a ser hijos
+    // directos de la columna (splitCompacto), junto con el formulario. Ver splitCompacto.
+    display: { default: 'flex', [MQ.phone]: 'contents' },
+    backgroundColor: { default: '#0a0a0a', [MQ.phone]: 'transparent' },
+    borderRightWidth: { default: '1px', [MQ.phone]: 0 },
+    minHeight: { default: 'auto', [MQ.phone]: 0 },
+    padding: { default: '30px 40px 40px', [MQ.phone]: '18px 22px 0' },
+  },
+  // Lo mismo con la vista Naranja: en escritorio sigue naranja; en celular, fondo oscuro.
+  brandsideCompactoB: {
+    display: { default: 'flex', [MQ.phone]: 'contents' },
+    backgroundColor: { default: colors.orange, [MQ.phone]: 'transparent' },
+    color: { default: '#111', [MQ.phone]: colors.tx },
+    borderRightWidth: 0,
+    minHeight: { default: 'auto', [MQ.phone]: 0 },
+    padding: { default: '30px 40px 40px', [MQ.phone]: '18px 22px 0' },
+  },
+  // Fila de arriba: botón volver (solo celular) + logo.
+  brandTop: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '14px',
+    position: 'relative',
+  },
+  // Volver del lado de marca: solo en celular (en escritorio está en el formulario).
+  backCelular: {
+    display: { default: 'none', [MQ.phone]: 'grid' },
+  },
+  // Volver del formulario: se esconde en celular (ya está arriba, junto al logo).
+  backEscritorio: {
+    display: { default: 'grid', [MQ.phone]: 'none' },
+  },
+  // Vista Naranja en celular: logo naranja y "NUEVO." gris, porque el fondo es oscuro.
+  logoCelularB: {
+    color: { default: '#111', [MQ.phone]: colors.orange },
+  },
+  bigSpanCelularB: {
+    color: { default: 'rgba(0, 0, 0, 0.5)', [MQ.phone]: colors.mu },
+  },
+  brandPCelularB: {
+    color: { default: 'rgba(0, 0, 0, 0.65)', [MQ.phone]: colors.mu },
+  },
+  // En celular las dos partes (marca + formulario) van una debajo de la otra, sin estirarse:
+  // si no, la grilla reparte el alto de la pantalla y deja un hueco antes del formulario.
+  // En celular: UNA columna de todo el alto (100dvh, el alto real con la barra de Safari).
+  // La marca, el formulario, su contenido y el <form> usan display: contents, así todas las
+  // piezas son hijas directas de esta columna y fluyen de arriba hacia abajo:
+  //   volver + logo · título y subtítulo · (48px) · Google, "o con tu correo", campos,
+  //   botón y, 16px debajo, "¿No tenés cuenta?" / "¿Ya tenés cuenta?".
+  // Sin márgenes automáticos: el espacio libre queda abajo. En pantallas bajas nada se encima
+  // y la página hace scroll.
+  splitCompacto: {
+    display: { default: 'grid', [MQ.phone]: 'flex' },
+    flexDirection: 'column',
+    minHeight: { default: '100vh', [MQ.phone]: '100dvh' },
+    padding: { default: 0, [MQ.phone]: '18px 22px calc(24px + env(safe-area-inset-bottom))' },
+  },
+  // Título: en celular con aire arriba (ya no está pegado al fondo del bloque).
+  // Título en celular: pegado arriba, debajo del logo (empieza cerca de y = 130 en 390×844).
+  bigCompacto: {
+    marginTop: { default: 'auto', [MQ.phone]: 'clamp(40px, 9dvh, 88px)' },
+  },
+  // Segunda línea del título en celular: un poco más separada de la primera,
+  // para que el círculo a mano rodee "NUEVO." sin cruzar "HOLA DE".
+  accentCelular: {
+    display: { default: 'none', [MQ.phone]: 'inline-block' },
+    marginTop: '18px',
+  },
+  // El óvalo (Ink 'ovalo') se apoya en los bordes de esta caja. Con el relleno, la palabra
+  // queda adentro con aire (también el punto final), y con el margen la caja empieza a
+  // 28px del borde: el trazo (que ondula unos 10px afuera de la caja) queda dentro del margen de la pantalla.
+  accentInk: {
+    paddingLeft: '4px',
+    paddingRight: '26px',
+    paddingTop: '2px',
+    paddingBottom: '2px',
+    marginLeft: '6px',
+  },
+  // Dos versiones de una parte: una para escritorio y otra para celular.
+  soloEscritorio: {
+    display: { default: 'inline', [MQ.phone]: 'none' },
+  },
+  soloCelular: {
+    display: { default: 'none', [MQ.phone]: 'inline' },
+  },
+  // Subtítulo: más cerca del título; deja lugar justo para el círculo a mano de "NUEVO.".
+  brandPCompacto: {
+    marginTop: { default: '18px', [MQ.phone]: '26px' },
+    // (la separación con Google la pone googleCompacto: 48px)
+  },
+  // Formulario en celular: display contents (sus piezas van a la columna de splitCompacto).
+  formsideCompacto: {
+    display: { default: 'flex', [MQ.phone]: 'contents' },
+  },
+  innerCompacto: {
+    display: { default: 'block', [MQ.phone]: 'contents' },
+  },
+  // "Continuar con Google": abre el bloque del formulario, 48px debajo del subtítulo.
+  googleCompacto: {
+    marginTop: { default: 0, [MQ.phone]: '48px' },
+  },
+  // El <form> en celular: sus campos y su botón pasan a la columna (el envío funciona igual).
+  formCompacto: {
+    display: { default: 'grid', [MQ.phone]: 'contents' },
+  },
+  // Campos en celular: separados entre sí como en el formulario (gap de 10px).
+  inputCompacto: {
+    marginBottom: { default: 0, [MQ.phone]: '10px' },
+  },
+  // Botón principal: sigue a los campos (10px, como el gap del formulario: lo pone inputCompacto).
+  botonCompacto: {
+    marginTop: 0,
+  },
+  // "¿No tenés cuenta? Registrate": justo debajo del botón principal.
+  switchCompacto: {
+    marginTop: { default: '22px', [MQ.phone]: '16px' },
+  },
+  // Título del formulario y "Sin contraseñas…": se esconden en celular.
+  ocultoEnCelular: {
+    display: { default: 'block', [MQ.phone]: 'none' },
+  },
   // .entry .circ.on .sq
   sqEntryOn: {
     backgroundColor: '#111',

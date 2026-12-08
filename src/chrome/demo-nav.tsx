@@ -23,8 +23,13 @@ const st = stylex.create({
   },
 });
 
+// ¿Se muestra el botón? En desarrollo siempre; en producción solo con NEXT_PUBLIC_DEMO_NAV=1
+// (para un sitio de demo puntual). Next.js reemplaza estas variables al compilar.
+const MOSTRAR = process.env.NODE_ENV !== 'production' || process.env.NEXT_PUBLIC_DEMO_NAV === '1';
+
 // DemoNav() abre el modal de pantallas. Borrar al lanzar.
 export default function DemoNav() {
+  if (!MOSTRAR) return null;
   return (
     <button
       type="button"

@@ -85,13 +85,14 @@ export default function Registro() {
   );
 
   return (
-    <div {...stylex.props(st.split)}>
+    <div {...stylex.props(st.split, st.splitCompacto)}>
       <BrandSide
         lead="Del caaaos"
         accent="al orden."
         p="Conectá lo que ya ocupás. Orga lee, ordena y te dice cómo empezar."
+        compacto={{ backTo: 'bienvenida', pCelular: 'Conectá lo que ya ocupás. Orga lo ordena.' }}
       />
-      <FormSide backTo="bienvenida">
+      <FormSide backTo="bienvenida" compacto>
         {step === 'code' ? (
           <CodeStep
             email={email.trim()}
@@ -103,12 +104,13 @@ export default function Registro() {
           />
         ) : (
           <>
-            <h1 {...stylex.props(ui.h1, st.formH1)}>
+            {/* En celular este título se esconde: el título grande ya está arriba. */}
+            <h1 {...stylex.props(ui.h1, st.formH1, st.ocultoEnCelular)}>
               Creá tu
               <br />
               <span {...stylex.props(ui.h1Span)}>cuenta.</span>
             </h1>
-            <button type="button" {...stylex.props(st.gbtnGoogle)} onClick={google} disabled={busy}>
+            <button type="button" {...stylex.props(st.gbtnGoogle, st.googleCompacto)} onClick={google} disabled={busy}>
               {ico(I.google, st.gbtnGoogleIcon)}
               Registrarte con Google
             </button>
@@ -118,14 +120,14 @@ export default function Registro() {
               <span {...stylex.props(st.orLine)} />
             </div>
             <form
-              {...stylex.props(st.stack)}
+              {...stylex.props(st.stack, st.formCompacto)}
               onSubmit={(e) => {
                 e.preventDefault();
                 void create();
               }}
             >
               <input
-                {...stylex.props(ui.inp)}
+                {...stylex.props(ui.inp, st.inputCompacto)}
                 placeholder="Tu nombre"
                 aria-label="Tu nombre"
                 autoComplete="given-name"
@@ -133,7 +135,7 @@ export default function Registro() {
                 onChange={(e) => setName(e.target.value)}
               />
               <input
-                {...stylex.props(ui.inp)}
+                {...stylex.props(ui.inp, st.inputCompacto)}
                 type="email"
                 placeholder="Correo"
                 aria-label="Correo"
@@ -141,12 +143,12 @@ export default function Registro() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <button {...stylex.props(ui.wbtn, ui.wbtnFull)} type="submit" disabled={busy}>
+              <button {...stylex.props(ui.wbtn, ui.wbtnFull, st.botonCompacto)} type="submit" disabled={busy}>
                 {busy ? 'Mandando…' : 'Mandame un código'}
               </button>
             </form>
-            <p {...stylex.props(ui.fine)}>Sin contraseñas: te llega un código al correo.</p>
-            <p {...stylex.props(st.switch)}>
+            <p {...stylex.props(ui.fine, st.ocultoEnCelular)}>Sin contraseñas: te llega un código al correo.</p>
+            <p {...stylex.props(st.switch, st.switchCompacto)}>
               ¿Ya tenés cuenta?{' '}
               <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('iniciar-sesion')}>
                 Iniciá sesión

@@ -26,7 +26,7 @@ export default function Rail() {
 
   return (
     <aside {...stylex.props(st.rail)}>
-      <div {...stylex.props(ui.glass, st.panel)} data-coach="rail-panel">
+      <div {...stylex.props(ui.glass, st.panel, st.tarjetaCelular)} data-coach="rail-panel">
         <div {...stylex.props(st.ph)}>
           <span>Te escribieron</span>
           <DotAi on={aiLive} />
@@ -74,7 +74,7 @@ export default function Rail() {
           {ico(I.plus, ui.gbtnIcon)} Simular mensaje
         </button>
       </div>
-      <div {...stylex.props(ui.glass, st.panel)}>
+      <div {...stylex.props(ui.glass, st.panel, st.tarjetaCelular)}>
         <div {...stylex.props(st.ph)}>
           <span>Agenda de hoy</span>
           <span>{SRC.gcal.name}</span>
@@ -92,7 +92,7 @@ export default function Rail() {
           <p {...stylex.props(ui.label)}>Sin eventos.</p>
         )}
       </div>
-      <div {...stylex.props(ui.glass, st.panel, st.mini)}>
+      <div {...stylex.props(ui.glass, st.panel, st.tarjetaCelular, st.mini)}>
         <Ring p={p} r={22} sw={5} xstyle={st.miniRing} />
         <div>
           <b {...stylex.props(st.miniB)}>

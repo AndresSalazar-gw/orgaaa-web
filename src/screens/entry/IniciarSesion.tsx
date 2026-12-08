@@ -65,13 +65,14 @@ export default function IniciarSesion() {
   );
 
   return (
-    <div {...stylex.props(st.split)}>
+    <div {...stylex.props(st.split, st.splitCompacto)}>
       <BrandSide
         lead="Hola de"
         accent="nuevo."
         p="Tu día ya está ordenado. Entrá y empezá por lo primero."
+        compacto={{ backTo: 'bienvenida', pCelular: 'Tu día ya está ordenado. Entrá y empezá.' }}
       />
-      <FormSide backTo="bienvenida">
+      <FormSide backTo="bienvenida" compacto>
         {step === 'code' ? (
           <CodeStep
             email={email.trim()}
@@ -83,12 +84,13 @@ export default function IniciarSesion() {
           />
         ) : (
           <>
-            <h1 {...stylex.props(ui.h1, st.formH1)}>
+            {/* En celular este título se esconde: el título grande ya está arriba. */}
+            <h1 {...stylex.props(ui.h1, st.formH1, st.ocultoEnCelular)}>
               Iniciar
               <br />
               <span {...stylex.props(ui.h1Span)}>sesión.</span>
             </h1>
-            <button type="button" {...stylex.props(st.gbtnGoogle)} onClick={google} disabled={busy}>
+            <button type="button" {...stylex.props(st.gbtnGoogle, st.googleCompacto)} onClick={google} disabled={busy}>
               {ico(I.google, st.gbtnGoogleIcon)}
               Continuar con Google
             </button>
@@ -98,14 +100,14 @@ export default function IniciarSesion() {
               <span {...stylex.props(st.orLine)} />
             </div>
             <form
-              {...stylex.props(st.stack)}
+              {...stylex.props(st.stack, st.formCompacto)}
               onSubmit={(e) => {
                 e.preventDefault();
                 void sendCode();
               }}
             >
               <input
-                {...stylex.props(ui.inp)}
+                {...stylex.props(ui.inp, st.inputCompacto)}
                 type="email"
                 placeholder="Correo"
                 aria-label="Correo"
@@ -113,12 +115,12 @@ export default function IniciarSesion() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <button {...stylex.props(ui.wbtn, ui.wbtnFull)} type="submit" disabled={busy}>
+              <button {...stylex.props(ui.wbtn, ui.wbtnFull, st.botonCompacto)} type="submit" disabled={busy}>
                 {busy ? 'Mandando…' : 'Mandame un código'}
               </button>
             </form>
-            <p {...stylex.props(ui.fine)}>Sin contraseñas: te llega un código al correo.</p>
-            <p {...stylex.props(st.switch)}>
+            <p {...stylex.props(ui.fine, st.ocultoEnCelular)}>Sin contraseñas: te llega un código al correo.</p>
+            <p {...stylex.props(st.switch, st.switchCompacto)}>
               ¿No tenés cuenta?{' '}
               <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('registro')}>
                 Registrate

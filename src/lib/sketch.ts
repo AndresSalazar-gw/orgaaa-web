@@ -90,7 +90,7 @@ const drawnSk = new Set<string>();
 // Última posición de la línea de pestañas (para deslizarla al cambiar).
 let lastTab: { left: number; width: number } | null = null;
 
-export type InkKind = 'under' | 'strike' | 'circle' | 'box' | 'boxcheck';
+export type InkKind = 'under' | 'strike' | 'circle' | 'ovalo' | 'box' | 'boxcheck';
 export type ArtKey = 'chaos' | 'apps' | 'pick' | 'track' | 'done' | 'splat' | 'circle';
 
 // skSeed() convierte un texto en un número 'semilla': así el mismo tachón sale siempre igual.
@@ -252,6 +252,13 @@ export function drawInk(el: HTMLElement, type: InkKind, key: string, color = ORA
     case 'circle': {
       svg = skSvg(w + 34, h + 26, -17, -13);
       svg.appendChild(rc(svg).ellipse((w + 34) / 2, (h + 26) / 2, w + 26, h + 18, { ...o, strokeWidth: 4, roughness: 2.2 }));
+      break;
+    }
+    // ovalo: como circle pero ceñido a los costados (casi no sobresale de la caja).
+    // Sirve cerca del borde de la pantalla, por ejemplo el "NUEVO." del login en celular.
+    case 'ovalo': {
+      svg = skSvg(w + 12, h + 26, -6, -13);
+      svg.appendChild(rc(svg).ellipse((w + 12) / 2, (h + 26) / 2, w + 4, h + 18, { ...o, strokeWidth: 4, roughness: 2.2 }));
       break;
     }
     case 'box':
@@ -565,7 +572,7 @@ export function drawHandRing(el: HTMLElement, p: number) {
   return svg;
 }
 
-// drawBgTinta() fondo 'Tinta': tachones naranjas suaves en las esquinas.
+// drawBgTinta() fondo 'Tinta': un zigzag naranja suave que llena el recuadro W×H que recibe.
 export function drawBgTinta(box: HTMLElement, W = typeof window !== 'undefined' ? window.innerWidth : 0, H = typeof window !== 'undefined' ? window.innerHeight : 0) {
   if (!W || !H) return null;
   const svg = document.createElementNS(NS, 'svg');
@@ -573,23 +580,12 @@ export function drawBgTinta(box: HTMLElement, W = typeof window !== 'undefined' 
   svg.setAttribute('aria-hidden', 'true');
   const rc = rough.svg(svg);
   const o = { stroke: ORANGE, strokeWidth: 2.4, roughness: 2.2 };
+  // Un solo zigzag, dentro del recuadro chico de arriba a la derecha (zona vacía, encima del contenido).
+  // Antes había además un círculo y dos trazos abajo que cruzaban títulos, campos y tarjetas.
+  const paso = Math.min(24, (W - 8) / 8);
   const zz: [number, number][] = [];
-  for (let i = 0; i < 9; i++) zz.push([W * 0.78 + i * 26, H * 0.08 + (i % 2 ? 40 : 0)]);
+  for (let i = 0; i < 9; i++) zz.push([4 + i * paso, 6 + (i % 2 ? H - 12 : 0)]);
   svg.appendChild(rc.curve(zz, { ...o, seed: 2 }));
-  svg.appendChild(rc.ellipse(W * 0.93, H * 0.3, 160, 120, { ...o, seed: 4 }));
-  svg.appendChild(
-    rc.curve(
-      [
-        [W * 0.03, H * 0.78],
-        [W * 0.1, H * 0.7],
-        [W * 0.16, H * 0.8],
-        [W * 0.22, H * 0.72],
-        [W * 0.3, H * 0.84],
-      ],
-      { ...o, seed: 6 },
-    ),
-  );
-  svg.appendChild(rc.line(W * 0.05, H * 0.9, W * 0.25, H * 0.87, { ...o, seed: 9 }));
   box.appendChild(svg);
   return svg;
 }

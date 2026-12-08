@@ -70,7 +70,7 @@ export default function Orga() {
         <span {...stylex.props(st.sp)} />
         <DotAi mini on={on} />
         {chatLen ? (
-          <button type="button" onClick={chatClear} {...stylex.props(ui.gbtn, ui.glass)}>
+          <button type="button" onClick={chatClear} {...stylex.props(ui.gbtn, ui.glass, st.nuevaCharla)}>
             Nueva charla
           </button>
         ) : null}
