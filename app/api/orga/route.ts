@@ -270,7 +270,7 @@ async function llamarClaude(
       if (res.status === 429 || res.status === 529)
         return { status: 503, mensaje: 'Orga está con mucha gente ahora. Probá en un ratito.' };
       if (res.status === 401 || res.status === 403)
-        return { status: 502, mensaje: 'Orga no pudo autenticarse con la API. Revisá la clave en Netlify.' };
+        return { status: 502, mensaje: 'Orga no pudo autenticarse con la API. Revisá la clave en Vercel.' };
       return { status: 502, mensaje: 'Orga no pudo pensar la respuesta. Probá otra vez.' };
     }
     return { data: (await res.json()) as ClaudeData };
