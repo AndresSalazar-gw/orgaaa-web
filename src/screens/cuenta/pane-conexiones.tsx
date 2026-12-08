@@ -3,7 +3,9 @@ import * as stylex from '@stylexjs/stylex';
 import AppLogo from '@/components/AppLogo';
 import { CONNECT, SRC } from '@/lib/data';
 import { go } from '@/lib/routes';
+import { useEstadoWa } from '@/lib/whatsapp';
 import { useS } from '@/state/store';
+import { useUI } from '@/state/ui';
 import type { SrcKey } from '@/state/types';
 import { ui } from '@/styles/ui';
 import { connect } from './actions';
@@ -22,9 +24,29 @@ const HOW = [
 // tileFoot() pie de cada app: badge de fase, Conectar, o Conectado + Elegir/Ver.
 function TileFoot({ k }: { k: SrcKey }) {
   const sources = useS((s) => s.sources);
+  const wa = useUI((u) => u.wa);
   const c = CONNECT[k];
   const on = sources[k];
   if (!c) return null;
+  // WhatsApp real (con sesión): "Vincular" o "Vinculado ✓ ···1234".
+  if (k === 'wa' && wa.modo === 'real') {
+    return wa.vinculado ? (
+      <>
+        <span {...stylex.props(st.pillOn)}>Vinculado ✓ ···{wa.ultimos4}</span>
+        <span {...stylex.props(st.sp)} />
+        <button type="button" {...stylex.props(ui.gbtn, ui.glass)} onClick={() => connect(k)}>
+          Ver
+        </button>
+      </>
+    ) : (
+      <>
+        <button type="button" {...stylex.props(ui.wbtn, st.connectBtn)} onClick={() => connect(k)}>
+          Vincular
+        </button>
+        <span {...stylex.props(ui.label, st.mlAuto)}>{c.fase}</span>
+      </>
+    );
+  }
   switch (c.how) {
     case 'soon':
       return <span {...stylex.props(ui.badge, ui.badgeGhost)}>{c.fase}</span>;
@@ -84,6 +106,8 @@ function Tile({ k }: { k: SrcKey }) {
 
 // PaneConexiones() cada app con su forma de conectarse y en qué fase entra.
 export default function PaneConexiones() {
+  // Con sesión, averigua si WhatsApp está vinculado (sin sesión queda en demo).
+  useEstadoWa();
   return (
     <>
       <PaneBack />

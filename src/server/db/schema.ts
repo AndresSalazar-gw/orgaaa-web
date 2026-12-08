@@ -229,22 +229,30 @@ export const reminders = pgTable(
 );
 
 /* ---------- WhatsApp ---------- */
-// whatsapp_links: el número de WhatsApp de cada usuario. Se vincula con un código de verificación.
+// whatsapp_links: el número de WhatsApp de cada usuario. Se vincula con un código de verificación:
+// la app genera el código (todavía sin número) y, cuando llega por WhatsApp, se guarda el número.
 // Un número pertenece a una sola persona y cada persona tiene un solo número.
-export const whatsappLinks = pgTable('whatsapp_links', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  userId: text('user_id')
-    .notNull()
-    .unique()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  phoneE164: text('phone_e164').notNull().unique(), // formato internacional: +50370000000
-  verifyCodeHash: text('verify_code_hash'), // el código se guarda cifrado (hash), nunca en texto
-  codeExpiresAt: timestamp('code_expires_at', { withTimezone: true }),
-  attempts: smallint('attempts').notNull().default(0),
-  verifiedAt: timestamp('verified_at', { withTimezone: true }), // vacío = todavía no verificado
-  createdAt: creada(),
-  updatedAt: actualizada(),
-});
+export const whatsappLinks = pgTable(
+  'whatsapp_links',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    // Formato internacional (+50370000000). Vacío mientras la vinculación está pendiente.
+    phoneE164: text('phone_e164').unique(),
+    // El código se guarda cifrado (HMAC), nunca en texto. Vacío cuando ya se usó o no hay código.
+    verifyCodeHash: text('verify_code_hash'),
+    codeExpiresAt: timestamp('code_expires_at', { withTimezone: true }),
+    attempts: smallint('attempts').notNull().default(0),
+    verifiedAt: timestamp('verified_at', { withTimezone: true }), // vacío = todavía no verificado
+    createdAt: creada(),
+    updatedAt: actualizada(),
+  },
+  // Para encontrar el código rápido cuando llega por WhatsApp (y que no se repita entre personas).
+  (t) => [uniqueIndex('whatsapp_links_codigo_unico').on(t.verifyCodeHash).where(sql`${t.verifyCodeHash} is not null`)],
+);
 
 // inbound_messages: lo que le escriben al usuario y Orga lee ("Te escribieron").
 // (source, external_id) es único: si WhatsApp manda dos veces el mismo mensaje, no se duplica.
@@ -281,3 +289,5 @@ export type UserSettings = typeof userSettings.$inferSelect;
 export type Workspace = typeof workspaces.$inferSelect;
 export type WorkspaceRule = typeof workspaceRules.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
+export type WhatsappLink = typeof whatsappLinks.$inferSelect;
+export type InboundMessage = typeof inboundMessages.$inferSelect;

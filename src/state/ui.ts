@@ -5,6 +5,7 @@
    ========================================================= */
 import { createStore } from './createStore';
 import type { RouteName } from '@/lib/routes';
+import type { InboxMsg } from './types';
 
 // Panel lateral (drawer): qué se muestra adentro.
 export type DrawerState = { kind: 'task'; id: string; learned?: string } | null;
@@ -43,6 +44,10 @@ export interface UIState {
   // Chat con Orga en curso (lo que NO se guarda).
   orga: { listening: boolean; busy: boolean; partial: string; err: string; claude: boolean };
   ai: { sample: SampleFn | null; dict: Dict | null };
+  // WhatsApp real (con sesión). modo: 'demo' = sin sesión o sin servidor → todo como antes.
+  wa: { modo: 'desconocido' | 'demo' | 'real'; vinculado: boolean; ultimos4: string | null };
+  // "Te escribieron" real (de /api/inbox). null = modo demo: se usa S.inbox como siempre.
+  inboxReal: InboxMsg[] | null;
 }
 
 const ui = createStore<UIState>({
@@ -58,6 +63,8 @@ const ui = createStore<UIState>({
   reorgBusy: false,
   orga: { listening: false, busy: false, partial: '', err: '', claude: false },
   ai: { sample: null, dict: null },
+  wa: { modo: 'desconocido', vinculado: false, ultimos4: null },
+  inboxReal: null,
 });
 
 export const UI = ui.get;

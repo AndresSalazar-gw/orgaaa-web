@@ -1,0 +1,2 @@
+ALTER TABLE "whatsapp_links" ALTER COLUMN "phone_e164" DROP NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "whatsapp_links_codigo_unico" ON "whatsapp_links" USING btree ("verify_code_hash") WHERE "whatsapp_links"."verify_code_hash" is not null;

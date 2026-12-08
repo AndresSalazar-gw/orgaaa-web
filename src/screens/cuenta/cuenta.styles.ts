@@ -514,6 +514,65 @@ export const st = stylex.create({
     marginTop: '6px',
     marginBottom: '18px',
   },
+  /* ---------- Vincular WhatsApp (modo real, con sesión) ---------- */
+  // Un paso de la vinculación: número, texto y botón.
+  waPaso: {
+    display: 'grid',
+    gap: '10px',
+    padding: '16px 18px',
+    borderRadius: '20px',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    marginTop: '14px',
+    textAlign: 'left',
+  },
+  waPasoN: {
+    fontSize: '12px',
+    fontWeight: 600,
+    color: colors.mu,
+    textTransform: 'uppercase',
+    letterSpacing: '0.04em',
+  },
+  // El código ORGA-XXXX, grande y fácil de leer.
+  waCodigo: {
+    fontFamily: fonts.cond,
+    fontVariationSettings: fonts.condVariation,
+    fontWeight: 800,
+    fontSize: '44px',
+    lineHeight: 1,
+    letterSpacing: '0.04em',
+    color: colors.orange,
+    userSelect: 'all',
+  },
+  // Botón-link (wa.me) con el aspecto del botón blanco de la app.
+  waEnlace: {
+    textDecoration: 'none',
+    width: '100%',
+  },
+  // "Esperando tu mensaje…" / "Vence en …".
+  waEstado: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+    marginTop: '16px',
+    marginBottom: '16px',
+    fontSize: '13px',
+    color: colors.mu,
+  },
+  waOk: {
+    fontSize: '18px',
+    fontWeight: 600,
+    color: '#6ee7a0',
+    textAlign: 'center',
+    marginTop: '18px',
+    marginBottom: '18px',
+  },
+  waError: {
+    fontSize: '13px',
+    color: colors.orange,
+    textAlign: 'center',
+    marginTop: '12px',
+  },
   mlAuto: {
     marginLeft: 'auto',
   },

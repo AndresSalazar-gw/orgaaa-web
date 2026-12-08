@@ -8,6 +8,13 @@
       "when": 1796711315630,
       "tag": "0000_base_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796714893874,
+      "tag": "0001_whatsapp_vinculo_pendiente",
+      "breakpoints": true
     }
   ]
 }
