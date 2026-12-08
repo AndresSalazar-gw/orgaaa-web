@@ -10,5 +10,6 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'src'),
     },
   },
-  test: { environment: 'jsdom', include: ['tests/**/*.test.tsx'] },
+  // .test.ts = pruebas del servidor (capa de datos); declaran "@vitest-environment node" arriba.
+  test: { environment: 'jsdom', include: ['tests/**/*.test.tsx', 'tests/**/*.test.ts'] },
 });

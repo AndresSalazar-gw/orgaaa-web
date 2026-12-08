@@ -6,7 +6,12 @@
    La clave de la API vive SOLO aquí (ANTHROPIC_API_KEY),
    nunca en el navegador ni en GitHub.
    Se llama desde el navegador en: /api/orga
+   Solo responde con sesión de Clerk. Sin sesión devuelve 401 y la app sigue con sus
+   respuestas por palabras clave (el modo demo de siempre). Para un sitio de demostración
+   se puede abrir a visitantes sin sesión con ORGA_DEMO_ABIERTO=1 (con un límite más bajo).
    ========================================================= */
+import { auth } from '@clerk/nextjs/server';
+
 export const runtime = 'nodejs';
 
 // Dirección de la API de mensajes de Anthropic.
@@ -19,8 +24,10 @@ const MAX_TOKENS = 600;
 const MAX_CHARS = 2000;
 // Cuántos mensajes del historial le mandamos a Claude.
 const MAX_HISTORIAL = 12;
-// Límite simple: 30 pedidos por minuto por cada IP.
+// Límite simple: 30 pedidos por minuto por usuario con sesión…
 const LIMITE_POR_MINUTO = 30;
+// …y 10 por minuto por IP para visitantes sin sesión (solo si ORGA_DEMO_ABIERTO=1).
+const LIMITE_DEMO_POR_MINUTO = 10;
 // Si Claude tarda más de esto, cortamos y devolvemos un error claro.
 const TIEMPO_MAXIMO_MS = 9000;
 
@@ -51,8 +58,8 @@ type ToolSchema = {
   };
 };
 
-/* ---------- límite de pedidos por IP ---------- */
-// Guardamos en memoria las horas de los últimos pedidos de cada IP.
+/* ---------- límite de pedidos (por usuario o por IP) ---------- */
+// Guardamos en memoria las horas de los últimos pedidos de cada usuario ("u:…") o IP ("ip:…").
 const pedidosPorIp = new Map<string, number[]>();
 
 // ipDe() saca la IP del visitante (proxy de Vercel/Netlify o desconocida).
@@ -65,11 +72,11 @@ function ipDe(req: Request) {
   return req.headers.get('x-nf-client-connection-ip') || 'desconocida';
 }
 
-// demasiadosPedidos() devuelve true si esa IP ya hizo 30 pedidos en el último minuto.
-function demasiadosPedidos(ip: string) {
+// demasiadosPedidos() devuelve true si esa clave (usuario o IP) ya llegó a su límite en el último minuto.
+function demasiadosPedidos(ip: string, limite = LIMITE_POR_MINUTO) {
   const ahora = Date.now();
   const recientes = (pedidosPorIp.get(ip) || []).filter((t) => ahora - t < 60_000);
-  if (recientes.length >= LIMITE_POR_MINUTO) {
+  if (recientes.length >= limite) {
     pedidosPorIp.set(ip, recientes);
     return true;
   }
@@ -263,7 +270,7 @@ async function llamarClaude(
       if (res.status === 429 || res.status === 529)
         return { status: 503, mensaje: 'Orga está con mucha gente ahora. Probá en un ratito.' };
       if (res.status === 401 || res.status === 403)
-        return { status: 502, mensaje: 'Orga no pudo autenticarse con la API. Revisá la clave en Netlify.' };
+        return { status: 502, mensaje: 'Orga no pudo autenticarse con la API. Revisá la clave en Vercel.' };
       return { status: 502, mensaje: 'Orga no pudo pensar la respuesta. Probá otra vez.' };
     }
     return { data: (await res.json()) as ClaudeData };
@@ -370,7 +377,14 @@ function comoTarea(t: JsonMap): TareaCtx {
 // responderOrga() es el POST: habla con Claude y devuelve { reply, actions }.
 async function responderOrga(req: Request) {
   const ip = ipDe(req);
-  if (demasiadosPedidos(ip)) return error('Vas muy rápido. Esperá un minuto y probá otra vez.', 429);
+  // Sesión de Clerk. Sin sesión: 401 (la app usa sus respuestas por palabras clave),
+  // salvo en un sitio de demo con ORGA_DEMO_ABIERTO=1.
+  const { userId } = await auth();
+  const demoAbierto = process.env.ORGA_DEMO_ABIERTO === '1';
+  if (!userId && !demoAbierto) return error('Iniciá sesión para hablar con Orga.', 401);
+  const clave = userId ? 'u:' + userId : 'ip:' + ip;
+  const limitePedidos = userId ? LIMITE_POR_MINUTO : LIMITE_DEMO_POR_MINUTO;
+  if (demasiadosPedidos(clave, limitePedidos)) return error('Vas muy rápido. Esperá un minuto y probá otra vez.', 429);
 
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return error('Orga no está configurada en el servidor (falta la clave de la API).', 500);
