@@ -105,25 +105,26 @@ export default function VincularWhatsapp() {
 
       {fase === 'esperando' && datos ? (
         <>
-          {datos.union ? (
-            <div {...stylex.props(st.waPaso)}>
-              <span {...stylex.props(st.waPasoN)}>1 · Solo la primera vez</span>
-              <span>
-                Mandá <b>{datos.union.texto}</b> para que WhatsApp te deje escribirle a Orga.
-              </span>
-              <a href={datos.union.enlace} target="_blank" rel="noreferrer" {...stylex.props(ui.gbtn, ui.glass, st.waEnlace)}>
-                Abrir WhatsApp
-              </a>
-            </div>
-          ) : null}
+          {/* El paso principal (y único destacado): mandar el código. */}
           <div {...stylex.props(st.waPaso)}>
-            <span {...stylex.props(st.waPasoN)}>{datos.union ? '2 · ' : ''}Mandale este código a Orga</span>
+            <span {...stylex.props(st.waPasoN)}>Mandale este código a Orga</span>
             <span {...stylex.props(st.waCodigo)}>{datos.codigo}</span>
             <span {...stylex.props(ui.label)}>al {numeroLindo(datos.numero)}</span>
             <a href={datos.enlace} target="_blank" rel="noreferrer" {...stylex.props(ui.wbtn, st.waEnlace)}>
               Mandar código por WhatsApp
             </a>
           </div>
+          {/* Sandbox de Twilio: el "join" es solo una nota secundaria (casi siempre ya estás unido).
+              Si no está TWILIO_SANDBOX_JOIN (por ejemplo con Meta), el servidor manda union: null y no aparece. */}
+          {datos.union ? (
+            <p {...stylex.props(st.waNota)}>
+              ¿Primera vez o el código no llega? Mandá primero{' '}
+              <a href={datos.union.enlace} target="_blank" rel="noreferrer" {...stylex.props(st.waNotaLink)}>
+                «{datos.union.texto}»
+              </a>{' '}
+              al mismo número.
+            </p>
+          ) : null}
           <p {...stylex.props(st.waEstado)} role="status">
             Esperando tu mensaje
             <span {...stylex.props(ui.dots)} />· vence en {minutosQueQuedan(datos.venceEn)} min

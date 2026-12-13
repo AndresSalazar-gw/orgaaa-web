@@ -544,9 +544,28 @@ export const st = stylex.create({
     userSelect: 'all',
   },
   // Botón-link (wa.me) con el aspecto del botón blanco de la app.
+  // En una sola línea y centrado (en 390 se partía en dos y quedaba a la izquierda).
   waEnlace: {
     textDecoration: 'none',
     width: '100%',
+    textAlign: 'center',
+    whiteSpace: 'nowrap',
+    paddingLeft: { default: '22px', [MQ.phone]: '12px' },
+    paddingRight: { default: '22px', [MQ.phone]: '12px' },
+  },
+  // Nota chica debajo del código: el "join" del sandbox de Twilio (secundario).
+  waNota: {
+    marginTop: '12px',
+    fontSize: '12.5px',
+    lineHeight: 1.45,
+    color: colors.mu,
+    textAlign: 'center',
+  },
+  waNotaLink: {
+    color: colors.tx,
+    fontWeight: 600,
+    textDecoration: 'underline',
+    textUnderlineOffset: '2px',
   },
   // "Esperando tu mensaje…" / "Vence en …".
   waEstado: {
