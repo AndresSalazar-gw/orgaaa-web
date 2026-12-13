@@ -6,7 +6,8 @@
 import type { Draft } from 'immer';
 import { AVC } from '@/lib/data';
 import { nuevoUuid } from '@/server/tareas/contrato';
-import { cuentaActiva } from '@/state/modo';
+import { diasEntre, esFecha, hoyEn, sumarDias } from '@/server/tareas/fechas';
+import { cuentaActiva, zonaCuenta } from '@/state/modo';
 import { S } from '@/state/store';
 import type { AppState, InboxMsg, Task, Workspace } from '@/state/types';
 
@@ -35,6 +36,23 @@ export function dayStr(off = 0): string {
   d.setDate(d.getDate() + off);
   return cap(d.toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric' }));
 }
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+// diaDeTarea() = el día en que está planeada la tarea, para leerlo de un vistazo:
+// "Hoy · dom 13", "Mañana" o "Vie 18". Con cuenta real sale de la fecha guardada (plannedFor);
+// en la demo, de los días desde hoy (day). Lo atrasado cuenta como hoy.
+export function diaDeTarea(t: Pick<Task, 'day' | 'moved' | 'plannedFor'>, hoy: string = hoyEn(zonaCuenta())): string {
+  if (t.moved) return 'Mañana';
+  const fecha = esFecha(t.plannedFor) ? t.plannedFor : sumarDias(hoy, Math.max(0, Math.round(t.day || 0)));
+  const n = diasEntre(hoy, fecha);
+  const dia = n <= 0 ? hoy : fecha;
+  const [y, m, d] = dia.split('-').map(Number);
+  const dow = DIAS_CORTOS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  if (n <= 0) return `Hoy · ${dow} ${d}`;
+  if (n === 1) return 'Mañana';
+  return `${cap(dow)} ${d}`;
+}
+
 // avc() elige siempre el mismo color de avatar para un mismo nombre.
 export function avc(n: string): string {
   let h = 0;
@@ -160,9 +178,10 @@ export function vis(s: AppState = S()): Task[] {
   return s.tasks.filter((t) => srcOn(t.src, s) && wsOk(t, s));
 }
 // openT() = pendientes de hoy, ordenados por prioridad (1 primero) y luego por orden (ord).
+// Una tarea sin workspace es una tarea normal: el workspace es opcional.
 export function openT(s: AppState = S()): Task[] {
   return vis(s)
-    .filter((t) => !t.done && !t.moved && t.ws)
+    .filter((t) => !t.done && !t.moved)
     .sort((a, b) => a.prio - b.prio || a.ord - b.ord);
 }
 // unsure() = tareas que Orga no supo dónde poner (sin workspace).

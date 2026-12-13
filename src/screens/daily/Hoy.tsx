@@ -6,7 +6,6 @@ import { findT, openT, vis } from '@/lib/core';
 import { more } from '@/state/actions';
 import { useS } from '@/state/store';
 import { ui } from '@/styles/ui';
-import AskBox from './ask-box';
 import DailyBar from './daily-bar';
 import { st } from './daily.styles';
 import Hero from './hero';
@@ -29,7 +28,6 @@ export default function Hoy() {
             <span {...stylex.props(ui.h1Span)}>Orga se acuerda.</span>
           </h1>
         </div>
-        <AskBox />
         <Kanban />
       </>
     );
@@ -40,7 +38,6 @@ export default function Hoy() {
         <DailyBar tab="hoy" />
         <div {...stylex.props(st.daily, st.dailyLibreta)}>
           <div {...stylex.props(st.dailyCol)}>
-            <AskBox />
             <Libreta />
           </div>
           <Rail />
@@ -85,7 +82,6 @@ function HoyCards() {
               <span {...stylex.props(ui.h1Span)}>Lo demás espera.</span>
             </h1>
           </div>
-          <AskBox />
           <div {...stylex.props(st.heroWrap)}>
             <Hero top={top} />
           </div>

@@ -31,19 +31,5 @@ export function meRepoDrizzle(db: Db): MeRepo {
     async listarReglas(userId) {
       return db.select().from(workspaceRules).where(eq(workspaceRules.userId, userId));
     },
-    async crearWorkspacesIniciales(userId, filas) {
-      if (!filas.length) return;
-      const reglas = filas.flatMap((w) =>
-        w.keywords.map((value) => ({ workspaceId: w.id, userId, kind: 'keyword' as const, value, weight: 1 })),
-      );
-      // Una sola transacción: o quedan los workspaces con sus reglas, o nada.
-      await db.batch([
-        db
-          .insert(workspaces)
-          .values(filas.map((w) => ({ id: w.id, userId, name: w.name, icon: w.icon, color: w.color, type: w.type, position: w.position })))
-          .onConflictDoNothing({ target: workspaces.id }),
-        db.insert(workspaceRules).values(reglas).onConflictDoNothing(),
-      ]);
-    },
   };
 }

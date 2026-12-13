@@ -93,7 +93,7 @@ export async function reorg(): Promise<void> {
   setUI((u) => {
     u.reorgBusy = true;
   });
-  const tasks = vis().filter((t) => !t.done && t.ws);
+  const tasks = vis().filter((t) => !t.done);
   let ok = false;
   const sample = UI().ai.sample;
   if (sample) {

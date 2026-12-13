@@ -2,7 +2,7 @@
 /* Pruebas de "yo" (src/server/users/me.ts) con un repositorio en memoria: no tocan la base real. */
 import { describe, expect, it, vi } from 'vitest';
 import type { User, UserSettings, Workspace, WorkspaceRule } from '@/server/db/schema';
-import { obtenerMe, PREFERENCIAS_POR_DEFECTO, workspacesIniciales, type MeRepo } from '@/server/users/me';
+import { obtenerMe, PREFERENCIAS_POR_DEFECTO, type MeRepo } from '@/server/users/me';
 
 // repoEnMemoria() imita a la base: guarda filas en listas y aplica los mismos "default".
 function repoEnMemoria(inicial: { ws?: Workspace[]; reglas?: WorkspaceRule[] } = {}) {
@@ -10,7 +10,7 @@ function repoEnMemoria(inicial: { ws?: Workspace[]; reglas?: WorkspaceRule[] } =
   const prefs = new Map<string, UserSettings>();
   const ws = inicial.ws ?? [];
   const reglas = inicial.reglas ?? [];
-  const llamadas = { crearUsuario: 0, crearPreferencias: 0, crearWorkspacesIniciales: 0 };
+  const llamadas = { crearUsuario: 0, crearPreferencias: 0 };
   const repo: MeRepo = {
     async buscarUsuario(id) {
       return usuarios.get(id) ?? null;
@@ -47,15 +47,6 @@ function repoEnMemoria(inicial: { ws?: Workspace[]; reglas?: WorkspaceRule[] } =
     async listarReglas(userId) {
       return reglas.filter((r) => r.userId === userId);
     },
-    async crearWorkspacesIniciales(userId, filas) {
-      llamadas.crearWorkspacesIniciales++;
-      for (const w of filas) {
-        if (ws.some((x) => x.id === w.id)) continue; // como onConflictDoNothing
-        const f = new Date();
-        ws.push({ id: w.id, userId, teamId: null, name: w.name, icon: w.icon, color: w.color, type: w.type, position: w.position, archivedAt: null, createdAt: f, updatedAt: f });
-        for (const k of w.keywords) reglas.push(regla(w.id, userId, 'keyword', k));
-      }
-    },
   };
   return { repo, usuarios, prefs, llamadas };
 }
@@ -81,20 +72,8 @@ describe('obtenerMe', () => {
     expect(usuarios.get('user_123')?.email).toBe('sofia@ejemplo.com');
     expect(me.user).toMatchObject({ id: 'user_123', name: 'Sofía', timezone: 'America/El_Salvador', onboardedAt: null });
     expect(me.settings).toEqual({ ...PREFERENCIAS_POR_DEFECTO });
-    // Arranca con La U, Trabajo y Personal: nunca con los datos de la demo.
-    expect(me.workspaces.map((w) => w.name)).toEqual(['La U', 'Trabajo', 'Personal']);
-    expect(me.workspaces.every((w) => w.people.length === 0 && w.channels.length === 0)).toBe(true);
-    expect(JSON.stringify(me)).not.toContain('Graciela');
-  });
-
-  it('los workspaces iniciales tienen ids fijos por usuario y no se duplican', async () => {
-    expect(workspacesIniciales('user_123').map((w) => w.id)).toEqual(workspacesIniciales('user_123').map((w) => w.id));
-    expect(workspacesIniciales('user_123')[0].id).not.toBe(workspacesIniciales('user_otro')[0].id);
-    const { repo, llamadas } = repoEnMemoria();
-    await obtenerMe(repo, 'user_123', async () => identidad);
-    const { me } = await obtenerMe(repo, 'user_123', async () => identidad);
-    expect(me.workspaces).toHaveLength(3);
-    expect(llamadas.crearWorkspacesIniciales).toBe(1);
+    // Arranca sin workspaces (solo "Todo"): son opcionales.
+    expect(me.workspaces).toEqual([]);
   });
 
   it('la segunda vez no lo vuelve a crear ni le pregunta a Clerk', async () => {

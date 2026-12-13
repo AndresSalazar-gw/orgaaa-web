@@ -794,15 +794,36 @@ export const st = stylex.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  // Día de la tarea ("Hoy · dom 13", "Mañana", "Vie 18"): se lee de un vistazo, arriba del título.
+  diaTag: {
+    alignSelf: 'flex-start',
+    display: 'inline-flex',
+    alignItems: 'center',
+    marginTop: { default: 22, [MQ.phone]: 16 },
+    paddingTop: 6,
+    paddingBottom: 6,
+    paddingLeft: 12,
+    paddingRight: 12,
+    borderRadius: 99,
+    fontSize: 13,
+    fontWeight: 600,
+    color: colors.tx,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  // "Hoy" con el naranja de la marca.
+  diaTagHoy: {
+    backgroundColor: 'rgba(239, 122, 53, 0.2)',
+  },
   h3: {
-    fontSize: 36,
+    // En celular más chico: el título largo no empuja las acciones fuera de la hoja.
+    fontSize: { default: 36, [MQ.phone]: 28 },
     fontWeight: 500,
     letterSpacing: '-0.045em',
-    lineHeight: 1.02,
-    marginTop: 26,
+    lineHeight: { default: 1.02, [MQ.phone]: 1.08 },
+    marginTop: 12,
   },
   dtTip: {
-    fontSize: 16,
+    fontSize: { default: 16, [MQ.phone]: 15 },
     color: colors.mu,
     marginTop: 12,
     lineHeight: 1.45,
@@ -822,9 +843,10 @@ export const st = stylex.create({
     alignItems: 'center',
     gap: 6,
     padding: '14px 8px',
+    minHeight: 44,
     borderRadius: 18,
     backgroundColor: { default: 'rgba(255, 255, 255, 0.06)', ':hover': 'rgba(255, 255, 255, 0.12)' },
-    fontSize: 13,
+    fontSize: { default: 13, [MQ.phone]: 14 },
   },
   actBusy: {
     opacity: 0.5,
@@ -846,7 +868,7 @@ export const st = stylex.create({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    fontSize: 13.5,
+    fontSize: { default: 13.5, [MQ.phone]: 14 },
     paddingTop: 10,
     paddingBottom: 10,
     borderBottomWidth: 1,
@@ -888,5 +910,12 @@ export const st = stylex.create({
   },
   wstDim: {
     opacity: 0.45,
+  },
+  // Chips de workspace del panel: en celular más altos y legibles (tocables con el dedo).
+  wsChip: {
+    minHeight: { default: 28, [MQ.phone]: 36 },
+    paddingLeft: { default: 10, [MQ.phone]: 14 },
+    paddingRight: { default: 10, [MQ.phone]: 14 },
+    fontSize: { default: '11.5px', [MQ.phone]: '13px' },
   },
 });

@@ -49,7 +49,7 @@ function Li({ arr, kind }: { arr: string[]; kind: LiKind }) {
 // PaneProgreso() porcentaje cumplido, por workspace, lo que cumpliste y lo que no se dio.
 export default function PaneProgreso() {
   const s = useS();
-  const all = s.tasks.filter((t) => srcOn(t.src, s) && t.ws);
+  const all = s.tasks.filter((t) => srcOn(t.src, s));
   const d = all.filter((t) => t.done);
   const o = all.filter((t) => !t.done && !t.moved);
   const m = all.filter((t) => !t.done && t.moved);

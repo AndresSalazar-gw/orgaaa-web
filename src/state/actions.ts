@@ -45,17 +45,24 @@ export function undo(id: string): void {
   });
 }
 
-// focus() arranca N minutos de foco (por defecto 10 → 600000 ms).
-export function focus(id: string, minutes = 10): void {
+// minFoco() = cuántos minutos dura el foco de una tarea: los que dice la tarea (Tiempo), o 10.
+export function minFoco(t: { min?: number } | undefined): number {
+  const m = Math.round(Number(t?.min) || 10);
+  return Math.min(240, Math.max(1, m));
+}
+
+// focus() arranca el foco con los minutos de la tarea (o los que se pidan).
+export function focus(id: string, minutes?: number): void {
   const t = findT(id);
   if (!t) return;
+  minutes = minutes ?? minFoco(t);
   setS((d) => {
     const task = d.tasks.find((x) => x.id === id);
     if (!task) return;
     task.moved = false;
     d.focus = { id, start: Date.now(), dur: minutes * 60000 };
   });
-  toast('10 min. Mirá la isla ↑');
+  toast(`${minutes} min. Mirá la isla ↑`);
   if (!['hoy', 'widgets'].includes(UI().route)) go('hoy');
   else closeAll();
 }
@@ -221,11 +228,11 @@ export function sim(): void {
     setUI((u) => {
       u.flash = {
         src: s.src,
-        text: c.ws ? `Nueva → ${wsName(c.ws)}: ${s.task.title}` : `¿Dónde va “${s.task.title}”?`,
+        text: c.ws ? `Nueva → ${wsName(c.ws)}: ${s.task.title}` : `Nueva: ${s.task.title}`,
         until: Date.now() + 3000,
       };
     });
-    toast(c.ws ? '✳ Nueva tarea' : '✳ Orga te pregunta');
+    toast('✳ Nueva tarea');
   }, 1600);
 }
 

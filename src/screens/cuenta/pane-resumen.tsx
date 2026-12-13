@@ -28,7 +28,7 @@ const HORA: Record<string, string> = {
 
 // digestData() números del resumen: cerradas, pendientes, mensajes y por workspace.
 function digestData(s: AppState) {
-  const all = s.tasks.filter((t) => srcOn(t.src, s) && t.ws);
+  const all = s.tasks.filter((t) => srcOn(t.src, s));
   const d = all.filter((t) => t.done);
   const o = all.filter((t) => !t.done && !t.moved).sort((a, b) => a.prio - b.prio || a.ord - b.ord);
   const m = all.filter((t) => !t.done && t.moved);

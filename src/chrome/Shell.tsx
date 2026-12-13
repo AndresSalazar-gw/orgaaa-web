@@ -259,7 +259,7 @@ function ico(el: ReactElement, style: stylex.StyleXStyles) {
 // wsCount() cuenta pendientes visibles de un workspace (o de todos si id === 'todo').
 function wsCount(id: string, s: AppState) {
   return s.tasks.filter(
-    (t) => !t.done && !t.moved && t.ws && srcOn(t.src, s) && (id === 'todo' || t.ws === id),
+    (t) => !t.done && !t.moved && srcOn(t.src, s) && (id === 'todo' || t.ws === id),
   ).length;
 }
 

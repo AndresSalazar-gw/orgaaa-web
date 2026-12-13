@@ -4,7 +4,7 @@ import { IntroArt, Ink } from '@/components/sketch';
 import WsIcon from '@/components/WsIcon';
 import { SRC } from '@/lib/data';
 import { I } from '@/lib/icons';
-import { done, focus, openTask, sim, stopFocus } from '@/state/actions';
+import { done, focus, minFoco, openTask, sim, stopFocus } from '@/state/actions';
 import { useS } from '@/state/store';
 import { useUI } from '@/state/ui';
 import { ui } from '@/styles/ui';
@@ -73,7 +73,7 @@ export default function Hero({ top }: HeroProps) {
           <span {...stylex.props(ui.label)}>
             En foco · {SRC[top.src].name} · {top.from}
           </span>
-          <span {...stylex.props(st.hdR)}>10 min</span>
+          <span {...stylex.props(st.hdR)}>{Math.round((s.focus?.dur ?? 600_000) / 60000)} min</span>
         </div>
         <div {...stylex.props(st.body)}>
           <h2 {...stylex.props(st.h2, st.h2Link)} onClick={() => openTask(top.id)}>
@@ -124,12 +124,12 @@ export default function Hero({ top }: HeroProps) {
         <button
           type="button"
           onClick={() => focus(top.id)}
-          aria-label="Empezar 10 minutos"
+          aria-label={`Empezar ${minFoco(top)} minutos`}
           {...stylex.props(st.circBtn)}
         >
           {ico(I.arrow, st.circIcon)}
         </button>
-        <span {...stylex.props(ui.label)}>Empezar 10 min</span>
+        <span {...stylex.props(ui.label)}>Empezar {minFoco(top)} min</span>
         <span {...stylex.props(st.sp)} />
         <WsTag id={top.ws} />
         <button type="button" onClick={() => openTask(top.id)} aria-label="Opciones" {...stylex.props(st.star)}>

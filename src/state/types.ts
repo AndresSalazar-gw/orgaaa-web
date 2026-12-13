@@ -133,5 +133,7 @@ export interface AppState {
   bg?: string;
   brandOpt?: string;
   coachDone?: boolean;
+  // Crear perfil: espacios sugeridos que la persona marcó (se crean al seguir).
+  pfWs?: string[];
   [k: string]: unknown;
 }

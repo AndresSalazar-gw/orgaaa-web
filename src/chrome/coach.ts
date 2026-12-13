@@ -7,7 +7,7 @@ export const COACH = [
   ['nav-hoy', 'Hoy', 'Tu día ordenado. Lo primero, arriba.'],
   ['tabs', 'Hoy o Semana', 'Cambiá entre tu día y tu calendario.'],
   ['seg', 'Vistas', 'Tarjetas, Kanban o Libreta. Como te guste.'],
-  ['hero', 'Ahora', 'Lo que va primero y cómo empezarlo. La flecha arranca 10 min de foco.'],
+  ['hero', 'Ahora', 'Lo que va primero y cómo empezarlo. La flecha arranca el foco con el tiempo de la tarea.'],
   ['rail-panel', 'Te escribieron', 'Lo que llega por WhatsApp, Slack o Calendar. Orga ya lo leyó.'],
   [
     'orga-btn',

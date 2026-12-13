@@ -26,6 +26,11 @@ vi.mock('@clerk/nextjs', () => {
 
 import { replaceS, resetS, setS } from '@/state/store';
 import { estadoVacio } from '@/state/cuenta';
+import { setCuentaActiva } from '@/state/modo';
+import { diaDeTarea, openT } from '@/lib/core';
+import { pfEspacio, pfEspaciosCrear, pfEspaciosSaltar, sugerenciasEspacios, yaTiene } from '@/screens/entry/actions';
+import { S } from '@/state/store';
+import type { Task } from '@/state/types';
 import { setUI } from '@/state/ui';
 import type { RouteName } from '@/lib/routes';
 import Shell from '@/chrome/Shell';
@@ -185,6 +190,130 @@ describe('cuenta real vacía', () => {
       vacia(pane, conWs);
       render(<Shell><Cuenta pane={pane} /></Shell>);
       cleanup();
+    }
+  });
+});
+
+/* ---------- workspaces opcionales ---------- */
+const ID = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+function sinWs(extra: Partial<Task> = {}): Task {
+  return { id: ID(9), ws: null, title: 'Entregar el avance', src: 'voz', from: 'Vos', due: 'Hoy', day: 0, prio: 1, ord: 0, min: 25, start: 'Abrí el documento', ...extra };
+}
+function cuentaReal(tasks: Task[], conWs = false) {
+  resetS();
+  const s = estadoVacio(true);
+  replaceS({
+    ...s,
+    coachDone: true,
+    tasks,
+    workspaces: conWs ? [{ id: ID(1), name: 'La U', icon: 'U', color: '#7FB8FF', type: 'La U', channels: [], people: [], keywords: ['avance'], time: [] }] : [],
+  });
+  setUI((u) => {
+    u.hydrated = true;
+    u.route = 'hoy';
+  });
+}
+
+describe('tareas sin workspace = tareas normales', () => {
+  it('cuentan como pendientes de hoy', () => {
+    cuentaReal([sinWs()]);
+    expect(openT().map((t) => t.title)).toEqual(['Entregar el avance']);
+  });
+  it.each(['cards', 'kanban', 'libreta'])('aparecen en %s, sin "¿Dónde va?" y sin "Todo cerrado"', (v) => {
+    cuentaReal([sinWs()]);
+    setView(v);
+    const { container } = render(<Shell><Hoy /></Shell>);
+    expect(container.textContent).toContain('Entregar el avance');
+    expect(container.textContent).not.toContain('¿Dónde va?');
+    expect(container.textContent).not.toContain('Todo cerrado');
+  });
+  it('"Todo cerrado" solo si de verdad no queda nada abierto', () => {
+    cuentaReal([sinWs({ done: true })]);
+    const { container } = render(<Shell><Hoy /></Shell>);
+    expect(container.textContent).toContain('Todo cerrado');
+  });
+});
+
+describe('panel de la tarea', () => {
+  it('empieza con los minutos de la tarea y muestra el día', () => {
+    cuentaReal([sinWs()]);
+    const { container } = render(<TaskDrawer id={ID(9)} />);
+    expect(container.textContent).toContain('Empezar 25 min');
+    expect(container.textContent).not.toContain('Empezar 10 min');
+    expect(container.textContent).toMatch(/Hoy · (dom|lun|mar|mié|jue|vie|sáb) \d+/);
+  });
+  it('sin workspaces no muestra la sugerencia; con workspaces es opcional', () => {
+    cuentaReal([sinWs()]);
+    const a = render(<TaskDrawer id={ID(9)} />);
+    expect(a.container.textContent).not.toContain('Workspace');
+    cleanup();
+    cuentaReal([sinWs()], true);
+    const b = render(<TaskDrawer id={ID(9)} />);
+    // "avance" es palabra clave de La U: Orga la sugiere, sin obligar.
+    expect(b.container.textContent).toContain('Workspace (opcional) · Orga sugiere el primero');
+    expect(b.container.textContent).toContain('La U');
+  });
+  it('el día se lee de un vistazo', () => {
+    const t = sinWs();
+    expect(diaDeTarea({ ...t, plannedFor: '2026-12-13' }, '2026-12-13')).toBe('Hoy · dom 13');
+    expect(diaDeTarea({ ...t, plannedFor: '2026-12-10' }, '2026-12-13')).toBe('Hoy · dom 13');
+    expect(diaDeTarea({ ...t, plannedFor: '2026-12-14' }, '2026-12-13')).toBe('Mañana');
+    expect(diaDeTarea({ ...t, plannedFor: '2026-12-18' }, '2026-12-13')).toBe('Vie 18');
+    expect(diaDeTarea({ ...t, moved: true }, '2026-12-13')).toBe('Mañana');
+    expect(diaDeTarea({ ...t, day: 2 }, '2026-12-13')).toBe('Mar 15');
+  });
+});
+
+describe('etiqueta "Demo"', () => {
+  it('con cuenta real no dice Demo (barra lateral ni Te escribieron)', () => {
+    cuentaReal([sinWs()]);
+    setCuentaActiva('user_x');
+    try {
+      const { container } = render(<Shell><Hoy /></Shell>);
+      expect(container.textContent).not.toContain('Demo');
+    } finally {
+      setCuentaActiva(null);
+    }
+  });
+  it('en la demo sigue diciendo Demo', () => {
+    loggedIn('hoy');
+    const { container } = render(<Shell><Hoy /></Shell>);
+    expect(container.textContent).toContain('Demo');
+  });
+});
+
+describe('Crear perfil · espacios opcionales', () => {
+  it('sugiere La U, Trabajo, Personal y otras según "para qué"', () => {
+    expect(sugerenciasEspacios([])).toEqual(['La U', 'Trabajo', 'Personal']);
+    expect(sugerenciasEspacios(['trabajo'])).toEqual(['Trabajo', 'Clientes', 'Proyectos', 'La U', 'Personal']);
+    expect(sugerenciasEspacios(['u', 'vida'])).toEqual(expect.arrayContaining(['Tesis', 'Casa', 'Salud']));
+  });
+  it('"Ahora no" no crea nada; elegir crea solo los marcados (sin repetir)', () => {
+    cuentaReal([]);
+    setS((s) => void (s.pfI = 2));
+    pfEspacio('La U');
+    pfEspaciosSaltar();
+    expect(S().workspaces).toEqual([]);
+    expect(S().pfI).toBe(3);
+    setS((s) => void (s.pfI = 2));
+    pfEspacio('La U');
+    pfEspacio('Clientes');
+    pfEspaciosCrear();
+    expect(S().workspaces.map((w) => w.name)).toEqual(['La U', 'Clientes']);
+    expect(S().workspaces[1].keywords).toContain('cliente');
+    pfEspacio('La U');
+    pfEspaciosCrear();
+    expect(S().workspaces).toHaveLength(2);
+    expect(yaTiene('Trabajo', [{ ...S().workspaces[0], name: 'Trabajo · Homi' }])).toBe(true);
+  });
+  it.each([0, 1, 2, 3, 4])('paso %i se dibuja', (n) => {
+    resetS();
+    setS((s) => void (s.pfI = n));
+    const { container } = render(<EntryLayout><CrearPerfil /></EntryLayout>);
+    expect(container.textContent).toContain(`${n + 1} de 5`);
+    if (n === 2) {
+      expect(container.textContent).toContain('Ahora no');
+      expect(container.textContent).toContain('espacios');
     }
   });
 });
