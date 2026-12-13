@@ -24,7 +24,8 @@ vi.mock('@clerk/nextjs', () => {
   };
 });
 
-import { resetS, setS } from '@/state/store';
+import { replaceS, resetS, setS } from '@/state/store';
+import { estadoVacio } from '@/state/cuenta';
 import { setUI } from '@/state/ui';
 import type { RouteName } from '@/lib/routes';
 import Shell from '@/chrome/Shell';
@@ -148,6 +149,43 @@ describe('capas', () => {
     act(() => done('t1'));
     await act(async () => void vi.advanceTimersByTime(2500));
     vi.useRealTimers();
+  });
+});
+
+// Cuenta real recién creada: sin tareas, sin mensajes ni calendario de ejemplo (y hasta sin workspaces
+// mientras contesta el servidor). Ninguna pantalla puede explotar con eso.
+describe('cuenta real vacía', () => {
+  function vacia(route: RouteName, conWs: boolean) {
+    resetS();
+    const s = estadoVacio(true);
+    replaceS({
+      ...s,
+      coachDone: true,
+      workspaces: conWs ? [{ id: '00000000-0000-4000-8000-000000000001', name: 'La U', icon: 'U', color: '#7FB8FF', type: 'La U', channels: [], people: [], keywords: [], time: [] }] : [],
+    });
+    setUI((u) => {
+      u.hydrated = true;
+      u.route = route;
+    });
+  }
+  it.each([true, false])('hoy, semana, orga y cuenta (con workspaces: %s)', (conWs) => {
+    for (const v of ['cards', 'kanban', 'libreta']) {
+      vacia('hoy', conWs);
+      setView(v);
+      render(<Shell><Hoy /></Shell>);
+      cleanup();
+    }
+    vacia('semana', conWs);
+    render(<Shell><Semana /></Shell>);
+    cleanup();
+    vacia('orga', conWs);
+    render(<Shell><Orga /></Shell>);
+    cleanup();
+    for (const pane of cuenta) {
+      vacia(pane, conWs);
+      render(<Shell><Cuenta pane={pane} /></Shell>);
+      cleanup();
+    }
   });
 });
 

@@ -15,6 +15,13 @@
       "when": 1796714893874,
       "tag": "0001_whatsapp_vinculo_pendiente",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797200352145,
+      "tag": "0002_orden_con_decimales",
+      "breakpoints": true
     }
   ]
 }

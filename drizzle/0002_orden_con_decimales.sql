@@ -1,0 +1,1 @@
+ALTER TABLE "tasks" ALTER COLUMN "sort_order" SET DATA TYPE double precision;

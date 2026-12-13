@@ -5,6 +5,7 @@
    Se puede llevar tal cual a un servicio de Nest.
    ========================================================= */
 import type { NewUser, User, UserSettings, Workspace, WorkspaceRule } from '../db/schema';
+import { uuidDe } from '../ids';
 
 // Datos mínimos de la persona que vienen de Clerk (solo hacen falta la primera vez).
 export type Identidad = { id: string; email: string; name: string };
@@ -20,6 +21,38 @@ export const PREFERENCIAS_POR_DEFECTO = {
   coachDone: false,
 } as const;
 
+// Workspaces con los que arranca una cuenta real (nunca los datos de la demo).
+// Solo palabras clave genéricas, para que Orga pueda clasificar algo desde el primer día.
+export const WORKSPACES_INICIALES = [
+  { clave: 'u', name: 'La U', icon: 'U', color: '#7FB8FF', type: 'La U', keywords: ['parcial', 'profe', 'examen', 'ensayo', 'clase'] },
+  { clave: 'trabajo', name: 'Trabajo', icon: 'T', color: '#EF7A35', type: 'Trabajo', keywords: ['cliente', 'reunión', 'cotización', 'informe'] },
+  { clave: 'personal', name: 'Personal', icon: 'P', color: '#D8F35B', type: 'Personal', keywords: ['pagar', 'comprar', 'cumple', 'cita'] },
+] as const;
+
+export type WorkspaceInicial = {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+  type: string;
+  position: number;
+  keywords: string[];
+};
+
+// workspacesIniciales() arma las filas para un usuario. El id sale de userId + clave: si dos
+// dispositivos entran a la vez por primera vez, el segundo insert no duplica nada.
+export function workspacesIniciales(userId: string): WorkspaceInicial[] {
+  return WORKSPACES_INICIALES.map((w, i) => ({
+    id: uuidDe(`${userId}:ws:${w.clave}`),
+    name: w.name,
+    icon: w.icon,
+    color: w.color,
+    type: w.type,
+    position: i,
+    keywords: [...w.keywords],
+  }));
+}
+
 // Lo que necesita el servicio de la base.
 export interface MeRepo {
   buscarUsuario(id: string): Promise<User | null>;
@@ -30,6 +63,8 @@ export interface MeRepo {
   crearPreferencias(userId: string): Promise<void>;
   listarWorkspaces(userId: string): Promise<Workspace[]>;
   listarReglas(userId: string): Promise<WorkspaceRule[]>;
+  // Crea los workspaces básicos con sus palabras clave (si ya existen esos ids, no hace nada).
+  crearWorkspacesIniciales(userId: string, filas: WorkspaceInicial[]): Promise<void>;
 }
 
 // Lo que devuelve GET /api/me.
@@ -91,7 +126,12 @@ export async function obtenerMe(
     await repo.crearPreferencias(userId);
     prefs = await repo.leerPreferencias(userId);
   }
-  const [ws, reglas] = await Promise.all([repo.listarWorkspaces(userId), repo.listarReglas(userId)]);
+  let [ws, reglas] = await Promise.all([repo.listarWorkspaces(userId), repo.listarReglas(userId)]);
+  // Cuenta sin ningún workspace (nueva, o creada antes de este cambio): arranca con La U, Trabajo y Personal.
+  if (ws.length === 0) {
+    await repo.crearWorkspacesIniciales(userId, workspacesIniciales(userId));
+    [ws, reglas] = await Promise.all([repo.listarWorkspaces(userId), repo.listarReglas(userId)]);
+  }
   return { me: armarMe(user, prefs, ws, reglas), creado };
 }
 

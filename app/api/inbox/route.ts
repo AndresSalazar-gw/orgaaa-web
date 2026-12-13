@@ -24,6 +24,8 @@ export async function GET() {
         gist: m.gist || m.body || '',
         recibidoEn: m.receivedAt.toISOString(),
         estado: m.status,
+        // Tarea que ya salió de este mensaje (en cualquier dispositivo): así no se duplica.
+        taskId: m.taskId,
       })),
     });
   } catch (e) {

@@ -34,6 +34,8 @@ export interface Task {
   start: string; // primer paso para empezar
   done?: boolean;
   moved?: boolean; // pasada a mañana
+  plannedFor?: string; // solo con cuenta real: día planeado (AAAA-MM-DD en su zona horaria)
+  inboundId?: string; // solo con cuenta real: mensaje de "Te escribieron" del que salió
   [k: string]: unknown;
 }
 

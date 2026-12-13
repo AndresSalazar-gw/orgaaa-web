@@ -5,11 +5,16 @@
    ========================================================= */
 import type { Draft } from 'immer';
 import { AVC } from '@/lib/data';
+import { nuevoUuid } from '@/server/tareas/contrato';
+import { cuentaActiva } from '@/state/modo';
 import { S } from '@/state/store';
 import type { AppState, InboxMsg, Task, Workspace } from '@/state/types';
 
 // uid() crea un id único al azar, por ejemplo 't4f9k2a' para una tarea nueva.
+// Con una cuenta real, las tareas ('t') y los workspaces ('w') llevan un UUID: es su id en la base,
+// así la pantalla no tiene que esperar al servidor para tener el id definitivo.
 export function uid(p: string): string {
+  if (cuentaActiva() && (p === 't' || p === 'w')) return nuevoUuid();
   return p + Math.random().toString(36).slice(2, 8);
 }
 // short() recorta un texto largo y le pone '…' al final.

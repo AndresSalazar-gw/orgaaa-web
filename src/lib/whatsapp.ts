@@ -7,6 +7,8 @@
 import { useEffect } from 'react';
 import { classify, uid } from '@/lib/core';
 import { openTask } from '@/state/actions';
+import { cuentaActiva } from '@/state/modo';
+import { refrescar } from '@/state/sync';
 import { S, setS, useS } from '@/state/store';
 import type { InboxMsg } from '@/state/types';
 import { setUI, toast, UI } from '@/state/ui';
@@ -58,7 +60,7 @@ function horaLocal(iso: string): string {
   return d.toLocaleDateString('es-SV', { day: 'numeric', month: 'short' });
 }
 
-type MensajeApi = { id: string; src: 'wa'; from: string; chat: string; gist: string; recibidoEn: string };
+type MensajeApi = { id: string; src: 'wa'; from: string; chat: string; gist: string; recibidoEn: string; taskId?: string | null };
 
 // cargarInboxReal() trae los mensajes reales. En demo (sin sesión o error) deja inboxReal en null.
 export async function cargarInboxReal(): Promise<void> {
@@ -76,7 +78,8 @@ export async function cargarInboxReal(): Promise<void> {
       chat: m.chat,
       time: horaLocal(m.recibidoEn),
       gist: m.gist,
-      taskId: tareas[m.id] ?? null,
+      // La base dice si ya salió una tarea de este mensaje (en cualquier dispositivo).
+      taskId: m.taskId ?? tareas[m.id] ?? null,
     }));
   });
 }
@@ -107,12 +110,21 @@ export function useEstadoWa(): void {
   }, [authed]);
 }
 
-// mensajeATarea() pasa un mensaje real de WhatsApp a una tarea (en el estado local, como hoy)
-// y la abre. Pasar las tareas a la base es otro PR.
+// mensajeATarea() pasa un mensaje real de WhatsApp a una tarea y la abre.
+// Con cuenta real, la tarea se guarda en la base ligada al mensaje (inboundId): si el mensaje ya
+// tenía tarea (de este u otro dispositivo), se abre esa en vez de duplicarla.
 export function mensajeATarea(m: InboxMsg): void {
-  const ya = S().waTareas?.[m.id];
+  const ya = m.taskId ?? S().waTareas?.[m.id];
   if (ya && S().tasks.some((t) => t.id === ya)) {
     openTask(ya);
+    return;
+  }
+  if (m.taskId && cuentaActiva()) {
+    // La creó otro dispositivo y todavía no llegó acá: se relee y se abre.
+    void refrescar().then(() => {
+      if (S().tasks.some((t) => t.id === m.taskId)) openTask(m.taskId!);
+      else toast('Esa tarea ya está cerrada');
+    });
     return;
   }
   const id = uid('t');
@@ -132,6 +144,7 @@ export function mensajeATarea(m: InboxMsg): void {
       ord: 50,
       min: 15,
       start: 'Leé el mensaje y decidí el primer paso.',
+      ...(cuentaActiva() ? { inboundId: m.id } : {}),
     });
     d.waTareas = { ...(d.waTareas || {}), [m.id]: id };
   });
