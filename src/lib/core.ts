@@ -184,10 +184,6 @@ export function openT(s: AppState = S()): Task[] {
     .filter((t) => !t.done && !t.moved)
     .sort((a, b) => a.prio - b.prio || a.ord - b.ord);
 }
-// unsure() = tareas que Orga no supo dónde poner (sin workspace).
-export function unsure(s: AppState = S()): Task[] {
-  return s.tasks.filter((t) => !t.done && !t.ws && srcOn(t.src, s));
-}
 // Busca una tarea por id.
 export function findT(id: string, s: AppState = S()): Task | undefined {
   return s.tasks.find((t) => t.id === id);

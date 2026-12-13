@@ -68,7 +68,7 @@ Suma señales de cada workspace (`classify()` en `src/lib/core.ts`):
 
 - 3 o más: asigna solo.
 - 1 o 2: asigna y deja corregir.
-- 0: pregunta "¿Dónde va?".
+- 0: queda sin workspace (se ve en "Todo" como cualquier tarea); en el panel de la tarea el workspace es una sugerencia opcional.
 - Cuando corregís, Orga agrega esa persona o canal a las reglas (`learn()`).
 
 ## Qué es real y qué es demo

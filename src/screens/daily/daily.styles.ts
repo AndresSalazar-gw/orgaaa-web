@@ -398,22 +398,7 @@ export const st = stylex.create({
     color: { default: colors.mu, ':hover': '#fff' },
   },
 
-  /* Duda de workspace */
-  ask: {
-    padding: '16px 18px',
-    marginTop: 14,
-    borderRadius: sizes.rRow,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(255, 255, 255, 0.25)',
-  },
-  q: {
-    fontSize: 14,
-    marginBottom: 10,
-  },
-  qB: {
-    fontWeight: 600,
-  },
+  /* Elegir workspace (panel de la tarea) */
   wspick: {
     display: 'flex',
     gap: 6,
