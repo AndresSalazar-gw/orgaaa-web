@@ -6,6 +6,7 @@ import AppLogo from '@/components/AppLogo';
 import { findT, srcOn, vis } from '@/lib/core';
 import { SRC } from '@/lib/data';
 import { I } from '@/lib/icons';
+import { mensajeATarea, useInboxReal } from '@/lib/whatsapp';
 import { openTask, sim } from '@/state/actions';
 import { useS } from '@/state/store';
 import { useUI } from '@/state/ui';
@@ -17,7 +18,10 @@ import { ico } from './ico';
 export default function Rail() {
   const s = useS();
   const aiLive = useUI((u) => !!u.ai.sample);
-  const items = s.inbox.filter((m) => srcOn(m.src, s)).slice(0, 5);
+  // Con sesión: los mensajes reales de WhatsApp (/api/inbox). Sin sesión: la demo de siempre.
+  useInboxReal();
+  const real = useUI((u) => u.inboxReal);
+  const items = real ? real.slice(0, 5) : s.inbox.filter((m) => srcOn(m.src, s)).slice(0, 5);
   const evs = s.events.filter((e) => e.d === 0 && srcOn(e.src, s) && (s.ws === 'todo' || e.ws === s.ws));
   const all = vis(s);
   const dn = all.filter((t) => t.done).length;
@@ -33,7 +37,9 @@ export default function Rail() {
         </div>
         {items.length ? (
           items.map((m, i) => {
-            const t = m.taskId ? findT(m.taskId, s) : undefined;
+            // Mensaje real: su tarea (si ya la creaste) está en S.waTareas.
+            const taskId = m.taskId ?? (real ? s.waTareas?.[m.id] : undefined) ?? null;
+            const t = taskId ? findT(taskId, s) : undefined;
             return (
               <div
                 key={m.id}
@@ -63,16 +69,26 @@ export default function Rail() {
                   <button type="button" onClick={() => openTask(t.id)} {...stylex.props(st.tag)}>
                     {t.done ? '✓' : '→ tarea'}
                   </button>
+                ) : real ? (
+                  // Mensaje real sin tarea todavía: "→ tarea" la crea (en el estado local) y la abre.
+                  <button type="button" onClick={() => mensajeATarea(m)} {...stylex.props(st.tag)}>
+                    → tarea
+                  </button>
                 ) : null}
               </div>
             );
           })
         ) : (
-          <p {...stylex.props(ui.label)}>Nada nuevo.</p>
+          <p {...stylex.props(ui.label)}>
+            {real ? 'Todavía no le reenviaste nada a Orga por WhatsApp.' : 'Nada nuevo.'}
+          </p>
         )}
-        <button type="button" onClick={sim} {...stylex.props(ui.gbtn, ui.glass, st.simFull)}>
-          {ico(I.plus, ui.gbtnIcon)} Simular mensaje
-        </button>
+        {/* "Simular mensaje" es de la demo: con mensajes reales no va. */}
+        {real ? null : (
+          <button type="button" onClick={sim} {...stylex.props(ui.gbtn, ui.glass, st.simFull)}>
+            {ico(I.plus, ui.gbtnIcon)} Simular mensaje
+          </button>
+        )}
       </div>
       <div {...stylex.props(ui.glass, st.panel, st.tarjetaCelular)}>
         <div {...stylex.props(st.ph)}>

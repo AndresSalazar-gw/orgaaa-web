@@ -124,6 +124,8 @@ export interface AppState {
   tasks: Task[];
   events: CalEvent[];
   inbox: InboxMsg[];
+  // Mensajes reales de WhatsApp que ya pasaste a tarea: id del mensaje → id de la tarea (local).
+  waTareas?: Record<string, string>;
   chat?: ChatMsg[];
   reminders?: Reminder[];
   bg?: string;

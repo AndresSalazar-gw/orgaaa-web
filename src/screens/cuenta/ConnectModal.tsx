@@ -4,11 +4,12 @@ import AppLogo from '@/components/AppLogo';
 import { CONNECT, SRC } from '@/lib/data';
 import { useS } from '@/state/store';
 import type { SrcKey } from '@/state/types';
-import { closeAll } from '@/state/ui';
+import { closeAll, useUI } from '@/state/ui';
 import { ui } from '@/styles/ui';
 import { allow, disconnect, pick } from './actions';
 import { st } from './cuenta.styles';
 import QrSvg from './qr-svg';
+import VincularWhatsapp from './vincular-whatsapp';
 
 // isSrc() comprueba que k es una app conocida (wa, slack…).
 function isSrc(k: string): k is SrcKey {
@@ -18,9 +19,14 @@ function isSrc(k: string): k is SrcKey {
 // ConnectModal() simula la pantalla de permisos (OAuth) o el número de Orga (WhatsApp).
 export default function ConnectModal({ k }: { k: string }) {
   const s = useS();
+  const waReal = useUI((u) => u.wa.modo === 'real');
   const c = CONNECT[k];
   if (!c || !isSrc(k)) return null;
 
+  // Con sesión (WhatsApp real): vincular el número de verdad con un código.
+  if (c.how === 'number' && waReal) return <VincularWhatsapp />;
+
+  // Sin sesión (demo): el número y el QR de mentira, como siempre.
   if (c.how === 'number') {
     return (
       <div>
