@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm';
 import {
   boolean,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -140,7 +141,8 @@ export const tasks = pgTable(
     dueNote: text('due_note'), // cómo lo dijo la persona ("antes del 20")
     plannedFor: date('planned_for'), // día en que se piensa hacer, en la zona horaria del usuario
     priority: smallint('priority').notNull().default(2),
-    sortOrder: integer('sort_order').notNull().default(0),
+    // Con decimales: Hey Orga mete tareas entre dos (-2 + i·0,01) sin renumerar las demás.
+    sortOrder: doublePrecision('sort_order').notNull().default(0),
     estimateMin: integer('estimate_min'),
     status: taskStatusEnum('status').notNull().default('open'),
     movedCount: integer('moved_count').notNull().default(0), // cuántas veces se pasó a otro día
@@ -287,7 +289,11 @@ export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type UserSettings = typeof userSettings.$inferSelect;
 export type Workspace = typeof workspaces.$inferSelect;
+export type NewWorkspace = typeof workspaces.$inferInsert;
 export type WorkspaceRule = typeof workspaceRules.$inferSelect;
 export type Task = typeof tasks.$inferSelect;
+export type NewTask = typeof tasks.$inferInsert;
+export type TaskEvent = typeof taskEvents.$inferSelect;
+export type NewTaskEvent = typeof taskEvents.$inferInsert;
 export type WhatsappLink = typeof whatsappLinks.$inferSelect;
 export type InboundMessage = typeof inboundMessages.$inferSelect;

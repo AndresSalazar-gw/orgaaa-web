@@ -5,9 +5,11 @@
    ========================================================= */
 import { coachStart } from '@/chrome/coach';
 import { markOnboarded } from '@/lib/auth';
-import { userName } from '@/lib/core';
+import { uid, userName } from '@/lib/core';
+import { NW_COLORS, NW_KW } from '@/lib/data';
 import { go } from '@/lib/routes';
 import { S, setS } from '@/state/store';
+import type { Workspace } from '@/state/types';
 import { toast } from '@/state/ui';
 
 // a = Noche, b = Naranja. (El tema "Manchón", 'c', se quitó.)
@@ -55,15 +57,94 @@ export function introPrev(): void {
   });
 }
 
-// pfNext() avanza las 4 preguntas; en la de apps copia el toggle a sources.
+// Pasos de Crear perfil: 0 nombre · 1 para qué · 2 espacios (opcional) · 3 apps · 4 dónde nos conociste.
+export const PASO_ESPACIOS = 2;
+export const PASO_APPS = 3;
+export const ULTIMO_PASO = 4;
+
+// pfNext() avanza las preguntas; en la de apps copia el toggle a sources.
 export function pfNext(): void {
   capName();
   setS((s) => {
-    if (s.pfI === 2) {
+    if (s.pfI === PASO_APPS) {
       for (const k of APPS) s.sources[k] = s.profile.apps.includes(k);
     }
-    s.pfI = Math.min(3, s.pfI + 1);
+    s.pfI = Math.min(ULTIMO_PASO, s.pfI + 1);
   });
+}
+
+/* ---------- paso opcional: espacios ---------- */
+// Espacios extra que se sugieren según lo que eligió en "¿Para qué lo vas a usar?".
+const ESPACIOS_POR_USO: Record<string, string[]> = {
+  u: ['Tesis', 'Grupo de estudio'],
+  trabajo: ['Clientes', 'Proyectos'],
+  vida: ['Casa', 'Salud', 'Familia'],
+};
+const BASE_POR_USO: Record<string, string> = { u: 'La U', trabajo: 'Trabajo', vida: 'Personal' };
+// Tipo de cada sugerencia (sirve para las palabras clave con las que Orga clasifica).
+const TIPO_ESPACIO: Record<string, string> = {
+  'La U': 'La U',
+  Tesis: 'La U',
+  'Grupo de estudio': 'La U',
+  Trabajo: 'Trabajo',
+  Clientes: 'Trabajo',
+  Proyectos: 'Proyecto',
+};
+
+// sugerenciasEspacios() = La U, Trabajo y Personal, más las que van con sus usos (esas primero).
+export function sugerenciasEspacios(usos: string[]): string[] {
+  const propias = usos.flatMap((u) => [BASE_POR_USO[u], ...(ESPACIOS_POR_USO[u] ?? [])]).filter(Boolean);
+  return [...new Set([...propias, 'La U', 'Trabajo', 'Personal'])];
+}
+
+// yaTiene() = ¿ya hay un workspace con ese nombre? ("Trabajo · Homi" cuenta como Trabajo).
+export function yaTiene(nombre: string, ws: Workspace[]): boolean {
+  const n = nombre.toLowerCase();
+  return ws.some((w) => {
+    const x = w.name.toLowerCase();
+    return x === n || x.startsWith(n + ' ');
+  });
+}
+
+// pfEspacio() marca o desmarca una sugerencia.
+export function pfEspacio(nombre: string): void {
+  setS((s) => {
+    const l = s.pfWs ?? [];
+    s.pfWs = l.includes(nombre) ? l.filter((x) => x !== nombre) : [...l, nombre];
+  });
+}
+
+// pfEspaciosCrear() crea los espacios marcados (los que no existan) y sigue.
+export function pfEspaciosCrear(): void {
+  const n = (S().pfWs ?? []).filter((x) => !yaTiene(x, S().workspaces)).length;
+  setS((s) => {
+    for (const nombre of s.pfWs ?? []) {
+      if (yaTiene(nombre, s.workspaces as Workspace[])) continue;
+      const type = TIPO_ESPACIO[nombre] ?? 'Personal';
+      s.workspaces.push({
+        id: uid('w'),
+        name: nombre,
+        icon: nombre.charAt(0).toUpperCase(),
+        color: NW_COLORS[s.workspaces.length % NW_COLORS.length],
+        type,
+        channels: [],
+        people: [],
+        keywords: [...(NW_KW[type] ?? [])],
+        time: [],
+      });
+    }
+    s.pfWs = [];
+  });
+  if (n) toast(n === 1 ? 'Espacio creado ✳' : `${n} espacios creados ✳`);
+  pfNext();
+}
+
+// pfEspaciosSaltar() = "Ahora no": no crea nada y sigue (se pueden crear después en Cuenta).
+export function pfEspaciosSaltar(): void {
+  setS((s) => {
+    s.pfWs = [];
+  });
+  pfNext();
 }
 
 // pfPrev() vuelve a la pregunta anterior, o a la intro si estás en la 1.

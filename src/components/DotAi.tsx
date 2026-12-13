@@ -1,4 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
+import { cuentaActiva } from '@/state/modo';
+import { useS } from '@/state/store';
 import { colors } from '@/styles/tokens.stylex';
 
 type DotAiProps = {
@@ -39,7 +41,12 @@ const st = stylex.create({
 
 // ai() muestra el indicador 'IA en vivo' (verde) o 'Demo' (gris).
 // mini = orgaDot() del chat: solo el punto, tooltip Claude / Demo.
+// Con cuenta real no es una demo: el indicador grande no se muestra y el del chat dice Claude.
 export default function DotAi({ on, mini, xstyle }: DotAiProps) {
+  // Se relee en cada cambio del estado (entrar o salir de una cuenta reemplaza el estado entero).
+  const real = useS(() => cuentaActiva() !== null);
+  if (real && !mini) return null;
+  if (real) on = true;
   const label = mini ? (on ? 'Claude' : 'Demo') : on ? 'IA en vivo' : 'Demo';
   return (
     <span

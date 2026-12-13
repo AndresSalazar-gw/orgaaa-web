@@ -446,6 +446,13 @@ export const st = stylex.create({
   pfBtn: {
     minWidth: '220px',
   },
+  // "Ahora no" del paso de espacios: secundario, a la par del botón principal.
+  ahoraNo: {
+    minHeight: '48px',
+    paddingLeft: '22px',
+    paddingRight: '22px',
+    fontSize: '15px',
+  },
   pname: {
     maxWidth: '420px',
   },

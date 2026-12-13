@@ -37,7 +37,7 @@ export default function Semana() {
           const evs = s.events
             .filter((e) => e.d === i && srcOn(e.src, s) && (s.ws === 'todo' || e.ws === s.ws))
             .sort((a, b) => a.t.padStart(5, '0').localeCompare(b.t.padStart(5, '0')));
-          const ts = all.filter((t) => !t.done && t.ws && (t.moved ? 1 : t.day) === i);
+          const ts = all.filter((t) => !t.done && (t.moved ? 1 : t.day) === i);
           const today = i === 0;
           return (
             <div

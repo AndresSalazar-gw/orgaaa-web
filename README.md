@@ -68,7 +68,7 @@ Suma señales de cada workspace (`classify()` en `src/lib/core.ts`):
 
 - 3 o más: asigna solo.
 - 1 o 2: asigna y deja corregir.
-- 0: pregunta "¿Dónde va?".
+- 0: queda sin workspace (se ve en "Todo" como cualquier tarea); en el panel de la tarea el workspace es una sugerencia opcional.
 - Cuando corregís, Orga agrega esa persona o canal a las reglas (`learn()`).
 
 ## Qué es real y qué es demo
@@ -76,6 +76,7 @@ Suma señales de cada workspace (`classify()` en `src/lib/core.ts`):
 | Parte | Estado |
 |---|---|
 | Flujo, pantallas, workspaces, kanban, foco de 10 min | Funciona |
+| Tareas, workspaces y perfil | Sin sesión: demo en `localStorage`. Con sesión de Clerk: se guardan en la base (Neon) y se sincronizan entre dispositivos (`src/state/sync.ts`, `/api/estado`, `/api/cambios`); cada acción deja su fila en `task_events` |
 | Hey Orga | Real con `ANTHROPIC_API_KEY` en el servidor; si no, respuestas de respaldo |
 | Consejos y "Reordenar" con IA | Real solo dentro de Claude; afuera usa respuestas de ejemplo |
 | Conexiones (WhatsApp, Calendar, Slack, Notion) | Simuladas; muestran la pantalla de permisos |

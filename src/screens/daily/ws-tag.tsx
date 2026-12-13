@@ -12,13 +12,16 @@ type WsTagProps = {
   xstyle?: stylex.StyleXStyles;
 };
 
-// wsTag() dibuja la etiqueta de color del workspace. Sin id muestra '¿Dónde va?'.
+// wsTag() dibuja la etiqueta de color del workspace.
+// Sin workspace no hay etiqueta (es opcional): solo en los borradores del chat, donde se puede
+// tocar para elegir uno, aparece "Sin workspace" (y nada si la persona no tiene workspaces).
 export default function WsTag({ id, onClick, dim, xstyle }: WsTagProps) {
   const s = useS();
   if (!id) {
+    if (!onClick || !s.workspaces.length) return null;
     return (
       <button type="button" onClick={onClick} {...stylex.props(ui.wstag, ui.wstagAsk, xstyle)}>
-        ¿Dónde va?
+        Sin workspace
       </button>
     );
   }

@@ -72,6 +72,7 @@ describe('obtenerMe', () => {
     expect(usuarios.get('user_123')?.email).toBe('sofia@ejemplo.com');
     expect(me.user).toMatchObject({ id: 'user_123', name: 'Sofía', timezone: 'America/El_Salvador', onboardedAt: null });
     expect(me.settings).toEqual({ ...PREFERENCIAS_POR_DEFECTO });
+    // Arranca sin workspaces (solo "Todo"): son opcionales.
     expect(me.workspaces).toEqual([]);
   });
 

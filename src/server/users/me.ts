@@ -91,6 +91,8 @@ export async function obtenerMe(
     await repo.crearPreferencias(userId);
     prefs = await repo.leerPreferencias(userId);
   }
+  // Una cuenta nueva arranca SIN workspaces (solo "Todo"): son opcionales y se crean en el
+  // onboarding o desde "Nuevo workspace".
   const [ws, reglas] = await Promise.all([repo.listarWorkspaces(userId), repo.listarReglas(userId)]);
   return { me: armarMe(user, prefs, ws, reglas), creado };
 }

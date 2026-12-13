@@ -5,11 +5,17 @@
    ========================================================= */
 import type { Draft } from 'immer';
 import { AVC } from '@/lib/data';
+import { nuevoUuid } from '@/server/tareas/contrato';
+import { diasEntre, esFecha, hoyEn, sumarDias } from '@/server/tareas/fechas';
+import { cuentaActiva, zonaCuenta } from '@/state/modo';
 import { S } from '@/state/store';
 import type { AppState, InboxMsg, Task, Workspace } from '@/state/types';
 
 // uid() crea un id único al azar, por ejemplo 't4f9k2a' para una tarea nueva.
+// Con una cuenta real, las tareas ('t') y los workspaces ('w') llevan un UUID: es su id en la base,
+// así la pantalla no tiene que esperar al servidor para tener el id definitivo.
 export function uid(p: string): string {
+  if (cuentaActiva() && (p === 't' || p === 'w')) return nuevoUuid();
   return p + Math.random().toString(36).slice(2, 8);
 }
 // short() recorta un texto largo y le pone '…' al final.
@@ -30,6 +36,23 @@ export function dayStr(off = 0): string {
   d.setDate(d.getDate() + off);
   return cap(d.toLocaleDateString('es-SV', { weekday: 'long', day: 'numeric' }));
 }
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+// diaDeTarea() = el día en que está planeada la tarea, para leerlo de un vistazo:
+// "Hoy · dom 13", "Mañana" o "Vie 18". Con cuenta real sale de la fecha guardada (plannedFor);
+// en la demo, de los días desde hoy (day). Lo atrasado cuenta como hoy.
+export function diaDeTarea(t: Pick<Task, 'day' | 'moved' | 'plannedFor'>, hoy: string = hoyEn(zonaCuenta())): string {
+  if (t.moved) return 'Mañana';
+  const fecha = esFecha(t.plannedFor) ? t.plannedFor : sumarDias(hoy, Math.max(0, Math.round(t.day || 0)));
+  const n = diasEntre(hoy, fecha);
+  const dia = n <= 0 ? hoy : fecha;
+  const [y, m, d] = dia.split('-').map(Number);
+  const dow = DIAS_CORTOS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  if (n <= 0) return `Hoy · ${dow} ${d}`;
+  if (n === 1) return 'Mañana';
+  return `${cap(dow)} ${d}`;
+}
+
 // avc() elige siempre el mismo color de avatar para un mismo nombre.
 export function avc(n: string): string {
   let h = 0;
@@ -155,14 +178,11 @@ export function vis(s: AppState = S()): Task[] {
   return s.tasks.filter((t) => srcOn(t.src, s) && wsOk(t, s));
 }
 // openT() = pendientes de hoy, ordenados por prioridad (1 primero) y luego por orden (ord).
+// Una tarea sin workspace es una tarea normal: el workspace es opcional.
 export function openT(s: AppState = S()): Task[] {
   return vis(s)
-    .filter((t) => !t.done && !t.moved && t.ws)
+    .filter((t) => !t.done && !t.moved)
     .sort((a, b) => a.prio - b.prio || a.ord - b.ord);
-}
-// unsure() = tareas que Orga no supo dónde poner (sin workspace).
-export function unsure(s: AppState = S()): Task[] {
-  return s.tasks.filter((t) => !t.done && !t.ws && srcOn(t.src, s));
 }
 // Busca una tarea por id.
 export function findT(id: string, s: AppState = S()): Task | undefined {

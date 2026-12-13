@@ -41,9 +41,13 @@ const st = stylex.create({
     maxWidth: 'calc(100% - 24px)',
     maxHeight: { [MQ.phone]: '86vh' },
     zIndex: 65,
-    padding: '26px',
+    padding: { default: '26px', [MQ.phone]: '22px' },
     borderRadius: sizes.rSheet,
     backgroundImage: 'linear-gradient(155deg, rgba(40, 40, 44, 0.92), rgba(16, 16, 18, 0.95))',
+    // En celular, como las tarjetas de Hoy tras la limpieza móvil: sin borde ni sombra de vidrio
+    // (la hoja ya se separa del fondo con el oscurecido de atrás).
+    borderColor: { default: glass.borderColor, [MQ.phone]: 'transparent' },
+    boxShadow: { default: glass.shadow, [MQ.phone]: 'none' },
     transform: { default: 'translateX(110%)', [MQ.phone]: 'translateY(110%)' },
     transition: 'transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1)',
     overflowY: 'auto',

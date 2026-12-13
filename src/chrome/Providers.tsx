@@ -4,6 +4,7 @@
    1) Lee el estado guardado (localStorage) una sola vez, ya en el navegador.
    2) Registra el router de Next.js para que go() funcione desde cualquier lado.
    3) Copia la sesión de Clerk al estado (S.authed, perfil) cada vez que cambia.
+      Con sesión, el estado sale de la base (modo cuenta); sin sesión, de la demo.
    4) Mantiene UI.route igual a la URL y aplica guard() (sin sesión → bienvenida, etc.).
    5) Hasta leer localStorage Y saber si hay sesión en Clerk no dibuja nada
       (así no parpadea la demo ni rebota al volver de Google).
@@ -13,6 +14,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useClerk, useUser } from '@clerk/nextjs';
 import { applyUser, setClerk, type ClerkUser } from '@/lib/auth';
 import { loadS, setS, useS } from '@/state/store';
+import { sincronizarSesion } from '@/state/sync';
 import { setUI, UI, useUI } from '@/state/ui';
 import { guard, setNavigator, type RouteName } from '@/lib/routes';
 import Chrome from '@/chrome/Chrome';
@@ -43,11 +45,22 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   // Sesión: cuando Clerk ya sabe quién es (o que no hay nadie), lo pasamos al estado.
   // Recién ahí marcamos hydrated, así guard() decide con la sesión real.
+  // Con usuario de Clerk la app pasa a modo cuenta (datos de la base, ver src/state/sync.ts);
+  // sin usuario queda en demo, exactamente como antes.
   const userKey = user ? `${user.id}:${user.updatedAt?.valueOf() ?? ''}` : '';
   useEffect(() => {
     if (!isLoaded || !loaded.current) return;
-    applyUser((user as ClerkUser | null | undefined) ?? null);
-    setUI((u) => void (u.hydrated = true));
+    let vivo = true;
+    const u = (user as ClerkUser | null | undefined) ?? null;
+    const onboarded = !!(u?.unsafeMetadata as { onboarded?: boolean } | undefined)?.onboarded;
+    void sincronizarSesion(u ? u.id : null, onboarded).then(() => {
+      if (!vivo) return;
+      applyUser(u);
+      setUI((x) => void (x.hydrated = true));
+    });
+    return () => {
+      vivo = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoaded, userKey]);
 
