@@ -101,6 +101,12 @@ export const st = stylex.create({
     textAlign: 'left',
     backgroundColor: { ':hover': 'rgba(255, 255, 255, 0.05)' },
   },
+  // Fila de la lista: el workspace + su "⋯".
+  wsrowFila: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+  },
   wsrowOn: {
     backgroundColor: {
       default: 'rgba(255, 255, 255, 0.08)',
@@ -1106,7 +1112,7 @@ export const st = stylex.create({
   qlab: {
     fontSize: '13px',
     color: colors.mu,
-    marginTop: '26px',
+    marginTop: { default: '32px', [MQ.phone]: '24px' },
     marginRight: '2px',
     marginBottom: '12px',
     marginLeft: '2px',
@@ -1130,12 +1136,6 @@ export const st = stylex.create({
   },
   nwName: {
     maxWidth: '460px',
-  },
-  nwHint: {
-    fontSize: '14px',
-  },
-  nwGap: {
-    height: '20px',
   },
   skip: {
     fontSize: '14px',
@@ -1164,17 +1164,14 @@ export const st = stylex.create({
     backgroundColor: '#fff',
     color: '#111',
   },
-  addrow: {
-    display: 'flex',
-    gap: '8px',
-    marginTop: '12px',
-    maxWidth: '420px',
-  },
   rules: {
-    padding: '20px',
+    paddingTop: { default: '22px', [MQ.phone]: '18px' },
+    paddingRight: { default: '22px', [MQ.phone]: '18px' },
+    paddingBottom: { default: '22px', [MQ.phone]: '18px' },
+    paddingLeft: { default: '22px', [MQ.phone]: '18px' },
     borderRadius: '24px',
     display: 'grid',
-    gap: '12px',
+    gap: '14px',
     maxWidth: '560px',
   },
   rh: {
@@ -1186,18 +1183,16 @@ export const st = stylex.create({
     fontSize: '18px',
     fontWeight: 600,
   },
-  rule: {
-    fontSize: '14px',
-    display: 'grid',
-    gridTemplateColumns: '120px 1fr',
-    gap: '10px',
-  },
-  ruleSpan: {
+  nwDesc: {
+    margin: 0,
+    fontSize: '14.5px',
+    lineHeight: 1.45,
     color: colors.mu,
   },
   nwReady: {
-    marginTop: '14px',
+    marginTop: '20px',
     fontSize: '13.5px',
+    lineHeight: 1.5,
   },
   nwH1: {
     // En la versión vieja este h1 no está dentro de .qbody, así que no lleva el margen de 28px.

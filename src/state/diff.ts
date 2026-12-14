@@ -59,7 +59,10 @@ export function diffEstados(a: AppState, b: AppState, ctx: Contexto): Op[] {
       const p = antes.get(w.id);
       if (p === w) continue;
       if (!p) {
-        add({ tipo: 'ws.crear', ws: { id: w.id, name: w.name, icon: w.icon, color: w.color, type: w.type, ...reglasDe(w) } });
+        add({
+          tipo: 'ws.crear',
+          ws: { id: w.id, name: w.name, icon: w.icon, color: w.color, type: w.type, description: w.description ?? '', ...reglasDe(w) },
+        });
         continue;
       }
       if (p.name !== w.name || p.icon !== w.icon) add({ tipo: 'ws.renombrar', id: w.id, name: w.name, icon: w.icon });

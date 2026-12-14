@@ -18,10 +18,14 @@ const PERSONAL = '22222222-2222-4222-8222-222222222222';
 const CTX: ContextoIA = {
   tz: 'America/El_Salvador',
   workspaces: [
-    { id: TRABAJO, name: 'Trabajo', type: 'Trabajo', keywords: ['prototipo'], people: ['Diego'], channels: [] },
-    { id: PERSONAL, name: 'Personal', type: 'Personal', keywords: [], people: [], channels: [] },
+    { id: TRABAJO, name: 'Trabajo', type: 'Trabajo', description: 'mi trabajo, artes y reels para clientes', ejemplos: ['Hacer prototipos de la app de turismo'] },
+    { id: PERSONAL, name: 'Personal', type: 'Personal', description: null, ejemplos: [] },
   ],
-  tareas: [{ title: 'Hacer prototipos de la app de turismo', ws: TRABAJO }],
+  tareas: [
+    { title: 'Hacer prototipos de la app de turismo', ws: TRABAJO },
+    { title: 'Llamar al dentista', ws: null },
+  ],
+  correcciones: [],
 };
 
 /* ---------- repositorio en memoria ---------- */
@@ -161,8 +165,9 @@ describe('procesarConIA', () => {
     m.agregar('m4', 'avanzá los prototipos');
     const ia = motorFalso({ descripcion: '', tareas: [tarea({})] });
     await procesarConIA(deps(m.repo, ia.motor), 'm4', AHORA);
-    expect(ia.pedidos[0].sistema).toContain('w1: Trabajo');
-    expect(ia.pedidos[0].sistema).toContain('Hacer prototipos de la app de turismo [w1]');
+    expect(ia.pedidos[0].sistema).toContain('w1: Trabajo (Trabajo) — mi trabajo, artes y reels para clientes');
+    expect(ia.pedidos[0].sistema).toContain('ejemplos: «Hacer prototipos de la app de turismo»');
+    expect(ia.pedidos[0].sistema).toContain('Tareas abiertas sin workspace:\n- Llamar al dentista');
     expect(ia.pedidos[0].sistema).toContain('hoy domingo 2026-12-13');
   });
 
@@ -262,14 +267,14 @@ describe('procesarConIA', () => {
     const r = await procesarConIA(
       deps(m.repo, ia.motor, {
         descargar: async () => {
-          throw new DescargaError('No se pudo descargar');
+          throw new DescargaError('Twilio rechazó la descarga', '401:20003');
         },
       }),
       'm14',
       AHORA,
     );
     expect(r).toBe('failed');
-    expect(m.mensajes.get('m14')!.cierre?.aiError).toBe('descarga');
+    expect(m.mensajes.get('m14')!.cierre?.aiError).toBe('descarga:401:20003');
   });
 
   it('límite diario alcanzado → "limited", sin llamar a la IA', async () => {
@@ -340,6 +345,40 @@ describe('ayudas', () => {
     await expect(bajarTw({ url: 'https://evil.example.com/a.ogg', tipo: 'audio/ogg' }, { AccountSid: 'AC1' })).rejects.toThrow(DescargaError);
     await expect(bajarTw({ url: 'http://api.twilio.com/a', tipo: 'audio/ogg' }, { AccountSid: 'AC1' })).rejects.toThrow(DescargaError);
   });
+
+  it('si Twilio rechaza la descarga, el error lleva el estado HTTP y el código de Twilio', async () => {
+    const bajarTw = descargarDeTwilio('token');
+    const medio = { url: 'https://api.twilio.com/2010-04-01/Accounts/AC1/Messages/MM1/Media/ME1', tipo: 'audio/ogg' };
+    const original = globalThis.fetch;
+    const codigoDe = async () => {
+      try {
+        await bajarTw(medio, { AccountSid: 'AC1' });
+      } catch (e) {
+        return (e as DescargaError).codigo;
+      }
+    };
+    try {
+      const xml = "<?xml version='1.0'?><TwilioResponse><RestException><Code>20003</Code><Message>x</Message></RestException></TwilioResponse>";
+      globalThis.fetch = async () => new Response(xml, { status: 401 });
+      expect(await codigoDe()).toBe('401:20003');
+      globalThis.fetch = async () => new Response('{"code": 20404, "message": "x"}', { status: 404 });
+      expect(await codigoDe()).toBe('404:20404');
+      globalThis.fetch = async () => new Response('sin código', { status: 500 });
+      expect(await codigoDe()).toBe('500');
+      globalThis.fetch = async () => {
+        throw new DOMException('t', 'TimeoutError');
+      };
+      expect(await codigoDe()).toBe('timeout');
+      globalThis.fetch = async () => {
+        throw new TypeError('fetch failed');
+      };
+      expect(await codigoDe()).toBe('red');
+      globalThis.fetch = async () => new Response(new Uint8Array(0), { status: 200 });
+      expect(await codigoDe()).toBe('vacio');
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
 });
 
 describe('"Orga está leyendo…"', () => {
@@ -352,5 +391,49 @@ describe('"Orga está leyendo…"', () => {
     expect(leyendo({ ...base, aiStatus: 'failed' }, AHORA)).toBe(false);
     expect(leyendo({ ...base, taskId: 'x' }, AHORA)).toBe(false);
     expect(leyendo({ ...base, aiStatus: null }, AHORA)).toBe(false);
+  });
+});
+
+describe('Orga aprende de la persona (prompt)', () => {
+  const ws = (n: number) => ({
+    id: `00000000-0000-4000-8000-00000000000${n}`,
+    name: `Espacio ${n}`,
+    type: 'Proyecto',
+    description: 'una descripción mediana de lo que va en este espacio de trabajo',
+    ejemplos: Array.from({ length: 9 }, (_, i) => `Tarea de ejemplo número ${i} con un título bastante largo para recortar`),
+  });
+
+  it('cada workspace va con tipo, descripción y hasta 5 ejemplos', () => {
+    const p = armarSistema({ ...CTX, workspaces: [ws(1)] }, '2026-12-13');
+    expect(p).toContain('w1: Espacio 1 (Proyecto) — una descripción mediana');
+    expect(p.match(/Tarea de ejemplo número/g)).toHaveLength(5);
+  });
+
+  it('las correcciones van como ejemplos (hasta 10), con claves cortas y sin workspaces archivados', () => {
+    const correcciones = [
+      { titulo: 'Pagar la luz', de: TRABAJO, a: PERSONAL },
+      { titulo: 'Comprar leche', de: TRABAJO, a: null },
+      { titulo: 'Algo de un workspace que ya no existe', de: TRABAJO, a: '99999999-9999-4999-8999-999999999999' },
+      ...Array.from({ length: 15 }, (_, i) => ({ titulo: `Otra ${i}`, de: null, a: TRABAJO })),
+    ];
+    const p = armarSistema({ ...CTX, correcciones }, '2026-12-13');
+    expect(p).toContain('Correcciones recientes de la persona');
+    expect(p).toContain('- «Pagar la luz» → w2 (Orga o la persona lo tenía en w1)');
+    expect(p).toContain('- «Comprar leche» → ninguno (Orga o la persona lo tenía en w1)');
+    expect(p).not.toContain('ya no existe');
+    expect(p.match(/^- «.*» → /gm)).toHaveLength(10);
+    expect(p).not.toContain(TRABAJO);
+  });
+
+  it('sin correcciones no aparece la sección', () => {
+    expect(armarSistema(CTX, '2026-12-13')).not.toContain('Correcciones recientes');
+  });
+
+  it('el prompt sigue corto con 6 workspaces llenos y 10 correcciones (costo bajo)', () => {
+    const correcciones = Array.from({ length: 30 }, (_, i) => ({ titulo: `Corrección con un título largo número ${i} para medir`, de: null, a: ws(1).id }));
+    const tareas = Array.from({ length: 30 }, (_, i) => ({ title: `Suelta ${i} con un título más o menos largo`, ws: null }));
+    const p = armarSistema({ tz: CTX.tz, workspaces: [1, 2, 3, 4, 5, 6].map(ws), tareas, correcciones }, '2026-12-13');
+    // ~4 caracteres por token: menos de ~1.700 tokens de entrada → menos de $0.0002 por mensaje con gpt-6-luna.
+    expect(p.length).toBeLessThan(6800);
   });
 });

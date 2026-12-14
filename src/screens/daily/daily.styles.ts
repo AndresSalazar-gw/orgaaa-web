@@ -29,7 +29,9 @@ export const st = stylex.create({
     fontSize: 13.5,
     color: colors.mu,
     // En celular la fecha va en el encabezado "Hoy · <fecha>" (ver hoyCel).
-    display: { default: 'inline', [MQ.phone]: 'none' },
+    display: { default: 'inline-flex', [MQ.phone]: 'none' },
+    alignItems: 'center',
+    gap: 4,
   },
   // Pestañas Hoy | Semana: en celular se reemplazan por el encabezado "Hoy · <fecha> · Semana ›".
   // display: contents = en escritorio el envoltorio no cambia nada del layout.
@@ -56,6 +58,15 @@ export const st = stylex.create({
   hoyCelFecha: {
     fontSize: 15,
     color: colors.mu,
+  },
+  // "· Trabajo ⋯" en el encabezado del celular cuando hay un workspace elegido.
+  hoyCelWs: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 2,
+    fontSize: 15,
+    color: colors.mu,
+    minWidth: 0,
   },
   // "Semana ›": objetivo táctil de 44px de alto sin agrandar la fila.
   hoyCelLink: {

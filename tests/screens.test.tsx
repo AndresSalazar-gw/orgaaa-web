@@ -48,6 +48,7 @@ import TaskDrawer from '@/screens/daily/TaskDrawer';
 import Orga from '@/screens/orga/Orga';
 import Cuenta from '@/screens/cuenta/Cuenta';
 import NuevoWorkspace from '@/screens/cuenta/NuevoWorkspace';
+import { addWs } from '@/screens/cuenta/actions';
 import ConnectModal from '@/screens/cuenta/ConnectModal';
 import ShareModal from '@/screens/cuenta/ShareModal';
 import TourModal from '@/chrome/TourModal';
@@ -89,6 +90,14 @@ const entry: [RouteName, ComponentType][] = [
   ['crear-perfil', CrearPerfil],
 ];
 
+// escribir() cambia el valor de un input como lo haría la persona (React escucha "input").
+function escribir(input: HTMLInputElement, valor: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, valor);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 describe('pantallas de entrada', () => {
   it.each(entry)('%s', (route, C) => {
     resetS();
@@ -128,6 +137,28 @@ describe('pantallas de la app', () => {
   it('nuevo-workspace', () => {
     loggedIn('nuevo-workspace');
     render(<Shell><NuevoWorkspace /></Shell>);
+  });
+  it('nuevo-workspace en 2 pasos: nombre + "¿De qué se trata?" → resumen → crea con descripción', () => {
+    loggedIn('cuenta');
+    act(() => addWs());
+    const { container, getByLabelText, getByText } = render(<Shell><NuevoWorkspace /></Shell>);
+    expect(container.textContent).toContain('1 de 2');
+    expect(container.textContent).not.toContain('¿De dónde llegan');
+    expect(container.textContent).not.toContain('son parte');
+    expect(container.textContent).not.toContain('lo identifican');
+    const desc = getByLabelText('¿De qué se trata?') as HTMLInputElement;
+    expect(desc.placeholder).toBe('Ej: mi trabajo, artes y reels para clientes');
+    escribir(getByLabelText('Nombre del workspace') as HTMLInputElement, 'Estudio');
+    escribir(desc, 'artes y reels para clientes');
+    act(() => getByText('Continuar').click());
+    expect(container.textContent).toContain('2 de 2');
+    expect(container.textContent).toContain('Orga ya sabe');
+    expect(container.textContent).toContain('artes y reels para clientes');
+    expect(container.textContent).toContain('Si Orga no está seguro, te pregunta. Cada vez que corregís, aprende.');
+    const antes = S().workspaces.length;
+    act(() => getByText('Crear workspace').click());
+    const w = S().workspaces[antes];
+    expect(w).toMatchObject({ name: 'Estudio', description: 'artes y reels para clientes', channels: [], people: [], time: [] });
   });
 });
 
@@ -247,12 +278,71 @@ describe('workspaces en Cuenta', () => {
     });
     act(() => getByText('Guardar').click());
     expect(S().workspaces[0].name).toBe('Facultad');
-    act(() => getByLabelText('Eliminar Facultad').click());
-    expect(container.textContent).toContain('¿Eliminar «Facultad»?');
+    act(() => getByLabelText('Archivar Facultad').click());
+    expect(container.textContent).toContain('¿Archivar «Facultad»?');
     expect(container.textContent).toContain('Su tarea queda sin workspace. No se borra nada.');
-    act(() => getByText('Eliminar').click());
+    act(() => getByText('Archivar').click());
     expect(S().workspaces).toEqual([]);
     expect(S().tasks[0].ws).toBeNull();
+  });
+});
+
+describe('"⋯" del workspace: Renombrar y Archivar', () => {
+  const abrirMenu = (getAllByLabelText: (t: string) => HTMLElement[]) => act(() => getAllByLabelText('Opciones de La U')[0].click());
+
+  it('está en la lista lateral y en el encabezado de su vista (no en "Todo")', () => {
+    cuentaReal([sinWs({ ws: ID(1) })], true);
+    const a = render(<Shell><Hoy /></Shell>);
+    // Lista lateral: sí. Encabezado: no, porque está elegido "Todo".
+    expect(a.getAllByLabelText('Opciones de La U')).toHaveLength(1);
+    expect(a.queryByLabelText('Opciones de Todo')).toBeNull();
+    cleanup();
+    cuentaReal([sinWs({ ws: ID(1) })], true);
+    setS((d) => void (d.ws = ID(1)));
+    const b = render(<Shell><Hoy /></Shell>);
+    // Lista lateral + encabezado de escritorio + encabezado de celular.
+    expect(b.getAllByLabelText('Opciones de La U').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('Renombrar abre un diálogo con el nombre y guarda', () => {
+    cuentaReal([], true);
+    const r = render(<Shell><Hoy /></Shell>);
+    abrirMenu(r.getAllByLabelText);
+    act(() => r.getByRole('menuitem', { name: 'Renombrar' }).click());
+    const input = r.getByLabelText('Nuevo nombre para La U') as HTMLInputElement;
+    expect(input.value).toBe('La U');
+    escribir(input, 'Facultad');
+    act(() => r.getByText('Guardar').click());
+    expect(S().workspaces[0].name).toBe('Facultad');
+    expect(r.queryByRole('dialog')).toBeNull();
+  });
+
+  it('Archivar pide confirmación; Cancelar no toca nada y Archivar deja las tareas sin workspace', () => {
+    cuentaReal([sinWs({ ws: ID(1) })], true);
+    const r = render(<Shell><Hoy /></Shell>);
+    abrirMenu(r.getAllByLabelText);
+    act(() => r.getByRole('menuitem', { name: 'Archivar' }).click());
+    const dialogo = r.getByRole('dialog');
+    expect(dialogo.textContent).toContain('¿Archivar «La U»?');
+    expect(dialogo.textContent).toContain('Su tarea queda sin workspace');
+    act(() => r.getByText('Cancelar').click());
+    expect(S().workspaces).toHaveLength(1);
+    abrirMenu(r.getAllByLabelText);
+    act(() => r.getByRole('menuitem', { name: 'Archivar' }).click());
+    const boton = [...r.getByRole('dialog').querySelectorAll('button')].find((b) => b.textContent === 'Archivar')!;
+    act(() => boton.click());
+    expect(S().workspaces).toEqual([]);
+    expect(S().tasks[0].ws).toBeNull();
+    expect(S().tasks).toHaveLength(1);
+  });
+
+  it('Escape cierra el menú', () => {
+    cuentaReal([], true);
+    const r = render(<Shell><Hoy /></Shell>);
+    abrirMenu(r.getAllByLabelText);
+    expect(r.getByRole('menu')).toBeTruthy();
+    act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    expect(r.queryByRole('menu')).toBeNull();
   });
 });
 

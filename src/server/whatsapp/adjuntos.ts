@@ -11,8 +11,12 @@ export type Medio = { url: string; tipo: string };
 export type Descargar = (m: Medio, raw: Record<string, string>) => Promise<Uint8Array>;
 
 // Error al bajar un audio o foto.
+/** codigo: corto y sin datos del mensaje, se guarda en ai_error como "descarga:<codigo>" (ej. "401:20003", "timeout"). */
 export class DescargaError extends Error {
-  constructor(mensaje: string) {
+  constructor(
+    mensaje: string,
+    readonly codigo: string = 'error',
+  ) {
     super(mensaje);
     this.name = 'DescargaError';
   }

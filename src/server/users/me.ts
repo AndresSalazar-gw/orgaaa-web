@@ -39,6 +39,7 @@ export type MeWorkspace = {
   icon: string;
   color: string;
   type: string;
+  description: string;
   position: number;
   // Las reglas agrupadas como las usa la app hoy (channels, people, keywords, time).
   channels: string[];
@@ -133,6 +134,7 @@ export function armarMe(user: User, prefs: UserSettings | null, ws: Workspace[],
           icon: w.icon,
           color: w.color,
           type: w.type,
+          description: w.description ?? '',
           position: w.position,
           channels: de('channel'),
           people: de('person'),

@@ -13,6 +13,7 @@ export interface Workspace {
   icon: string;
   color: string;
   type: string;
+  description?: string; // "¿De qué se trata?" (opcional): Orga lo usa para clasificar
   channels: string[];
   people: string[];
   keywords: string[];
@@ -84,6 +85,7 @@ export interface NewWorkspaceDraft {
   name: string;
   type: string;
   color: string;
+  description?: string;
   channels: string[];
   people: string[];
   keywords: string[];

@@ -56,7 +56,7 @@ const identidad = { id: 'user_123', email: 'sofia@ejemplo.com', name: 'Sofía' }
 // ws() arma una fila de workspace de prueba.
 function ws(id: string, userId: string, extra: Partial<Workspace> = {}): Workspace {
   const f = new Date('2026-12-01T12:00:00Z');
-  return { id, userId, teamId: null, name: id, icon: id[0].toUpperCase(), color: '#EF7A35', type: 'Personal', position: 0, archivedAt: null, createdAt: f, updatedAt: f, ...extra };
+  return { id, userId, teamId: null, name: id, icon: id[0].toUpperCase(), color: '#EF7A35', type: 'Personal', description: null, position: 0, archivedAt: null, createdAt: f, updatedAt: f, ...extra };
 }
 function regla(workspaceId: string, userId: string, kind: WorkspaceRule['kind'], value: string): WorkspaceRule {
   return { id: workspaceId + kind + value, workspaceId, userId, kind, value, weight: 1, createdAt: new Date() };

@@ -430,7 +430,10 @@ export const st = stylex.create({
   qlab: {
     fontSize: '13px',
     color: colors.mu,
-    margin: '26px 2px 12px',
+    marginTop: { default: '32px', [MQ.phone]: '24px' },
+    marginRight: '2px',
+    marginBottom: '12px',
+    marginLeft: '2px',
     display: 'flex',
     gap: '8px',
     alignItems: 'center',
@@ -458,7 +461,7 @@ export const st = stylex.create({
   },
   circles: {
     display: 'flex',
-    gap: '14px',
+    gap: { default: '16px', [MQ.phone]: '12px' },
     flexWrap: 'wrap',
   },
   circ: {

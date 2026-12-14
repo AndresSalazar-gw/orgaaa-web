@@ -5,7 +5,7 @@
    para las flechas del teclado.
    ========================================================= */
 import { classify, uid } from '@/lib/core';
-import { CONNECT, SRC } from '@/lib/data';
+import { CONNECT, NW_KW, SRC } from '@/lib/data';
 import { go } from '@/lib/routes';
 import { S, setS } from '@/state/store';
 import type { AppState, SrcKey } from '@/state/types';
@@ -111,6 +111,7 @@ export function addWs(): void {
       name: '',
       type: 'Proyecto',
       color: '#FF6FCF',
+      description: '',
       channels: [],
       people: [],
       keywords: [],
@@ -152,7 +153,7 @@ export function eliminarWs(id: string): void {
     for (const t of d.tasks) if (t.ws === id) t.ws = null;
     if (d.ws === id) d.ws = 'todo';
   });
-  toast('Eliminaste ' + w.name + '. Sus tareas siguen, sin workspace.');
+  toast('Archivaste ' + w.name + '. Sus tareas siguen, sin workspace.');
 }
 
 // nwSetName() guarda el nombre mientras lo escribís (antes nwCap leía #nwname).
@@ -172,7 +173,7 @@ export function nwNext(): void {
   }
   setS((d) => {
     if (!d.nw) return;
-    d.nw.step = (d.nw.step ?? 0) + 1;
+    d.nw.step = 1; // son 2 pasos: nombre → resumen
   });
 }
 
@@ -186,7 +187,7 @@ export function nwBack(): void {
   }
   setS((d) => {
     if (!d.nw) return;
-    d.nw.step = (d.nw.step ?? 0) - 1;
+    d.nw.step = 0;
   });
 }
 
@@ -212,45 +213,10 @@ export function nwColor(k: string): void {
   });
 }
 
-// nwToggle() prende o apaga un chip (canal, persona, palabra u horario).
-function nwToggle(field: 'channels' | 'people' | 'keywords' | 'time', k: string): void {
+// nwDescripcion() guarda "¿De qué se trata?" mientras lo escribís.
+export function nwDescripcion(texto: string): void {
   setS((d) => {
-    if (!d.nw) return;
-    const a = d.nw[field];
-    const i = a.indexOf(k);
-    if (i >= 0) a.splice(i, 1);
-    else a.push(k);
-  });
-}
-
-// nwCh() marca un canal o chat de donde van a salir tareas.
-export function nwCh(k: string): void {
-  nwToggle('channels', k);
-}
-
-// nwPp() marca a una persona del workspace.
-export function nwPp(k: string): void {
-  nwToggle('people', k);
-}
-
-// nwKw() marca una palabra que identifica al workspace.
-export function nwKw(k: string): void {
-  nwToggle('keywords', k);
-}
-
-// nwTime() marca cuándo le dedicás tiempo.
-export function nwTime(k: string): void {
-  nwToggle('time', k);
-}
-
-// nwAdd() agrega una persona o palabra escrita a mano.
-export function nwAdd(id: string, val: string): void {
-  const v = val.trim();
-  if (!v) return;
-  const fld = id === 'nwppin' ? 'people' : 'keywords';
-  setS((d) => {
-    if (!d.nw) return;
-    if (!d.nw[fld].includes(v)) d.nw[fld].push(v);
+    if (d.nw) d.nw.description = texto.slice(0, 140);
   });
 }
 
@@ -262,16 +228,20 @@ export function nwDone(): void {
     if (!n) return;
     const id = uid('w');
     const name = n.name.trim();
+    const description = (n.description ?? '').replace(/\s+/g, ' ').trim();
     d.workspaces.push({
       id,
       name,
       icon: name.charAt(0).toUpperCase(),
       color: n.color,
       type: n.type,
-      channels: n.channels,
-      people: n.people,
-      keywords: n.keywords,
-      time: n.time,
+      ...(description ? { description } : {}),
+      // Uso interno: las palabras típicas del tipo ayudan al clasificador de respaldo (sin IA).
+      // Ya no se le pregunta a la persona por canales, personas ni palabras: Orga aprende de las correcciones.
+      channels: [],
+      people: [],
+      keywords: [...(NW_KW[n.type] ?? [])],
+      time: [],
     });
     // Orga revisa lo que estaba sin lugar con las reglas nuevas
     d.tasks

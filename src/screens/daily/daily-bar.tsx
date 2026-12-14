@@ -1,6 +1,7 @@
 'use client';
 import * as stylex from '@stylexjs/stylex';
 import { SkTabs } from '@/components/sketch';
+import WsMenu from '@/components/WsMenu';
 import { dayStr, wsName } from '@/lib/core';
 import { I } from '@/lib/icons';
 import { go } from '@/lib/routes';
@@ -40,11 +41,19 @@ export default function DailyBar({ tab }: { tab: Tab }) {
       </div>
       <span {...stylex.props(st.when)}>
         {dayStr()} · {wsName(s.ws, s)}
+        {/* En la vista de un workspace: "⋯" con Renombrar y Archivar. */}
+        {s.ws !== 'todo' ? <WsMenu id={s.ws} /> : null}
       </span>
       {/* Celular: un solo encabezado "Hoy · <fecha>" y un link a la otra vista. */}
       <div {...stylex.props(st.hoyCel)}>
         <b {...stylex.props(st.hoyCelTitulo)}>{tab === 'hoy' ? 'Hoy' : 'Semana'}</b>
         <span {...stylex.props(st.hoyCelFecha)}>· {dayStr()}</span>
+        {s.ws !== 'todo' ? (
+          <span {...stylex.props(st.hoyCelWs)}>
+            · {wsName(s.ws, s)}
+            <WsMenu id={s.ws} />
+          </span>
+        ) : null}
         <button type="button" {...stylex.props(st.hoyCelLink)} onClick={() => go(tab === 'hoy' ? 'semana' : 'hoy')}>
           {tab === 'hoy' ? 'Semana ›' : '‹ Hoy'}
         </button>
