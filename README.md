@@ -58,7 +58,9 @@ Cada pantalla tiene su ruta: `/bienvenida`, `/hoy`, `/semana`, `/orga`, `/cuenta
 
 ## Cómo decide Orga el workspace
 
-Suma señales de cada workspace (`classify()` en `src/lib/core.ts`):
+**Con IA (mensajes de WhatsApp con cuenta real):** el modelo recibe, de cada workspace activo, su nombre, tipo, "¿De qué se trata?" y sus últimas 5 tareas como ejemplos, más las 10 correcciones más recientes de la persona (cada vez que movés una tarea a otro workspace, o la sacás de uno, queda en `task_events` como `meta.correccion`). Las correcciones mandan. Ver `src/server/ia/prompt.ts`.
+
+**Sin IA (demo y respaldo):** suma señales de cada workspace (`classify()` en `src/lib/core.ts`). Las reglas quedan para uso interno: ya no se le preguntan a la persona al crear el workspace.
 
 | Señal | Peso |
 |---|---|

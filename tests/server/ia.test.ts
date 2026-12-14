@@ -18,10 +18,14 @@ const PERSONAL = '22222222-2222-4222-8222-222222222222';
 const CTX: ContextoIA = {
   tz: 'America/El_Salvador',
   workspaces: [
-    { id: TRABAJO, name: 'Trabajo', type: 'Trabajo', keywords: ['prototipo'], people: ['Diego'], channels: [] },
-    { id: PERSONAL, name: 'Personal', type: 'Personal', keywords: [], people: [], channels: [] },
+    { id: TRABAJO, name: 'Trabajo', type: 'Trabajo', description: 'mi trabajo, artes y reels para clientes', ejemplos: ['Hacer prototipos de la app de turismo'] },
+    { id: PERSONAL, name: 'Personal', type: 'Personal', description: null, ejemplos: [] },
   ],
-  tareas: [{ title: 'Hacer prototipos de la app de turismo', ws: TRABAJO }],
+  tareas: [
+    { title: 'Hacer prototipos de la app de turismo', ws: TRABAJO },
+    { title: 'Llamar al dentista', ws: null },
+  ],
+  correcciones: [],
 };
 
 /* ---------- repositorio en memoria ---------- */
@@ -161,8 +165,9 @@ describe('procesarConIA', () => {
     m.agregar('m4', 'avanzá los prototipos');
     const ia = motorFalso({ descripcion: '', tareas: [tarea({})] });
     await procesarConIA(deps(m.repo, ia.motor), 'm4', AHORA);
-    expect(ia.pedidos[0].sistema).toContain('w1: Trabajo');
-    expect(ia.pedidos[0].sistema).toContain('Hacer prototipos de la app de turismo [w1]');
+    expect(ia.pedidos[0].sistema).toContain('w1: Trabajo (Trabajo) — mi trabajo, artes y reels para clientes');
+    expect(ia.pedidos[0].sistema).toContain('ejemplos: «Hacer prototipos de la app de turismo»');
+    expect(ia.pedidos[0].sistema).toContain('Tareas abiertas sin workspace:\n- Llamar al dentista');
     expect(ia.pedidos[0].sistema).toContain('hoy domingo 2026-12-13');
   });
 
@@ -352,5 +357,49 @@ describe('"Orga está leyendo…"', () => {
     expect(leyendo({ ...base, aiStatus: 'failed' }, AHORA)).toBe(false);
     expect(leyendo({ ...base, taskId: 'x' }, AHORA)).toBe(false);
     expect(leyendo({ ...base, aiStatus: null }, AHORA)).toBe(false);
+  });
+});
+
+describe('Orga aprende de la persona (prompt)', () => {
+  const ws = (n: number) => ({
+    id: `00000000-0000-4000-8000-00000000000${n}`,
+    name: `Espacio ${n}`,
+    type: 'Proyecto',
+    description: 'una descripción mediana de lo que va en este espacio de trabajo',
+    ejemplos: Array.from({ length: 9 }, (_, i) => `Tarea de ejemplo número ${i} con un título bastante largo para recortar`),
+  });
+
+  it('cada workspace va con tipo, descripción y hasta 5 ejemplos', () => {
+    const p = armarSistema({ ...CTX, workspaces: [ws(1)] }, '2026-12-13');
+    expect(p).toContain('w1: Espacio 1 (Proyecto) — una descripción mediana');
+    expect(p.match(/Tarea de ejemplo número/g)).toHaveLength(5);
+  });
+
+  it('las correcciones van como ejemplos (hasta 10), con claves cortas y sin workspaces archivados', () => {
+    const correcciones = [
+      { titulo: 'Pagar la luz', de: TRABAJO, a: PERSONAL },
+      { titulo: 'Comprar leche', de: TRABAJO, a: null },
+      { titulo: 'Algo de un workspace que ya no existe', de: TRABAJO, a: '99999999-9999-4999-8999-999999999999' },
+      ...Array.from({ length: 15 }, (_, i) => ({ titulo: `Otra ${i}`, de: null, a: TRABAJO })),
+    ];
+    const p = armarSistema({ ...CTX, correcciones }, '2026-12-13');
+    expect(p).toContain('Correcciones recientes de la persona');
+    expect(p).toContain('- «Pagar la luz» → w2 (Orga o la persona lo tenía en w1)');
+    expect(p).toContain('- «Comprar leche» → ninguno (Orga o la persona lo tenía en w1)');
+    expect(p).not.toContain('ya no existe');
+    expect(p.match(/^- «.*» → /gm)).toHaveLength(10);
+    expect(p).not.toContain(TRABAJO);
+  });
+
+  it('sin correcciones no aparece la sección', () => {
+    expect(armarSistema(CTX, '2026-12-13')).not.toContain('Correcciones recientes');
+  });
+
+  it('el prompt sigue corto con 6 workspaces llenos y 10 correcciones (costo bajo)', () => {
+    const correcciones = Array.from({ length: 30 }, (_, i) => ({ titulo: `Corrección con un título largo número ${i} para medir`, de: null, a: ws(1).id }));
+    const tareas = Array.from({ length: 30 }, (_, i) => ({ title: `Suelta ${i} con un título más o menos largo`, ws: null }));
+    const p = armarSistema({ tz: CTX.tz, workspaces: [1, 2, 3, 4, 5, 6].map(ws), tareas, correcciones }, '2026-12-13');
+    // ~4 caracteres por token: menos de ~1.700 tokens de entrada → menos de $0.0002 por mensaje con gpt-6-luna.
+    expect(p.length).toBeLessThan(6800);
   });
 });

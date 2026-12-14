@@ -52,6 +52,8 @@ export function repoEnMemoria() {
           movedCount: t.movedCount ?? 0,
           needsReview: t.needsReview ?? false,
           reviewMissing: t.reviewMissing ?? [],
+          workspaceId: t.workspaceId ?? null,
+          title: t.title,
         }));
     },
     async workspacesPorIds(ids) {
@@ -416,6 +418,59 @@ describe('banner de Orga', () => {
     const id = deIA(r, { userId: OTRO });
     expect((await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.sugerencia', id } as never)], AHORA))[0].estado).toBe('no_encontrada');
     expect(validarOp(op({ tipo: 'tarea.fecha', id, fecha: 'viernes' } as never))).toBeNull();
+  });
+});
+
+/* ---------- correcciones: Orga aprende cuando movés una tarea de workspace ---------- */
+describe('correcciones de workspace', () => {
+  const metaDe = (r: ReturnType<typeof repoEnMemoria>, taskId: string) =>
+    [...r.eventos.values()].filter((e) => e.taskId === taskId && e.type === 'updated').map((e) => e.meta as Record<string, unknown>);
+
+  it('mover a otro workspace (o sacarla de uno) queda como corrección con de, a y título', async () => {
+    const r = repoEnMemoria();
+    const w1 = nuevoUuid();
+    const w2 = nuevoUuid();
+    r.ws.set(w1, { id: w1, userId: YO, name: 'Trabajo' });
+    r.ws.set(w2, { id: w2, userId: YO, name: 'Personal' });
+    const { id, op: o } = crear({ ws: w1 });
+    await aplicarCambios(r.repo, YO, [o], AHORA);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.editar', id, cambios: { ws: w2 } } as never)], AHORA);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.editar', id, cambios: { ws: null } } as never)], AHORA);
+    expect(metaDe(r, id).map((m) => m.correccion)).toEqual([
+      { de: w1, a: w2, titulo: 'Pantallas del prototipo' },
+      { de: w2, a: null, titulo: 'Pantallas del prototipo' },
+    ]);
+  });
+
+  it('cambiar solo el texto, o "mover" al mismo workspace, no es corrección', async () => {
+    const r = repoEnMemoria();
+    const w1 = nuevoUuid();
+    r.ws.set(w1, { id: w1, userId: YO, name: 'Trabajo' });
+    const { id, op: o } = crear({ ws: w1 });
+    await aplicarCambios(r.repo, YO, [o], AHORA);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.editar', id, cambios: { title: 'Otro' } } as never), op({ tipo: 'tarea.editar', id, cambios: { ws: w1 } } as never)], AHORA);
+    expect(metaDe(r, id).every((m) => !('correccion' in m))).toBe(true);
+  });
+
+  it('un workspace ajeno no cuenta: la tarea queda sin workspace', async () => {
+    const r = repoEnMemoria();
+    const ajeno = nuevoUuid();
+    r.ws.set(ajeno, { id: ajeno, userId: OTRO, name: 'X' });
+    const { id, op: o } = crear();
+    await aplicarCambios(r.repo, YO, [o], AHORA);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.editar', id, cambios: { ws: ajeno } } as never)], AHORA);
+    expect(r.tareas.get(id)!.workspaceId).toBeNull();
+    expect(metaDe(r, id)[0].correccion).toBeUndefined();
+  });
+
+  it('al eliminar un workspace, sus tareas sin workspace NO cuentan como corrección', async () => {
+    const r = repoEnMemoria();
+    const w1 = nuevoUuid();
+    r.ws.set(w1, { id: w1, userId: YO, name: 'Trabajo' });
+    const { id, op: o } = crear({ ws: w1 });
+    await aplicarCambios(r.repo, YO, [o], AHORA);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'ws.eliminar', id: w1 } as never)], AHORA);
+    expect(metaDe(r, id)).toEqual([{ campos: ['ws'], de: w1, a: null, motivo: 'workspace_eliminado' }]);
   });
 });
 

@@ -1,16 +1,31 @@
 /* =========================================================
    ORGAAA · IA · LO QUE SE LE PIDE AL MODELO
-   armarPedido() junta las instrucciones con el contexto de la persona:
-   - sus workspaces (con claves cortas w1, w2…: el modelo no tiene que copiar UUIDs),
-   - sus tareas abiertas recientes (para entender "los prototipos" = cuáles),
+   armarSistema() junta las instrucciones con el contexto de la persona, corto para que cueste poco:
+   - sus workspaces (claves cortas w1, w2…: el modelo no copia UUIDs) con tipo, "¿De qué se trata?"
+     y sus últimas tareas como ejemplos,
+   - sus correcciones recientes (movió una tarea a otro workspace): así Orga aprende de ella,
+   - sus tareas abiertas sin workspace (para entender "los prototipos" = cuáles),
    - un calendario de los próximos 14 días ya calculado (para "el viernes" no hay que hacer cuentas).
    Funciones puras: se prueban sin red.
    ========================================================= */
 import { diaSemana, sumarDias } from '../tareas/fechas';
 
-export type WsContexto = { id: string; name: string; type: string; keywords: string[]; people: string[]; channels: string[] };
+export type WsContexto = {
+  id: string;
+  name: string;
+  type: string;
+  description?: string | null;
+  ejemplos?: string[]; // títulos de sus últimas tareas (hasta 5)
+};
 export type TareaContexto = { title: string; ws: string | null };
-export type ContextoIA = { tz: string; workspaces: WsContexto[]; tareas: TareaContexto[] };
+// de/a = id del workspace (null = sin workspace).
+export type CorreccionContexto = { titulo: string; de: string | null; a: string | null };
+export type ContextoIA = { tz: string; workspaces: WsContexto[]; tareas: TareaContexto[]; correcciones?: CorreccionContexto[] };
+
+// Topes para que el prompt siga corto (y barato) aunque la persona tenga mucho.
+export const MAX_EJEMPLOS_POR_WS = 5;
+export const MAX_CORRECCIONES = 10;
+const MAX_TAREAS_SUELTAS = 8;
 
 const NOMBRES_DIA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
@@ -35,17 +50,24 @@ const corto = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + '…
 export function armarSistema(ctx: ContextoIA, hoy: string): string {
   const claves = clavesWs(ctx.workspaces);
   const deId = new Map([...claves].map(([k, id]) => [id, k]));
+  const clave = (id: string | null) => (id ? (deId.get(id) ?? null) : 'ninguno');
   const ws = ctx.workspaces.length
     ? ctx.workspaces
         .map((w, i) => {
-          const pistas = [...w.keywords, ...w.people, ...w.channels].slice(0, 12).map((x) => corto(x, 30));
-          return `- w${i + 1}: ${corto(w.name, 40)} (${corto(w.type, 20)})${pistas.length ? ' · pistas: ' + pistas.join(', ') : ''}`;
+          const desc = w.description?.trim() ? ` — ${corto(w.description.trim(), 140)}` : '';
+          const ej = (w.ejemplos ?? []).slice(0, MAX_EJEMPLOS_POR_WS).map((t) => `«${corto(t, 60)}»`);
+          return `- w${i + 1}: ${corto(w.name, 40)} (${corto(w.type, 20)})${desc}${ej.length ? '\n  ejemplos: ' + ej.join('; ') : ''}`;
         })
         .join('\n')
     : '(no tiene workspaces: usá siempre workspace = null y nunca pongas "workspace" en falta)';
-  const tareas = ctx.tareas.length
-    ? ctx.tareas.map((t) => `- ${corto(t.title, 90)}${t.ws && deId.has(t.ws) ? ` [${deId.get(t.ws)}]` : ''}`).join('\n')
-    : '(ninguna)';
+  // Solo las correcciones entre workspaces que siguen activos (o "ninguno").
+  const correcciones = (ctx.correcciones ?? [])
+    .filter((c) => clave(c.a) && clave(c.de) && c.titulo.trim())
+    .slice(0, MAX_CORRECCIONES)
+    .map((c) => `- «${corto(c.titulo, 60)}» → ${clave(c.a)} (Orga o la persona lo tenía en ${clave(c.de)})`);
+  // Las tareas con workspace ya están como ejemplos: acá van las sueltas.
+  const sueltas = ctx.tareas.filter((t) => !t.ws || !deId.has(t.ws)).slice(0, MAX_TAREAS_SUELTAS);
+  const tareas = sueltas.length ? sueltas.map((t) => `- ${corto(t.title, 80)}`).join('\n') : '(ninguna)';
 
   return `Sos Orga, una app que convierte lo que a la persona le llega por WhatsApp en tareas claras.
 La persona te reenvía mensajes, notas de voz o fotos (capturas de chat, pizarras, recibos, avances). Nunca le respondés: solo devolvés JSON.
@@ -55,7 +77,7 @@ Qué hacer:
 - Si hay varias cosas distintas para hacer, una tarea por cada una (máximo 5). No partas una misma cosa en pasos.
 - "titulo": claro y específico, en español, empieza con verbo, máx. 80 caracteres. Usá el contexto: si dice "los prototipos" y hay una tarea abierta "Hacer prototipos de la app de turismo", el título dice de qué prototipos se trata.
 - "primer_paso": una acción concreta que se pueda empezar en 2 minutos.
-- "workspace": la clave (w1, w2…) del workspace que mejor encaja por tema, persona o pistas; null si no está claro.
+- "workspace": la clave (w1, w2…) del workspace que mejor encaja según su descripción, sus ejemplos y las correcciones de la persona (las correcciones mandan); null si no está claro.
 - "fecha": AAAA-MM-DD solo si el mensaje menciona un día o plazo. Usá el calendario de abajo, no calcules. "antes del viernes" = el jueves anterior; "para el viernes" o "el viernes" = ese viernes; "antes del 20" = el 19. Sin mención → null. Nunca una fecha pasada.
 - "hora": HH:MM en 24 h solo si se menciona una hora; si no, null.
 - "fecha_texto": cómo lo dijo ("antes del 20", "el viernes a las 3"); null si no dijo nada.
@@ -70,8 +92,8 @@ ${calendario(hoy)}
 
 Workspaces de la persona:
 ${ws}
-
-Tareas abiertas recientes:
+${correcciones.length ? `\nCorrecciones recientes de la persona (aprendé de esto):\n${correcciones.join('\n')}\n` : ''}
+Tareas abiertas sin workspace:
 ${tareas}`;
 }
 

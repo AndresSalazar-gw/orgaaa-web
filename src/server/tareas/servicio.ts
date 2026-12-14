@@ -26,7 +26,11 @@ import { esEtiquetaRelativa, esFecha, hoyEn, sumarDias, zonaValida } from './fec
 
 /* ---------- lo que necesita de la base ---------- */
 export type TareaGuardada = Pick<Task, 'id' | 'userId' | 'status' | 'plannedFor' | 'startedAt' | 'movedCount'> &
-  Partial<Pick<Task, 'needsReview' | 'reviewMissing'>>;
+  Partial<Pick<Task, 'needsReview' | 'reviewMissing' | 'workspaceId' | 'title'>>;
+
+// Corrección = la persona movió una tarea a otro workspace (o la sacó de uno). Queda en el evento
+// "updated" (meta.correccion) y la IA la usa como ejemplo para clasificar mejor (src/server/ia).
+export type Correccion = { de: string | null; a: string | null; titulo: string };
 export type ReglaNueva = { kind: 'channel' | 'person' | 'keyword' | 'time'; value: string; weight: number };
 
 // Escritura = un cambio a guardar. El repo las guarda TODAS juntas (una transacción).
@@ -355,7 +359,7 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
         });
         evento(o, t.id, 'created', ligar ? { inboundId: ligar } : undefined);
         if (ligar) escrituras.push({ t: 'entrante.ligar', id: ligar, taskId: t.id });
-        propias.set(t.id, { id: t.id, userId, status: 'open', plannedFor: t.plannedFor, startedAt: null, movedCount: 0 });
+        propias.set(t.id, { id: t.id, userId, status: 'open', plannedFor: t.plannedFor, startedAt: null, movedCount: 0, workspaceId: wsOk(t.ws), title: t.title });
         r('ok');
         break;
       }
@@ -455,12 +459,22 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
         switch (o.tipo) {
           case 'tarea.editar': {
             const set: Partial<NewTask> = {};
-            if ('ws' in o.cambios) Object.assign(set, { workspaceId: wsOk(o.cambios.ws) }, resolver(t, 'workspace'));
-            if (o.cambios.title !== undefined) set.title = o.cambios.title;
+            let correccion: Correccion | null = null;
+            if ('ws' in o.cambios) {
+              const a = wsOk(o.cambios.ws);
+              const de = t.workspaceId ?? null;
+              Object.assign(set, { workspaceId: a }, resolver(t, 'workspace'));
+              if (a !== de) correccion = { de, a, titulo: (o.cambios.title ?? t.title ?? '').slice(0, 120) };
+              t.workspaceId = a;
+            }
+            if (o.cambios.title !== undefined) {
+              set.title = o.cambios.title;
+              t.title = o.cambios.title;
+            }
             if (o.cambios.start !== undefined) set.firstStep = o.cambios.start || null;
             if (o.cambios.min !== undefined) set.estimateMin = o.cambios.min;
             actualizar(set);
-            evento(o, t.id, 'updated', { campos: Object.keys(o.cambios) });
+            evento(o, t.id, 'updated', { campos: Object.keys(o.cambios), ...(correccion ? { correccion } : {}) });
             break;
           }
           case 'tarea.ordenar':
