@@ -153,7 +153,7 @@ export function eliminarWs(id: string): void {
     for (const t of d.tasks) if (t.ws === id) t.ws = null;
     if (d.ws === id) d.ws = 'todo';
   });
-  toast('Eliminaste ' + w.name + '. Sus tareas siguen, sin workspace.');
+  toast('Archivaste ' + w.name + '. Sus tareas siguen, sin workspace.');
 }
 
 // nwSetName() guarda el nombre mientras lo escribís (antes nwCap leía #nwname).

@@ -101,6 +101,12 @@ export const st = stylex.create({
     textAlign: 'left',
     backgroundColor: { ':hover': 'rgba(255, 255, 255, 0.05)' },
   },
+  // Fila de la lista: el workspace + su "⋯".
+  wsrowFila: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+  },
   wsrowOn: {
     backgroundColor: {
       default: 'rgba(255, 255, 255, 0.08)',

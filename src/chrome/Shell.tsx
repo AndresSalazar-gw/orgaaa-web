@@ -7,6 +7,7 @@ import DotAi from '@/components/DotAi';
 import Kbd from '@/components/Kbd';
 import Logo from '@/components/Logo';
 import WsIcon from '@/components/WsIcon';
+import WsMenu from '@/components/WsMenu';
 import { srcOn, userName, wsAll } from '@/lib/core';
 import { I } from '@/lib/icons';
 import { go } from '@/lib/routes';
@@ -144,6 +145,23 @@ const st = stylex.create({
   wsOn: {
     color: '#fff',
     backgroundColor: { default: 'rgba(255, 255, 255, 0.08)', ':hover': 'rgba(255, 255, 255, 0.08)' },
+  },
+  // Fila: el workspace + su "⋯".
+  wsFila: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2px',
+  },
+  wsNombre: {
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  wsMas: {
+    minWidth: '28px',
+    minHeight: '28px',
+    fontSize: '16px',
   },
   // .wslist .n
   wsN: {
@@ -320,16 +338,15 @@ export default function Shell({ children }: { children: ReactNode }) {
             {rows.map(([id, name, icon, color]) => {
               const n = wsCount(id, s);
               return (
-                <button
-                  type="button"
-                  key={id}
-                  {...stylex.props(st.wsBtn, s.ws === id && st.wsOn)}
-                  onClick={() => setWs(id)}
-                >
-                  <WsIcon icon={icon} color={color} size="xs" />
-                  {name}
-                  <span {...stylex.props(st.wsN)}>{n || ''}</span>
-                </button>
+                <div key={id} {...stylex.props(st.wsFila)}>
+                  <button type="button" {...stylex.props(st.wsBtn, s.ws === id && st.wsOn)} onClick={() => setWs(id)}>
+                    <WsIcon icon={icon} color={color} size="xs" />
+                    <span {...stylex.props(st.wsNombre)}>{name}</span>
+                    <span {...stylex.props(st.wsN)}>{n || ''}</span>
+                  </button>
+                  {/* "⋯": Renombrar y Archivar (no en "Todo"). */}
+                  {id === 'todo' ? null : <WsMenu id={id} xstyle={st.wsMas} />}
+                </div>
               );
             })}
           </div>

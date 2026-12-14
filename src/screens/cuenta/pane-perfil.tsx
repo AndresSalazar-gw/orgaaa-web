@@ -83,7 +83,7 @@ export default function PanePerfil() {
   );
 }
 
-// FilaWs() un workspace con Renombrar (ahí mismo) y Eliminar (con confirmación: sus tareas no se borran).
+// FilaWs() un workspace con Renombrar (ahí mismo) y Archivar (con confirmación: sus tareas no se borran).
 function FilaWs({ w, pendientes }: { w: Workspace; pendientes: number }) {
   const [modo, setModo] = useState<'ver' | 'renombrar' | 'eliminar'>('ver');
   const [nombre, setNombre] = useState(w.name);
@@ -134,10 +134,10 @@ function FilaWs({ w, pendientes }: { w: Workspace; pendientes: number }) {
 
   if (modo === 'eliminar') {
     return (
-      <div {...stylex.props(ui.glass, st.row)} role="alertdialog" aria-label={'Eliminar ' + w.name}>
+      <div {...stylex.props(ui.glass, st.row)} role="alertdialog" aria-label={'Archivar ' + w.name}>
         <WsIcon icon={w.icon} color={w.color} />
         <span {...stylex.props(st.rowT, fila.pregunta)}>
-          ¿Eliminar «{w.name}»?
+          ¿Archivar «{w.name}»?
           <br />
           <span {...stylex.props(ui.label)}>
             {pendientes
@@ -146,7 +146,7 @@ function FilaWs({ w, pendientes }: { w: Workspace; pendientes: number }) {
           </span>
         </span>
         <button type="button" onClick={() => eliminarWs(w.id)} {...stylex.props(ui.chip, fila.chip, fila.peligro)}>
-          Eliminar
+          Archivar
         </button>
         <button type="button" onClick={() => setModo('ver')} {...stylex.props(ui.chip, fila.chip)}>
           Cancelar
@@ -175,8 +175,8 @@ function FilaWs({ w, pendientes }: { w: Workspace; pendientes: number }) {
       >
         Renombrar
       </button>
-      <button type="button" aria-label={'Eliminar ' + w.name} onClick={() => setModo('eliminar')} {...stylex.props(st.sectBtn, fila.accion)}>
-        Eliminar
+      <button type="button" aria-label={'Archivar ' + w.name} onClick={() => setModo('eliminar')} {...stylex.props(st.sectBtn, fila.accion)}>
+        Archivar
       </button>
     </div>
   );

@@ -3,6 +3,7 @@ import { cloneElement, type ReactNode } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import Av from '@/components/Av';
 import WsIcon from '@/components/WsIcon';
+import WsMenu from '@/components/WsMenu';
 import { DIGEST } from '@/lib/data';
 import { I } from '@/lib/icons';
 import { userName, wsAll, wsName } from '@/lib/core';
@@ -64,16 +65,15 @@ export default function AcctSide({ cur }: { cur: string }) {
           <div {...stylex.props(st.accBodyInner)}>
             <div {...stylex.props(st.accSep)} />
             {wsAll(s).map((w) => (
-              <button
-                type="button"
-                key={w[0]}
-                {...stylex.props(st.wsrow, s.ws === w[0] && st.wsrowOn)}
-                onClick={() => setWs(w[0])}
-              >
-                <WsIcon icon={w[2]} color={w[3] && s.ws === w[0] ? w[3] : undefined} />
-                <span {...stylex.props(st.flex1)}>{w[1]}</span>
-                {s.ws === w[0] ? <span {...stylex.props(ui.o)}>✓</span> : null}
-              </button>
+              <div key={w[0]} {...stylex.props(st.wsrowFila)}>
+                <button type="button" {...stylex.props(st.wsrow, s.ws === w[0] && st.wsrowOn)} onClick={() => setWs(w[0])}>
+                  <WsIcon icon={w[2]} color={w[3] && s.ws === w[0] ? w[3] : undefined} />
+                  <span {...stylex.props(st.flex1)}>{w[1]}</span>
+                  {s.ws === w[0] ? <span {...stylex.props(ui.o)}>✓</span> : null}
+                </button>
+                {/* "⋯": Renombrar y Archivar (en el celular, esta es la lista de workspaces). */}
+                {w[0] === 'todo' ? null : <WsMenu id={w[0]} />}
+              </div>
             ))}
             <button type="button" {...stylex.props(st.wsrow)} onClick={addWs}>
               <WsIcon icon="+" add />
