@@ -1106,7 +1106,7 @@ export const st = stylex.create({
   qlab: {
     fontSize: '13px',
     color: colors.mu,
-    marginTop: '26px',
+    marginTop: { default: '32px', [MQ.phone]: '24px' },
     marginRight: '2px',
     marginBottom: '12px',
     marginLeft: '2px',
@@ -1171,10 +1171,13 @@ export const st = stylex.create({
     maxWidth: '420px',
   },
   rules: {
-    padding: '20px',
+    paddingTop: { default: '22px', [MQ.phone]: '18px' },
+    paddingRight: { default: '22px', [MQ.phone]: '18px' },
+    paddingBottom: { default: '22px', [MQ.phone]: '18px' },
+    paddingLeft: { default: '22px', [MQ.phone]: '18px' },
     borderRadius: '24px',
     display: 'grid',
-    gap: '12px',
+    gap: '14px',
     maxWidth: '560px',
   },
   rh: {
@@ -1196,8 +1199,9 @@ export const st = stylex.create({
     color: colors.mu,
   },
   nwReady: {
-    marginTop: '14px',
+    marginTop: '20px',
     fontSize: '13.5px',
+    lineHeight: 1.5,
   },
   nwH1: {
     // En la versión vieja este h1 no está dentro de .qbody, así que no lleva el margen de 28px.
