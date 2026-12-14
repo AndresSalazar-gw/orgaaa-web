@@ -43,6 +43,9 @@ clic → onClick → acción → setS(cambio) → se guarda en localStorage → 
 | SVG y dibujo con una librería (rough.js) | `src/lib/sketch.ts` y `src/components/sketch/` |
 | Seguridad: React escapa el texto solo | todo JSX (nunca `dangerouslySetInnerHTML` con texto del usuario) |
 | Lógica de negocio: clasificador por puntaje | `classify()` y `learn()` en `src/lib/core.ts` |
+| Landing pública con scroll storytelling (`--q` en CSS, sin redibujar React) | `src/screens/landing/` (`hero.tsx`, `use-scroll.ts`, textos en `textos.ts`) |
+| Lista de espera (zod, dedupe, honeypot, CSV) | `src/server/lista-espera/`, `app/api/lista-espera/route.ts` |
+| Acceso cerrado (`ORGA_CORREOS_PERMITIDOS`) | `src/server/acceso.ts`, `exigirAcceso()` en `src/server/sesion.ts` |
 | Pruebas automáticas | `tests/screens.test.tsx` (Vitest + Testing Library) |
 
 ## Reglas de StyleX que conviene saber

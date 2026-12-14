@@ -8,7 +8,7 @@
       Con sesión, el estado sale de la base (modo cuenta); sin sesión, de la demo.
    4) Mantiene UI.route igual a la URL y aplica guard() (sin sesión → bienvenida, etc.).
    5) Hasta leer localStorage Y saber si hay sesión en Clerk no dibuja nada
-      (así no parpadea la demo ni rebota al volver de Google).
+      (así no parpadea la demo ni rebota al volver de Google). Excepción: la landing ("/").
    ========================================================= */
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -18,7 +18,7 @@ import { applyUser, setClerk, signOutClerk, type ClerkUser } from '@/lib/auth';
 import { loadS, setS, useS } from '@/state/store';
 import { sincronizarSesion } from '@/state/sync';
 import { setUI, UI, useUI } from '@/state/ui';
-import { guard, setNavigator, type RouteName } from '@/lib/routes';
+import { guard, rutaUrl, setNavigator, type RouteName } from '@/lib/routes';
 import Chrome from '@/chrome/Chrome';
 
 export default function Providers({ children }: { children: React.ReactNode }) {
@@ -85,7 +85,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     if (!r) return; // "/" lo resuelve app/page.tsx
     const ok = guard(r);
     if (ok !== r) {
-      router.replace('/' + ok);
+      router.replace(rutaUrl(ok));
       return;
     }
     // Al entrar al Recap, empieza desde la primera lámina.
@@ -93,6 +93,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     setUI((u) => void (u.route = ok as RouteName));
   }, [pathname, hydrated, authed, router]);
 
+  // La landing pública ("/") se dibuja ya (también en el servidor), sin las capas de la app:
+  // no espera a Clerk ni a localStorage.
+  if (pathname === '/') return <>{children}</>;
   if (!hydrated) return null;
   return (
     <>

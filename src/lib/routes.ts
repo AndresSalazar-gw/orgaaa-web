@@ -2,7 +2,7 @@
    ORGAAA · RUTAS
    Cada pantalla es una ruta de Next.js: /hoy, /semana, /orga…
    guard() protege rutas: sin sesión → bienvenida; con sesión no vuelve al login; sin onboarding → intro.
-   El registro público está cerrado: /registro lleva a la bienvenida.
+   El registro público está cerrado: /registro lleva a la bienvenida, que ahora es la landing ("/").
    go() navega desde cualquier lugar (también desde acciones fuera de React).
    ========================================================= */
 import { S } from '@/state/store';
@@ -52,6 +52,9 @@ export function guard(r: string): RouteName {
   return r as RouteName;
 }
 
+// rutaUrl() = la URL de una pantalla. La bienvenida ahora es la landing pública ("/").
+export const rutaUrl = (r: RouteName): string => (r === 'bienvenida' ? '/' : '/' + r);
+
 // El "navegador" real lo registra Providers con el router de Next.js.
 let nav: (path: string) => void = () => {};
 export const setNavigator = (fn: (path: string) => void) => {
@@ -68,7 +71,7 @@ export function go(r: string) {
     u.modal = null;
   });
   if (to !== from) {
-    nav('/' + to);
+    nav(rutaUrl(to));
     if (typeof window !== 'undefined') window.scrollTo(0, 0);
   }
   return to;
