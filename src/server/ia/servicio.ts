@@ -220,7 +220,7 @@ export async function procesarConIA(d: Deps, inboundId: string, ahora: Date): Pr
     return 'done';
   } catch (e) {
     // Motivo corto, sin datos del mensaje.
-    const motivo = e instanceof DescargaError ? 'descarga' : e instanceof FallaIA ? 'formato' : 'ia';
+    const motivo = e instanceof DescargaError ? `descarga:${e.codigo}` : e instanceof FallaIA ? 'formato' : 'ia';
     const transcript = transcripciones.join('\n\n') || null;
     return cerrar('failed', { aiError: motivo, ...(transcript ? { transcript, gist: resumen(transcript, 0) } : {}) });
   }

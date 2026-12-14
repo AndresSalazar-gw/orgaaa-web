@@ -267,14 +267,14 @@ describe('procesarConIA', () => {
     const r = await procesarConIA(
       deps(m.repo, ia.motor, {
         descargar: async () => {
-          throw new DescargaError('No se pudo descargar');
+          throw new DescargaError('Twilio rechazó la descarga', '401:20003');
         },
       }),
       'm14',
       AHORA,
     );
     expect(r).toBe('failed');
-    expect(m.mensajes.get('m14')!.cierre?.aiError).toBe('descarga');
+    expect(m.mensajes.get('m14')!.cierre?.aiError).toBe('descarga:401:20003');
   });
 
   it('límite diario alcanzado → "limited", sin llamar a la IA', async () => {
@@ -344,6 +344,40 @@ describe('ayudas', () => {
     const bajarTw = descargarDeTwilio('token');
     await expect(bajarTw({ url: 'https://evil.example.com/a.ogg', tipo: 'audio/ogg' }, { AccountSid: 'AC1' })).rejects.toThrow(DescargaError);
     await expect(bajarTw({ url: 'http://api.twilio.com/a', tipo: 'audio/ogg' }, { AccountSid: 'AC1' })).rejects.toThrow(DescargaError);
+  });
+
+  it('si Twilio rechaza la descarga, el error lleva el estado HTTP y el código de Twilio', async () => {
+    const bajarTw = descargarDeTwilio('token');
+    const medio = { url: 'https://api.twilio.com/2010-04-01/Accounts/AC1/Messages/MM1/Media/ME1', tipo: 'audio/ogg' };
+    const original = globalThis.fetch;
+    const codigoDe = async () => {
+      try {
+        await bajarTw(medio, { AccountSid: 'AC1' });
+      } catch (e) {
+        return (e as DescargaError).codigo;
+      }
+    };
+    try {
+      const xml = "<?xml version='1.0'?><TwilioResponse><RestException><Code>20003</Code><Message>x</Message></RestException></TwilioResponse>";
+      globalThis.fetch = async () => new Response(xml, { status: 401 });
+      expect(await codigoDe()).toBe('401:20003');
+      globalThis.fetch = async () => new Response('{"code": 20404, "message": "x"}', { status: 404 });
+      expect(await codigoDe()).toBe('404:20404');
+      globalThis.fetch = async () => new Response('sin código', { status: 500 });
+      expect(await codigoDe()).toBe('500');
+      globalThis.fetch = async () => {
+        throw new DOMException('t', 'TimeoutError');
+      };
+      expect(await codigoDe()).toBe('timeout');
+      globalThis.fetch = async () => {
+        throw new TypeError('fetch failed');
+      };
+      expect(await codigoDe()).toBe('red');
+      globalThis.fetch = async () => new Response(new Uint8Array(0), { status: 200 });
+      expect(await codigoDe()).toBe('vacio');
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 });
 
