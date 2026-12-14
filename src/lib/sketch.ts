@@ -118,6 +118,8 @@ export function skSvg(w: number, h: number, x: number, y: number) {
 export function skDraw(svg: SVGSVGElement, key: string, ms?: number) {
   if (drawnSk.has(key)) return;
   drawnSk.add(key);
+  // Menos movimiento pedido en el sistema: el trazo aparece hecho, sin animarse.
+  if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   svg.querySelectorAll('path').forEach((p) => {
     const L = p.getTotalLength();
     p.style.strokeDasharray = String(L);

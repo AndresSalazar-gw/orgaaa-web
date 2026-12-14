@@ -3,6 +3,7 @@ import { Big_Shoulders, Geist, Caveat } from 'next/font/google';
 import './globals.css';
 import { ClerkProvider } from '@clerk/nextjs';
 import Providers from '@/chrome/Providers';
+import { baseDeMetadatos } from '@/lib/sitio';
 
 // Fuentes de Google, servidas por Next.js (sin pedidos externos en el navegador).
 const geist = Geist({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'], variable: '--font-geist' });
@@ -13,6 +14,8 @@ const hand = Caveat({ subsets: ['latin'], weight: ['500', '700'], variable: '--f
 
 // Metadatos: título, descripción, íconos y web app instalable.
 export const metadata: Metadata = {
+  // URL base para Open Graph y canonical: sale de NEXT_PUBLIC_SITE_URL (sin dominio escrito a mano).
+  metadataBase: baseDeMetadatos(),
   title: 'ORGAAA · Web',
   description:
     'ORGAAA junta tus pendientes de WhatsApp, Slack, Calendar y Notion, los ordena con IA y te dice cómo empezar.',
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" className={`${geist.variable} ${cond.variable} ${hand.variable}`}>
       <body>
         {/* Clerk maneja la sesión; las pantallas de login son nuestras (src/screens/entry). */}
-        <ClerkProvider signInUrl="/iniciar-sesion" signUpUrl="/registro" afterSignOutUrl="/bienvenida">
+        <ClerkProvider signInUrl="/iniciar-sesion" signUpUrl="/" afterSignOutUrl="/">
           <Providers>{children}</Providers>
         </ClerkProvider>
       </body>

@@ -31,8 +31,8 @@ export default function SsoCallback() {
             go('iniciar-sesion');
           }}
           navigateToSignUp={() => {
-            toast('No pudimos crear la cuenta con Google. Probá con tu correo.');
-            go('registro');
+            // Cuenta de Google nueva: el registro público está cerrado.
+            go('lista-espera');
           }}
         />
       </FormSide>

@@ -40,6 +40,7 @@ import Bienvenida from '@/screens/entry/Bienvenida';
 import IniciarSesion from '@/screens/entry/IniciarSesion';
 import Registro from '@/screens/entry/Registro';
 import SsoCallback from '@/screens/entry/SsoCallback';
+import ListaEspera from '@/screens/entry/ListaEspera';
 import Intro from '@/screens/entry/Intro';
 import CrearPerfil from '@/screens/entry/CrearPerfil';
 import Hoy from '@/screens/daily/Hoy';
@@ -52,7 +53,7 @@ import { addWs } from '@/screens/cuenta/actions';
 import ConnectModal from '@/screens/cuenta/ConnectModal';
 import ShareModal from '@/screens/cuenta/ShareModal';
 import TourModal from '@/chrome/TourModal';
-import Home from '../app/page';
+import Home from '@/screens/landing/Inicio';
 import { done, focus, setView, sim } from '@/state/actions';
 
 beforeAll(() => {
@@ -88,6 +89,7 @@ const entry: [RouteName, ComponentType][] = [
   ['sso-callback', SsoCallback],
   ['intro', Intro],
   ['crear-perfil', CrearPerfil],
+  ['lista-espera', ListaEspera],
 ];
 
 // escribir() cambia el valor de un input como lo haría la persona (React escucha "input").
@@ -471,12 +473,14 @@ describe('Crear perfil · espacios opcionales', () => {
 });
 
 describe('ruta raíz /', () => {
-  it('sin sesión manda a la bienvenida', () => {
+  it('sin sesión muestra la landing (no redirige)', () => {
     resetS();
     setUI((u) => void (u.hydrated = true));
     nav.replaced.length = 0;
-    render(<Home />);
-    expect(nav.replaced).toEqual(['/bienvenida']);
+    const { container } = render(<Home />);
+    expect(nav.replaced).toEqual([]);
+    expect(container.textContent).toContain('Unirme a la lista de espera');
+    expect(container.textContent).toContain('Iniciar sesión');
   });
   it('con sesión y #semana manda a /semana', () => {
     loggedIn('hoy');
@@ -485,5 +489,78 @@ describe('ruta raíz /', () => {
     render(<Home />);
     expect(nav.replaced).toEqual(['/semana']);
     window.location.hash = '';
+  });
+});
+
+describe('acceso cerrado (rutas)', () => {
+  it('/registro ya no existe para el público: sin sesión va a la bienvenida, con sesión a hoy', async () => {
+    const { guard } = await import('@/lib/routes');
+    resetS();
+    expect(guard('registro')).toBe('bienvenida');
+    expect(guard('lista-espera')).toBe('lista-espera');
+    loggedIn('hoy');
+    expect(guard('registro')).toBe('hoy');
+    expect(guard('lista-espera')).toBe('hoy');
+  });
+});
+
+describe('landing: formulario de lista de espera', () => {
+  it('arranca con los permisos sin marcar, manda fuente/UTM y muestra "Sos el #N"', async () => {
+    resetS();
+    window.history.replaceState(null, '', '/?src=qr-evento&utm_campaign=evento');
+    const pedidos: { url: string; body: Record<string, unknown> }[] = [];
+    const fetchOriginal = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init?: RequestInit) => {
+      pedidos.push({ url, body: JSON.parse(String(init?.body)) });
+      return new Response(JSON.stringify({ ok: true, posicion: 42, yaEstaba: false }), { status: 200 });
+    }) as typeof fetch;
+    try {
+      const { default: Formulario } = await import('@/screens/landing/formulario');
+      const { container, findByRole } = render(<Formulario />);
+      const checks = [...container.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+      expect(checks).toHaveLength(2);
+      expect(checks.every((c) => !c.checked)).toBe(true);
+      escribir(container.querySelector<HTMLInputElement>('input[autocomplete=name]')!, 'Sofía Pérez');
+      escribir(container.querySelector<HTMLInputElement>('input[type=email]')!, 'sofia@ejemplo.com');
+      act(() => container.querySelector<HTMLInputElement>('input[value=ambos]')!.click());
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+      expect(pedidos[0].url).toBe('/api/lista-espera');
+      expect(pedidos[0].body).toMatchObject({
+        nombre: 'Sofía Pérez',
+        email: 'sofia@ejemplo.com',
+        perfil: 'ambos',
+        consentimientoEmail: false,
+        consentimientoWhatsapp: false,
+        fuente: 'qr-evento',
+        utm: { campaign: 'evento' },
+      });
+      expect((await findByRole('status')).textContent).toContain('#42');
+    } finally {
+      globalThis.fetch = fetchOriginal;
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('no manda nada si faltan datos y marca los campos', async () => {
+    const { default: Formulario } = await import('@/screens/landing/formulario');
+    let llamadas = 0;
+    const fetchOriginal = globalThis.fetch;
+    globalThis.fetch = (async () => {
+      llamadas++;
+      return new Response('{}');
+    }) as typeof fetch;
+    try {
+      const { container } = render(<Formulario />);
+      await act(async () => {
+        container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+      expect(llamadas).toBe(0);
+      expect(container.textContent).toContain('Contanos tu nombre.');
+      expect(container.textContent).toContain('Elegí una opción.');
+    } finally {
+      globalThis.fetch = fetchOriginal;
+    }
   });
 });

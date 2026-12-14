@@ -5,11 +5,10 @@
    La primera vez crea al usuario con La U, Trabajo y Personal.
    La lógica vive en src/server (sin Next.js): acá solo está el "enchufe" HTTP.
    ========================================================= */
-import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/server/db/client';
 import { errorDe, json } from '@/server/http';
 import { crearLimitador } from '@/server/limite';
-import { identidadDe } from '@/server/sesion';
+import { exigirAcceso, identidadDe } from '@/server/sesion';
 import { tareasRepoDrizzle } from '@/server/tareas/repo';
 import { armarEstado, DIAS_CERRADAS } from '@/server/tareas/servicio';
 import { obtenerMe } from '@/server/users/me';
@@ -22,8 +21,10 @@ export const dynamic = 'force-dynamic';
 const limite = crearLimitador({ max: 60, ventanaMs: 60_000 });
 
 export async function GET() {
-  const { userId } = await auth();
-  if (!userId) return json({ error: 'Iniciá sesión.' }, 401);
+  // Sin sesión 401; con sesión pero fuera de la lista de acceso, 403.
+  const acceso = await exigirAcceso();
+  if (acceso instanceof Response) return acceso;
+  const { userId } = acceso;
   if (!limite.permitir(userId)) return json({ error: 'Vas muy rápido. Esperá un minuto.' }, 429);
   try {
     const db = getDb();

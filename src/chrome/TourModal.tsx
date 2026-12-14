@@ -16,7 +16,7 @@ const TOUR = [
     [
       ['bienvenida', 'Bienvenido'],
       ['iniciar-sesion', 'Iniciar sesión'],
-      ['registro', 'Registrarte'],
+      ['lista-espera', 'Lista de espera'],
       ['intro', 'Intro (4)'],
       ['crear-perfil', 'Crear perfil (4)'],
     ],

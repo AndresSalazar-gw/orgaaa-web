@@ -16,3 +16,9 @@ export function errorDe(ruta: string, e: unknown) {
   console.error(ruta + ':', e instanceof Error ? e.name + ': ' + e.message : e);
   return json({ error: 'Algo falló. Probá otra vez.' }, 500);
 }
+
+// ipDe() saca la IP de quien pide (la primera de x-forwarded-for, que pone Vercel).
+export function ipDe(req: Request): string {
+  const primera = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  return primera || req.headers.get('x-real-ip') || 'desconocida';
+}

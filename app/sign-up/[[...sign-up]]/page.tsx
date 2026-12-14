@@ -1,12 +1,6 @@
-import { SignUp } from "@clerk/nextjs";
-import { Suspense } from "react";
+import { redirect } from 'next/navigation';
 
+// Registro de Clerk: cerrado. Lleva al formulario de lista de espera de la landing.
 export default function SignUpPage() {
-  return (
-    <div style={{ display: "flex", minHeight: "100vh", alignItems: "center", justifyContent: "center" }}>
-      <Suspense>
-        <SignUp />
-      </Suspense>
-    </div>
-  );
+  redirect('/#lista');
 }
