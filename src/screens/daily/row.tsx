@@ -38,6 +38,7 @@ export default function Row({ t, kind }: RowProps) {
           <span {...stylex.props(st.t)} onClick={() => openTask(t.id)}>
             {title}
           </span>
+          {t.revisar ? <span {...stylex.props(st.tag)}>Por revisar</span> : null}
           {ws === 'todo' ? <WsTag id={t.ws} /> : null}
           <span {...stylex.props(st.m)}>{t.min} min</span>
         </div>

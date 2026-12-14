@@ -1,10 +1,12 @@
 /* =========================================================
    ORGAAA · GET /api/inbox (con sesión de Clerk)
    Los mensajes que entraron por WhatsApp (los más nuevos primero), para "Te escribieron".
+   Cada uno dice si Orga todavía lo está leyendo y qué tarea salió (la creó la IA o "→ tarea").
    ========================================================= */
 import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/server/db/client';
 import { errorDe, json } from '@/server/http';
+import { leyendo } from '@/server/ia/estado';
 import { whatsappRepoDrizzle } from '@/server/whatsapp/repo';
 
 export const runtime = 'nodejs';
@@ -15,6 +17,7 @@ export async function GET() {
   if (!userId) return json({ error: 'Iniciá sesión.' }, 401);
   try {
     const filas = await whatsappRepoDrizzle(getDb()).listarEntrantes(userId, 30);
+    const ahora = new Date();
     return json({
       mensajes: filas.map((m) => ({
         id: m.id,
@@ -26,6 +29,8 @@ export async function GET() {
         estado: m.status,
         // Tarea que ya salió de este mensaje (en cualquier dispositivo): así no se duplica.
         taskId: m.taskId,
+        // true mientras Orga lo está leyendo con IA (en "Te escribieron": "Orga está leyendo…").
+        leyendo: leyendo(m, ahora),
       })),
     });
   } catch (e) {

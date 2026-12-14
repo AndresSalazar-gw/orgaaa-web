@@ -7,6 +7,8 @@ import { nuevoUuid } from '@/server/tareas/contrato';
 import { done, focus, move, sim, undo, unmove } from '@/state/actions';
 import { estadoVacio, mezclar, pendientesDe, tareaDesdeApi } from '@/state/cuenta';
 import { diffEstados } from '@/state/diff';
+import { openT } from '@/lib/core';
+import { bannerDia, bannerListo, bannerWs, opcionesDia, tareaDelBanner } from '@/state/banner';
 import { cuentaActiva } from '@/state/modo';
 import { resetS, S, setS } from '@/state/store';
 import { colaPendiente, refrescar, sincronizarSesion } from '@/state/sync';
@@ -41,6 +43,15 @@ describe('diffEstados', () => {
     expect(tipos(diffEstados(cuentaCon([{ ...t, moved: true }]), a, ctx()))).toEqual(['tarea.hoy']);
     expect(tipos(diffEstados(a, cuentaCon([{ ...t, ord: 0, prio: 1 }]), ctx()))).toEqual(['tarea.ordenar']);
     expect(tipos(diffEstados(a, cuentaCon([{ ...t, start: 'Otro paso' }]), ctx()))).toEqual(['tarea.editar']);
+  });
+
+  it('banner de Orga: otro día → tarea.fecha; "Listo" → tarea.sugerencia', () => {
+    const t = tarea({ ai: true, banner: true, plannedFor: '2026-12-18', luego: true });
+    const a = cuentaCon([t]);
+    const ops = diffEstados(a, cuentaCon([{ ...t, plannedFor: HOY, luego: false }]), ctx());
+    expect(tipos(ops)).toEqual(['tarea.fecha']);
+    expect((ops[0] as Extract<Op, { tipo: 'tarea.fecha' }>).fecha).toBe(HOY);
+    expect(tipos(diffEstados(a, cuentaCon([{ ...t, banner: false, revisar: false }]), ctx()))).toEqual(['tarea.sugerencia']);
   });
 
   it('cerrar una tarea que estaba en mañana no la manda "de vuelta a hoy"', () => {
@@ -99,6 +110,56 @@ function estadoApi(tareas: TareaApi[], extra: Partial<EstadoApi> = {}): EstadoAp
     ...extra,
   };
 }
+
+describe('tareas que creó Orga', () => {
+  const api = (extra: Partial<TareaApi>): TareaApi => ({
+    id: nuevoUuid(),
+    ws: null,
+    title: 'Entregar el informe',
+    src: 'wa',
+    from: 'Sofía',
+    chat: 'WhatsApp',
+    dueNote: null,
+    plannedFor: HOY,
+    status: 'open',
+    prio: 2,
+    ord: 50,
+    min: 20,
+    start: 'Abrí el doc',
+    inboundId: null,
+    ...extra,
+  });
+  it('para otro día: no va en Hoy (luego) pero sí en su día de Semana', () => {
+    const t = tareaDesdeApi(api({ ai: true, banner: true, plannedFor: '2026-12-18' }), HOY);
+    expect(t).toMatchObject({ ai: true, banner: true, luego: true, day: 1 });
+    expect(t.moved).toBeFalsy();
+    const s = cuentaCon([t]);
+    setS(() => s);
+    expect(openT(S())).toHaveLength(0);
+  });
+  it('para hoy: está en Hoy, con el banner abierto', () => {
+    const t = tareaDesdeApi(api({ ai: true, banner: true, revisar: true, falta: ['fecha'] }), HOY);
+    expect(t.luego).toBeUndefined();
+    setS(() => cuentaCon([t]));
+    expect(openT(S()).map((x) => x.id)).toEqual([t.id]);
+    expect(tareaDelBanner(S()).t?.id).toBe(t.id);
+  });
+  it('bannerDia y bannerWs resuelven lo que falta; bannerListo cierra', () => {
+    const t = tareaDesdeApi(api({ ai: true, banner: true, revisar: true, falta: ['fecha', 'workspace'], plannedFor: '2026-12-19' }), HOY);
+    setS(() => cuentaCon([t]));
+    bannerDia(t.id, HOY, HOY);
+    expect(S().tasks[0]).toMatchObject({ plannedFor: HOY, day: 0, luego: false, due: 'Hoy', falta: ['workspace'], revisar: true });
+    bannerWs(t.id, 'w');
+    expect(S().tasks[0]).toMatchObject({ ws: 'w', falta: [], revisar: false });
+    bannerListo(t.id);
+    expect(S().tasks[0].banner).toBe(false);
+    expect(tareaDelBanner(S()).t).toBeNull();
+  });
+  it('opciones de día: Hoy, Mañana y el próximo viernes (o lunes si ya es jueves)', () => {
+    expect(opcionesDia('2026-12-13').map((o) => o.fecha)).toEqual(['2026-12-13', '2026-12-14', '2026-12-18']);
+    expect(opcionesDia('2026-12-17').map((o) => o.fecha)).toEqual(['2026-12-17', '2026-12-18', '2026-12-21']);
+  });
+});
 
 describe('mezclar', () => {
   it('la base manda: aparece lo de otro dispositivo y se ve completado lo que se cerró allá', () => {

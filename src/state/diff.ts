@@ -86,6 +86,11 @@ export function diffEstados(a: AppState, b: AppState, ctx: Contexto): Op[] {
       // A mañana / de vuelta a hoy (si se cerró, "moved" se apaga solo: no es volver a hoy).
       if (!p.moved && t.moved && !t.done) add({ tipo: 'tarea.manana', id: t.id });
       else if (p.moved && !t.moved && !t.done) add({ tipo: 'tarea.hoy', id: t.id });
+      // Otro día elegido en el banner de Orga ([Hoy] [Mañana] [Vie]).
+      else if (p.moved === t.moved && !t.done && t.plannedFor && p.plannedFor !== t.plannedFor)
+        add({ tipo: 'tarea.fecha', id: t.id, fecha: t.plannedFor });
+      // "Listo" en el banner de Orga.
+      if (p.banner && !t.banner) add({ tipo: 'tarea.sugerencia', id: t.id });
     }
   }
 

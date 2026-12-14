@@ -36,6 +36,12 @@ export interface Task {
   moved?: boolean; // pasada a mañana
   plannedFor?: string; // solo con cuenta real: día planeado (AAAA-MM-DD en su zona horaria)
   inboundId?: string; // solo con cuenta real: mensaje de "Te escribieron" del que salió
+  // Solo las que Orga creó sola desde un mensaje de WhatsApp (IA):
+  ai?: boolean;
+  banner?: boolean; // el banner "Orga puso… en…" sigue abierto en Hoy
+  revisar?: boolean; // "Por revisar"
+  falta?: string[]; // lo que no quedó claro: fecha | workspace | detalle
+  luego?: boolean; // Orga la anotó para otro día: no va en Hoy hasta ese día (está en Semana)
   [k: string]: unknown;
 }
 

@@ -55,6 +55,10 @@ export type Op = Base &
     | { tipo: 'tarea.reabrir'; id: string }
     | { tipo: 'tarea.manana'; id: string }
     | { tipo: 'tarea.hoy'; id: string }
+    // Elegir el día de una tarea (banner de Orga: [Hoy] [Mañana] [Vie]). Resuelve "falta fecha".
+    | { tipo: 'tarea.fecha'; id: string; fecha: string }
+    // "Listo" en el banner de Orga: se cierra y la tarea deja de estar "Por revisar".
+    | { tipo: 'tarea.sugerencia'; id: string }
     | { tipo: 'foco.empezar'; id: string; minutos: number }
     | { tipo: 'foco.terminar'; id: string; minutos: number; motivo: 'tiempo' | 'cerrada' | 'cortado' }
     | { tipo: 'ws.crear'; ws: WorkspaceNuevo }
@@ -89,6 +93,11 @@ export type TareaApi = {
   min: number;
   start: string;
   inboundId: string | null;
+  // Solo las que creó Orga sola desde un mensaje (IA):
+  ai?: boolean;
+  banner?: boolean; // el banner de Hoy sigue abierto
+  revisar?: boolean; // "Por revisar"
+  falta?: string[]; // fecha | workspace | detalle
 };
 
 export type WorkspaceApi = WorkspaceNuevo & { position: number };

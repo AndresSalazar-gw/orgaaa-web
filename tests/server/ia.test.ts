@@ -341,3 +341,16 @@ describe('ayudas', () => {
     await expect(bajarTw({ url: 'http://api.twilio.com/a', tipo: 'audio/ogg' }, { AccountSid: 'AC1' })).rejects.toThrow(DescargaError);
   });
 });
+
+describe('"Orga está leyendo…"', () => {
+  const base = { aiStatus: 'processing', aiAt: AHORA, receivedAt: AHORA, taskId: null };
+  it('se muestra mientras procesa y vuelve a "→ tarea" si quedó trabado', async () => {
+    const { leyendo } = await import('@/server/ia/estado');
+    expect(leyendo(base, AHORA)).toBe(true);
+    expect(leyendo({ ...base, aiStatus: 'pending', aiAt: null }, AHORA)).toBe(true);
+    expect(leyendo(base, new Date(AHORA.getTime() + 6 * 60_000))).toBe(false);
+    expect(leyendo({ ...base, aiStatus: 'failed' }, AHORA)).toBe(false);
+    expect(leyendo({ ...base, taskId: 'x' }, AHORA)).toBe(false);
+    expect(leyendo({ ...base, aiStatus: null }, AHORA)).toBe(false);
+  });
+});

@@ -72,6 +72,8 @@ export function tareasRepoDrizzle(db: Db): TareasRepo {
           plannedFor: tasks.plannedFor,
           startedAt: tasks.startedAt,
           movedCount: tasks.movedCount,
+          needsReview: tasks.needsReview,
+          reviewMissing: tasks.reviewMissing,
         })
         .from(tasks)
         .where(inArray(tasks.id, ids));

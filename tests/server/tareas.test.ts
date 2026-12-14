@@ -43,7 +43,16 @@ export function repoEnMemoria() {
       return ids
         .map((id) => tareas.get(id))
         .filter((t): t is NewTask => !!t)
-        .map((t) => ({ id: t.id!, userId: t.userId, status: t.status ?? 'open', plannedFor: t.plannedFor ?? null, startedAt: t.startedAt ?? null, movedCount: t.movedCount ?? 0 }));
+        .map((t) => ({
+          id: t.id!,
+          userId: t.userId,
+          status: t.status ?? 'open',
+          plannedFor: t.plannedFor ?? null,
+          startedAt: t.startedAt ?? null,
+          movedCount: t.movedCount ?? 0,
+          needsReview: t.needsReview ?? false,
+          reviewMissing: t.reviewMissing ?? [],
+        }));
     },
     async workspacesPorIds(ids) {
       return ids.map((id) => ws.get(id)).filter((w): w is NonNullable<typeof w> => !!w);
@@ -309,6 +318,74 @@ describe('aplicarCambios', () => {
     await aplicarCambios(repo, YO, [o], AHORA);
     const [t] = armarTareas(await repo.listarTareas(YO, AHORA));
     expect(t).toMatchObject({ id, status: 'open', dueNote: 'antes del 20', plannedFor: '2026-12-17', from: 'Vos', src: 'voz', inboundId: msg, start: 'Abrí Figma', min: 25 });
+  });
+});
+
+/* ---------- tareas que creó Orga (IA): banner y "Por revisar" ---------- */
+describe('banner de Orga', () => {
+  // Una tarea como la deja la IA (ver src/server/ia/servicio.ts).
+  function deIA(repo: ReturnType<typeof repoEnMemoria>, extra: Partial<NewTask> = {}) {
+    const id = nuevoUuid();
+    repo.tareas.set(id, {
+      id,
+      userId: YO,
+      title: 'Mandar prototipos a Diego',
+      source: 'wa',
+      plannedFor: '2026-12-17',
+      status: 'open',
+      aiCreated: true,
+      needsReview: true,
+      reviewMissing: ['fecha', 'workspace'],
+      ...extra,
+    });
+    return id;
+  }
+
+  it('armarTareas avisa que la creó Orga, si el banner sigue abierto y qué falta', async () => {
+    const r = repoEnMemoria();
+    const id = deIA(r);
+    const [t] = armarTareas(await r.repo.listarTareas(YO, AHORA));
+    expect(t).toMatchObject({ id, ai: true, banner: true, revisar: true, falta: ['fecha', 'workspace'] });
+    // Las tareas normales no traen nada de esto.
+    const { op: o } = crear();
+    await aplicarCambios(r.repo, YO, [o], AHORA);
+    const normal = armarTareas(await r.repo.listarTareas(YO, AHORA)).find((x) => x.id !== id)!;
+    expect(normal.ai).toBeUndefined();
+  });
+
+  it('elegir el día resuelve "falta fecha"; elegir workspace resuelve el resto y deja de estar Por revisar', async () => {
+    const r = repoEnMemoria();
+    const wsId = nuevoUuid();
+    r.ws.set(wsId, { id: wsId, userId: YO, name: 'Trabajo' });
+    const id = deIA(r);
+    expect((await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.fecha', id, fecha: '2026-12-18' } as never)], AHORA))[0].estado).toBe('ok');
+    expect(r.tareas.get(id)).toMatchObject({ plannedFor: '2026-12-18', status: 'open', reviewMissing: ['workspace'] });
+    expect(r.tareas.get(id)!.needsReview).toBe(true);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.editar', id, cambios: { ws: wsId } } as never)], AHORA);
+    expect(r.tareas.get(id)).toMatchObject({ workspaceId: wsId, reviewMissing: [], needsReview: false });
+    expect(tiposDe(r.eventos, id)).toEqual(['updated', 'updated']);
+  });
+
+  it('una fecha pasada se toma como hoy', async () => {
+    const r = repoEnMemoria();
+    const id = deIA(r, { plannedFor: '2026-12-20' });
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.fecha', id, fecha: '2026-12-01' } as never)], AHORA);
+    expect(r.tareas.get(id)!.plannedFor).toBe('2026-12-17');
+  });
+
+  it('"Listo" cierra el banner y saca "Por revisar"', async () => {
+    const r = repoEnMemoria();
+    const id = deIA(r);
+    await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.sugerencia', id } as never)], AHORA);
+    const [t] = armarTareas(await r.repo.listarTareas(YO, AHORA));
+    expect(t).toMatchObject({ banner: false, revisar: false });
+  });
+
+  it('no se puede tocar la tarea de otra persona ni mandar una fecha rota', async () => {
+    const r = repoEnMemoria();
+    const id = deIA(r, { userId: OTRO });
+    expect((await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.sugerencia', id } as never)], AHORA))[0].estado).toBe('no_encontrada');
+    expect(validarOp(op({ tipo: 'tarea.fecha', id, fecha: 'viernes' } as never))).toBeNull();
   });
 });
 

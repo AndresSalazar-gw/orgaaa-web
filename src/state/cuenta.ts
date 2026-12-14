@@ -54,6 +54,14 @@ export function tareaDesdeApi(t: TareaApi, hoy: string): Task {
   if (moved) tarea.moved = true;
   if (t.plannedFor) tarea.plannedFor = t.plannedFor;
   if (t.inboundId) tarea.inboundId = t.inboundId;
+  if (t.ai) {
+    tarea.ai = true;
+    tarea.banner = !!t.banner && !done;
+    tarea.revisar = !!t.revisar;
+    tarea.falta = t.falta ?? [];
+    // Anotada por Orga para un día que todavía no llegó: se ve en Semana y el banner avisa.
+    if (!done && !moved && dia > 0) tarea.luego = true;
+  }
   return tarea;
 }
 
