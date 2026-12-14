@@ -6,6 +6,7 @@ import { findT, openT, vis } from '@/lib/core';
 import { more } from '@/state/actions';
 import { useS } from '@/state/store';
 import { ui } from '@/styles/ui';
+import BannerOrga from './banner-orga';
 import DailyBar from './daily-bar';
 import { st } from './daily.styles';
 import Hero from './hero';
@@ -28,6 +29,7 @@ export default function Hoy() {
             <span {...stylex.props(ui.h1Span)}>Orga se acuerda.</span>
           </h1>
         </div>
+        <BannerOrga />
         <Kanban />
       </>
     );
@@ -38,6 +40,7 @@ export default function Hoy() {
         <DailyBar tab="hoy" />
         <div {...stylex.props(st.daily, st.dailyLibreta)}>
           <div {...stylex.props(st.dailyCol)}>
+            <BannerOrga />
             <Libreta />
           </div>
           <Rail />
@@ -82,6 +85,8 @@ function HoyCards() {
               <span {...stylex.props(ui.h1Span)}>Lo demás espera.</span>
             </h1>
           </div>
+          {/* Orga creó una tarea sola desde WhatsApp: se puede corregir en un toque. */}
+          <BannerOrga />
           <div {...stylex.props(st.heroWrap)}>
             <Hero top={top} />
           </div>

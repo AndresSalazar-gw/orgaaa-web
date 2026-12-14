@@ -11,9 +11,10 @@ const tablas = (Object.values(schema) as unknown[]).filter((v): v is PgTable => 
 const config = (t: PgTable) => getTableConfig(t);
 
 describe('esquema de la base', () => {
-  it('tiene las 11 tablas base', () => {
+  it('tiene las 12 tablas (11 base + ai_usage)', () => {
     expect(tablas.map((t) => config(t).name).sort()).toEqual(
       [
+        'ai_usage',
         'chat_messages',
         'conversations',
         'inbound_messages',

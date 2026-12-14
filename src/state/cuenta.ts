@@ -54,6 +54,14 @@ export function tareaDesdeApi(t: TareaApi, hoy: string): Task {
   if (moved) tarea.moved = true;
   if (t.plannedFor) tarea.plannedFor = t.plannedFor;
   if (t.inboundId) tarea.inboundId = t.inboundId;
+  if (t.ai) {
+    tarea.ai = true;
+    tarea.banner = !!t.banner && !done;
+    tarea.revisar = !!t.revisar;
+    tarea.falta = t.falta ?? [];
+    // Anotada por Orga para un día que todavía no llegó: se ve en Semana y el banner avisa.
+    if (!done && !moved && dia > 0) tarea.luego = true;
+  }
   return tarea;
 }
 
@@ -72,14 +80,16 @@ export function wsDesdeApi(w: WorkspaceApi): Workspace {
 }
 
 // Qué ids tienen cambios en la cola (todavía sin confirmar por el servidor).
-export type Pendientes = { tareas: Set<string>; ws: Set<string>; perfil: boolean };
+// wsEliminados: workspaces que se eliminaron acá y la base todavía no confirmó (no tienen que volver).
+export type Pendientes = { tareas: Set<string>; ws: Set<string>; wsEliminados: Set<string>; perfil: boolean };
 
 export function pendientesDe(cola: Op[]): Pendientes {
-  const p: Pendientes = { tareas: new Set(), ws: new Set(), perfil: false };
+  const p: Pendientes = { tareas: new Set(), ws: new Set(), wsEliminados: new Set(), perfil: false };
   for (const o of cola) {
     if (o.tipo === 'tarea.crear') p.tareas.add(o.tarea.id);
     else if (o.tipo === 'ws.crear') p.ws.add(o.ws.id);
-    else if (o.tipo === 'ws.reglas') p.ws.add(o.id);
+    else if (o.tipo === 'ws.reglas' || o.tipo === 'ws.renombrar') p.ws.add(o.id);
+    else if (o.tipo === 'ws.eliminar') p.wsEliminados.add(o.id);
     else if (o.tipo === 'perfil') p.perfil = true;
     else if (o.tipo.startsWith('tarea.')) p.tareas.add((o as { id: string }).id);
   }
@@ -99,7 +109,8 @@ export function mezclar(local: AppState, api: EstadoApi, pend: Pendientes): AppS
   const tasks: Task[] = api.tareas.map((t) => {
     const l = locales.get(t.id);
     if (l && pend.tareas.has(t.id)) return l;
-    const nueva = tareaDesdeApi(t, hoy);
+    // Su workspace se eliminó acá y la base todavía no lo confirmó: ya va sin workspace.
+    const nueva = tareaDesdeApi(t.ws && pend.wsEliminados.has(t.ws) ? { ...t, ws: null } : t, hoy);
     return l && mismo(l, nueva) ? l : nueva;
   });
   // Las creadas acá que todavía no llegaron a la base.
@@ -108,7 +119,7 @@ export function mezclar(local: AppState, api: EstadoApi, pend: Pendientes): AppS
   // Workspaces: igual.
   const wsLocales = new Map(local.workspaces.map((w) => [w.id, w]));
   const wsServidor = new Set(api.workspaces.map((w) => w.id));
-  const workspaces: Workspace[] = api.workspaces.map((w) => {
+  const workspaces: Workspace[] = api.workspaces.filter((w) => !pend.wsEliminados.has(w.id)).map((w) => {
     const l = wsLocales.get(w.id);
     if (l && pend.ws.has(w.id)) return l;
     const nuevo = wsDesdeApi(w);

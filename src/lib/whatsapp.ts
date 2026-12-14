@@ -60,7 +60,19 @@ function horaLocal(iso: string): string {
   return d.toLocaleDateString('es-SV', { day: 'numeric', month: 'short' });
 }
 
-type MensajeApi = { id: string; src: 'wa'; from: string; chat: string; gist: string; recibidoEn: string; taskId?: string | null };
+type MensajeApi = {
+  id: string;
+  src: 'wa';
+  from: string;
+  chat: string;
+  gist: string;
+  recibidoEn: string;
+  taskId?: string | null;
+  leyendo?: boolean; // Orga lo está procesando con IA
+};
+
+let timerRapido: ReturnType<typeof setTimeout> | null = null;
+let faltantesVistos = '';
 
 // cargarInboxReal() trae los mensajes reales. En demo (sin sesión o error) deja inboxReal en null.
 export async function cargarInboxReal(): Promise<void> {
@@ -80,8 +92,18 @@ export async function cargarInboxReal(): Promise<void> {
       gist: m.gist,
       // La base dice si ya salió una tarea de este mensaje (en cualquier dispositivo).
       taskId: m.taskId ?? tareas[m.id] ?? null,
+      // "Orga está leyendo…" mientras la IA lo procesa.
+      reading: !!m.leyendo,
     }));
   });
+  // Orga creó tareas que este dispositivo todavía no tiene: se relee el estado ya (sin esperar 30 s).
+  const tengo = new Set(S().tasks.map((t) => t.id));
+  const faltan = data.mensajes.filter((m) => m.taskId && !tengo.has(m.taskId)).map((m) => m.taskId).join(',');
+  if (faltan && faltan !== faltantesVistos && cuentaActiva()) void refrescar();
+  faltantesVistos = faltan;
+  // Mientras Orga lee algo, se mira seguido (cada 4 s) para mostrar la tarea apenas está.
+  if (timerRapido) clearTimeout(timerRapido);
+  timerRapido = data.mensajes.some((m) => m.leyendo) ? setTimeout(() => void cargarInboxReal(), 4_000) : null;
 }
 
 // useInboxReal() trae "Te escribieron" real mientras la pantalla está abierta (cada 20 s), solo con sesión.
@@ -94,7 +116,11 @@ export function useInboxReal(): void {
     }
     void cargarInboxReal();
     const t = setInterval(() => void cargarInboxReal(), 20_000);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      if (timerRapido) clearTimeout(timerRapido);
+      timerRapido = null;
+    };
   }, [authed]);
 }
 

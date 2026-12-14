@@ -179,9 +179,10 @@ export function vis(s: AppState = S()): Task[] {
 }
 // openT() = pendientes de hoy, ordenados por prioridad (1 primero) y luego por orden (ord).
 // Una tarea sin workspace es una tarea normal: el workspace es opcional.
+// Las que Orga anotó para otro día (luego) no van hasta ese día: están en Semana.
 export function openT(s: AppState = S()): Task[] {
   return vis(s)
-    .filter((t) => !t.done && !t.moved)
+    .filter((t) => !t.done && !t.moved && !t.luego)
     .sort((a, b) => a.prio - b.prio || a.ord - b.ord);
 }
 // Busca una tarea por id.

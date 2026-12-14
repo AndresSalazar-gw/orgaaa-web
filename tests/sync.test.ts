@@ -7,6 +7,9 @@ import { nuevoUuid } from '@/server/tareas/contrato';
 import { done, focus, move, sim, undo, unmove } from '@/state/actions';
 import { estadoVacio, mezclar, pendientesDe, tareaDesdeApi } from '@/state/cuenta';
 import { diffEstados } from '@/state/diff';
+import { openT } from '@/lib/core';
+import { eliminarWs, renombrarWs } from '@/screens/cuenta/actions';
+import { bannerDia, bannerListo, bannerWs, opcionesDia, tareaDelBanner } from '@/state/banner';
 import { cuentaActiva } from '@/state/modo';
 import { resetS, S, setS } from '@/state/store';
 import { colaPendiente, refrescar, sincronizarSesion } from '@/state/sync';
@@ -41,6 +44,15 @@ describe('diffEstados', () => {
     expect(tipos(diffEstados(cuentaCon([{ ...t, moved: true }]), a, ctx()))).toEqual(['tarea.hoy']);
     expect(tipos(diffEstados(a, cuentaCon([{ ...t, ord: 0, prio: 1 }]), ctx()))).toEqual(['tarea.ordenar']);
     expect(tipos(diffEstados(a, cuentaCon([{ ...t, start: 'Otro paso' }]), ctx()))).toEqual(['tarea.editar']);
+  });
+
+  it('banner de Orga: otro día → tarea.fecha; "Listo" → tarea.sugerencia', () => {
+    const t = tarea({ ai: true, banner: true, plannedFor: '2026-12-18', luego: true });
+    const a = cuentaCon([t]);
+    const ops = diffEstados(a, cuentaCon([{ ...t, plannedFor: HOY, luego: false }]), ctx());
+    expect(tipos(ops)).toEqual(['tarea.fecha']);
+    expect((ops[0] as Extract<Op, { tipo: 'tarea.fecha' }>).fecha).toBe(HOY);
+    expect(tipos(diffEstados(a, cuentaCon([{ ...t, banner: false, revisar: false }]), ctx()))).toEqual(['tarea.sugerencia']);
   });
 
   it('cerrar una tarea que estaba en mañana no la manda "de vuelta a hoy"', () => {
@@ -99,6 +111,103 @@ function estadoApi(tareas: TareaApi[], extra: Partial<EstadoApi> = {}): EstadoAp
     ...extra,
   };
 }
+
+describe('renombrar y eliminar workspace', () => {
+  const W = { id: nuevoUuid(), name: 'Trabajo', icon: 'T', color: '#EF7A35', type: 'Trabajo', channels: [], people: [], keywords: [], time: [] };
+  it('renombrar → ws.renombrar', () => {
+    const a = { ...cuentaCon([]), workspaces: [W] };
+    const ops = diffEstados(a, { ...a, workspaces: [{ ...W, name: 'Oficina', icon: 'O' }] }, ctx());
+    expect(ops).toMatchObject([{ tipo: 'ws.renombrar', id: W.id, name: 'Oficina', icon: 'O' }]);
+  });
+  it('eliminar → solo ws.eliminar (el servidor deja las tareas sin workspace, sin un editar por cada una)', () => {
+    const t = tarea({ ws: W.id });
+    const a = { ...cuentaCon([t]), workspaces: [W] };
+    const ops = diffEstados(a, { ...a, workspaces: [], tasks: [{ ...t, ws: null }] }, ctx());
+    expect(tipos(ops)).toEqual(['ws.eliminar']);
+  });
+  it('eliminarWs: saca el workspace, sus tareas quedan sin workspace y "Todo" vuelve a estar elegido', () => {
+    const t = tarea({ ws: W.id });
+    setS(() => ({ ...cuentaCon([t, tarea()]), workspaces: [W], ws: W.id }));
+    eliminarWs(W.id);
+    expect(S().workspaces).toEqual([]);
+    expect(S().tasks).toHaveLength(2);
+    expect(S().tasks[0].ws).toBeNull();
+    expect(S().ws).toBe('todo');
+  });
+  it('renombrarWs: no acepta vacío ni repetido; el ícono que era la inicial cambia', () => {
+    const otro = { ...W, id: nuevoUuid(), name: 'Personal', icon: 'P' };
+    setS(() => ({ ...cuentaCon([]), workspaces: [W, otro] }));
+    expect(renombrarWs(W.id, '  ')).toBe(false);
+    expect(renombrarWs(W.id, 'personal')).toBe(false);
+    expect(renombrarWs(W.id, 'Oficina')).toBe(true);
+    expect(S().workspaces[0]).toMatchObject({ name: 'Oficina', icon: 'O' });
+  });
+  it('mezclar: un workspace eliminado acá no vuelve mientras la base no confirma, y sus tareas van sin workspace', () => {
+    const t = tarea({ ws: W.id });
+    const local = { ...cuentaCon([{ ...t, ws: null }]), workspaces: [] };
+    const cola = [{ opId: nuevoUuid(), at: '', tipo: 'ws.eliminar', id: W.id }] as Op[];
+    const api: EstadoApi = {
+      user: { id: 'u', email: '', name: '', rubro: null, usos: [], apps: [], fuente: null, timezone: 'America/El_Salvador', onboardedAt: '2026-12-01' },
+      settings: { view: 'cards', bg: 'tinta', brandOpt: 'a', coachDone: true },
+      workspaces: [{ ...W, position: 0 }],
+      tareas: [{ id: t.id, ws: W.id, title: t.title, src: 'voz', from: 'Vos', chat: null, dueNote: null, plannedFor: HOY, status: 'open', prio: 2, ord: 1, min: 15, start: '', inboundId: null }],
+      hoy: HOY,
+    };
+    const s = mezclar(local, api, pendientesDe(cola));
+    expect(s.workspaces).toEqual([]);
+    expect(s.tasks[0].ws).toBeNull();
+  });
+});
+
+describe('tareas que creó Orga', () => {
+  const api = (extra: Partial<TareaApi>): TareaApi => ({
+    id: nuevoUuid(),
+    ws: null,
+    title: 'Entregar el informe',
+    src: 'wa',
+    from: 'Sofía',
+    chat: 'WhatsApp',
+    dueNote: null,
+    plannedFor: HOY,
+    status: 'open',
+    prio: 2,
+    ord: 50,
+    min: 20,
+    start: 'Abrí el doc',
+    inboundId: null,
+    ...extra,
+  });
+  it('para otro día: no va en Hoy (luego) pero sí en su día de Semana', () => {
+    const t = tareaDesdeApi(api({ ai: true, banner: true, plannedFor: '2026-12-18' }), HOY);
+    expect(t).toMatchObject({ ai: true, banner: true, luego: true, day: 1 });
+    expect(t.moved).toBeFalsy();
+    const s = cuentaCon([t]);
+    setS(() => s);
+    expect(openT(S())).toHaveLength(0);
+  });
+  it('para hoy: está en Hoy, con el banner abierto', () => {
+    const t = tareaDesdeApi(api({ ai: true, banner: true, revisar: true, falta: ['fecha'] }), HOY);
+    expect(t.luego).toBeUndefined();
+    setS(() => cuentaCon([t]));
+    expect(openT(S()).map((x) => x.id)).toEqual([t.id]);
+    expect(tareaDelBanner(S()).t?.id).toBe(t.id);
+  });
+  it('bannerDia y bannerWs resuelven lo que falta; bannerListo cierra', () => {
+    const t = tareaDesdeApi(api({ ai: true, banner: true, revisar: true, falta: ['fecha', 'workspace'], plannedFor: '2026-12-19' }), HOY);
+    setS(() => cuentaCon([t]));
+    bannerDia(t.id, HOY, HOY);
+    expect(S().tasks[0]).toMatchObject({ plannedFor: HOY, day: 0, luego: false, due: 'Hoy', falta: ['workspace'], revisar: true });
+    bannerWs(t.id, 'w');
+    expect(S().tasks[0]).toMatchObject({ ws: 'w', falta: [], revisar: false });
+    bannerListo(t.id);
+    expect(S().tasks[0].banner).toBe(false);
+    expect(tareaDelBanner(S()).t).toBeNull();
+  });
+  it('opciones de día: Hoy, Mañana y el próximo viernes (o lunes si ya es jueves)', () => {
+    expect(opcionesDia('2026-12-13').map((o) => o.fecha)).toEqual(['2026-12-13', '2026-12-14', '2026-12-18']);
+    expect(opcionesDia('2026-12-17').map((o) => o.fecha)).toEqual(['2026-12-17', '2026-12-18', '2026-12-21']);
+  });
+});
 
 describe('mezclar', () => {
   it('la base manda: aparece lo de otro dispositivo y se ve completado lo que se cerró allá', () => {

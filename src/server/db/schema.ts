@@ -13,9 +13,11 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   smallint,
+  type AnyPgColumn,
   text,
   timestamp,
   uniqueIndex,
@@ -45,6 +47,13 @@ export const ruleKindEnum = pgEnum('rule_kind', ['channel', 'person', 'keyword',
 export const chatRoleEnum = pgEnum('chat_role', ['user', 'assistant']);
 // Qué pasó con un mensaje entrante ("Te escribieron").
 export const inboundStatusEnum = pgEnum('inbound_status', ['new', 'read', 'converted', 'ignored']);
+// Qué trae un mensaje entrante: texto, audio (nota de voz) o foto (captura, pizarra, recibo…).
+export const inboundKindEnum = pgEnum('inbound_kind', ['text', 'audio', 'image', 'other']);
+// En qué va Orga con un mensaje entrante (la IA lo procesa en segundo plano):
+// pending = en cola · processing = leyendo · done = creó tareas · no_action = nada accionable ·
+// failed = falló (OpenAI, descarga, tipo de archivo) · limited = se llegó al límite del día · off = IA apagada.
+// Todo lo que no sea "done" se puede pasar a tarea a mano ("→ tarea"): nada se pierde.
+export const aiStatusEnum = pgEnum('ai_status', ['pending', 'processing', 'done', 'no_action', 'failed', 'limited', 'off']);
 
 // Columnas de fecha que se repiten. timestamptz = fecha y hora real, guardada en UTC.
 const creada = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -146,6 +155,16 @@ export const tasks = pgTable(
     estimateMin: integer('estimate_min'),
     status: taskStatusEnum('status').notNull().default('open'),
     movedCount: integer('moved_count').notNull().default(0), // cuántas veces se pasó a otro día
+    // Mensaje de "Te escribieron" del que salió (un mensaje puede dar varias tareas).
+    inboundMessageId: uuid('inbound_message_id').references((): AnyPgColumn => inboundMessages.id, { onDelete: 'set null' }),
+    // La creó Orga sola (IA) desde un mensaje: en Hoy aparece el banner para corregirla.
+    aiCreated: boolean('ai_created').notNull().default(false),
+    aiConfidence: doublePrecision('ai_confidence'), // 0 a 1
+    // "Por revisar": a Orga le faltó algo importante (o no estaba segura). Qué falta: fecha, workspace, detalle.
+    needsReview: boolean('needs_review').notNull().default(false),
+    reviewMissing: text('review_missing').array().notNull().default(sql`'{}'::text[]`),
+    // Cuándo se cerró el banner ("Listo"). Vacío = el banner sigue a la vista.
+    suggestionClosedAt: timestamp('suggestion_closed_at', { withTimezone: true }),
     createdAt: creada(),
     startedAt: timestamp('started_at', { withTimezone: true }),
     completedAt: timestamp('completed_at', { withTimezone: true }),
@@ -276,12 +295,42 @@ export const inboundMessages = pgTable(
     status: inboundStatusEnum('status').notNull().default('new'),
     taskId: uuid('task_id').references(() => tasks.id, { onDelete: 'set null' }), // tarea que creó
     raw: jsonb('raw'), // el mensaje original, para revisar si algo falla
+    kind: inboundKindEnum('kind').notNull().default('text'),
+    // Lo que entendió Orga: la transcripción del audio o la descripción de la foto.
+    transcript: text('transcript'),
+    aiStatus: aiStatusEnum('ai_status'), // vacío = mensaje de antes de la IA
+    aiError: text('ai_error'), // motivo corto si falló (nunca el texto del mensaje)
+    aiAt: timestamp('ai_at', { withTimezone: true }), // último cambio de ai_status
     createdAt: creada(),
   },
   (t) => [
     uniqueIndex('inbound_messages_origen_unico').on(t.source, t.externalId),
     index('inbound_messages_user_idx').on(t.userId, t.receivedAt),
   ],
+);
+
+/* ---------- IA ---------- */
+// ai_usage: una fila por cada llamada a OpenAI, con tokens y costo aproximado (para saber cuánto gastamos
+// y para el límite diario por usuario). Ej.: select sum(cost_usd) from ai_usage where created_at > now() - interval '30 days';
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    inboundMessageId: uuid('inbound_message_id').references(() => inboundMessages.id, { onDelete: 'set null' }),
+    kind: text('kind').notNull(), // transcribir | organizar
+    model: text('model').notNull(),
+    inputTokens: integer('input_tokens'),
+    cachedInputTokens: integer('cached_input_tokens'),
+    outputTokens: integer('output_tokens'),
+    audioSeconds: doublePrecision('audio_seconds'),
+    costUsd: numeric('cost_usd', { precision: 12, scale: 6 }).notNull().default('0'),
+    ok: boolean('ok').notNull().default(true),
+    createdAt: creada(),
+  },
+  (t) => [index('ai_usage_user_at_idx').on(t.userId, t.createdAt)],
 );
 
 // Tipos de fila, para usar en el resto del servidor.
@@ -297,3 +346,4 @@ export type TaskEvent = typeof taskEvents.$inferSelect;
 export type NewTaskEvent = typeof taskEvents.$inferInsert;
 export type WhatsappLink = typeof whatsappLinks.$inferSelect;
 export type InboundMessage = typeof inboundMessages.$inferSelect;
+export type NewAiUsage = typeof aiUsage.$inferInsert;

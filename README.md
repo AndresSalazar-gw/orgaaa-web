@@ -79,7 +79,9 @@ Suma señales de cada workspace (`classify()` en `src/lib/core.ts`):
 | Tareas, workspaces y perfil | Sin sesión: demo en `localStorage`. Con sesión de Clerk: se guardan en la base (Neon) y se sincronizan entre dispositivos (`src/state/sync.ts`, `/api/estado`, `/api/cambios`); cada acción deja su fila en `task_events` |
 | Hey Orga | Real con `ANTHROPIC_API_KEY` en el servidor; si no, respuestas de respaldo |
 | Consejos y "Reordenar" con IA | Real solo dentro de Claude; afuera usa respuestas de ejemplo |
-| Conexiones (WhatsApp, Calendar, Slack, Notion) | Simuladas; muestran la pantalla de permisos |
+| WhatsApp de entrada (Twilio) | Real con cuenta: lo que reenviás a Orga aparece en "Te escribieron". Orga nunca responde por WhatsApp |
+| Orga inteligente (IA) | Real con `OPENAI_API_KEY`: cada mensaje de WhatsApp se procesa en segundo plano (audio → transcripción, foto → visión, texto) y crea sus tareas solo; Hoy muestra un banner para corregirlas. Modelos y precios en `src/server/ia/config.ts`. `ORGA_IA=off` la apaga y `ORGA_IA_LIMITE_DIARIO` (por defecto 100) limita los mensajes por persona por día; si falla, queda "→ tarea" a mano. El costo de cada llamada queda en la tabla `ai_usage` |
+| Conexiones (Calendar, Slack, Notion) | Simuladas; muestran la pantalla de permisos |
 | Login y registro | Simulados, sin servidor |
 
 ## Publicar en Netlify

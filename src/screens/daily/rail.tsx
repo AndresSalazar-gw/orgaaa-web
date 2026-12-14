@@ -8,6 +8,7 @@ import { SRC } from '@/lib/data';
 import { I } from '@/lib/icons';
 import { mensajeATarea, useInboxReal } from '@/lib/whatsapp';
 import { openTask, sim } from '@/state/actions';
+import { nombreDia } from '@/state/banner';
 import { useS } from '@/state/store';
 import { useUI } from '@/state/ui';
 import { ui } from '@/styles/ui';
@@ -25,7 +26,7 @@ export default function Rail() {
   const evs = s.events.filter((e) => e.d === 0 && srcOn(e.src, s) && (s.ws === 'todo' || e.ws === s.ws));
   const all = vis(s);
   const dn = all.filter((t) => t.done).length;
-  const tot = all.filter((t) => !t.moved || t.done).length;
+  const tot = all.filter((t) => (!t.moved && !t.luego) || t.done).length;
   const p = tot ? dn / tot : 0;
 
   return (
@@ -65,9 +66,15 @@ export default function Rail() {
                     )}
                   </div>
                 </div>
-                {t ? (
+                {m.reading ? null : t ? (
+                  // La creó Orga sola (IA): ya está en Hoy (o en el día que dijo el mensaje).
                   <button type="button" onClick={() => openTask(t.id)} {...stylex.props(st.tag)}>
-                    {t.done ? '✓' : '→ tarea'}
+                    {t.done ? '✓' : t.ai ? (t.luego && t.plannedFor ? '✓ ' + nombreDia(t.plannedFor) : '✓ en Hoy') : '→ tarea'}
+                  </button>
+                ) : real && m.taskId ? (
+                  // La tarea existe pero todavía no llegó a este dispositivo.
+                  <button type="button" onClick={() => mensajeATarea(m)} {...stylex.props(st.tag)}>
+                    ✓ en Hoy
                   </button>
                 ) : real ? (
                   // Mensaje real sin tarea todavía: "→ tarea" la crea (en el estado local) y la abre.

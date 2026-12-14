@@ -4,8 +4,12 @@
    - Siempre responde rápido con TwiML vacío (<Response/>): Orga NUNCA contesta por WhatsApp.
    - La lógica (unirse al sandbox, vincular con código, guardar sin duplicar) está en
      src/server/whatsapp/servicio.ts; acá solo está el "enchufe" HTTP.
+   - Cada mensaje nuevo se procesa con IA DESPUÉS de responder (after): transcribir, leer la foto,
+     crear las tareas (src/server/ia). Twilio no espera nada de eso.
    ========================================================= */
+import { after } from 'next/server';
 import { getDb, SinBaseError } from '@/server/db/client';
+import { procesarMensajesConIA } from '@/server/ia/correr';
 import { secretoCodigos, tokenTwilio } from '@/server/whatsapp/config';
 import type { PedidoWebhook } from '@/server/whatsapp/proveedor';
 import { whatsappRepoDrizzle } from '@/server/whatsapp/repo';
@@ -14,6 +18,8 @@ import { proveedorTwilio } from '@/server/whatsapp/twilio';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// Tiempo para la IA en segundo plano (descargar + transcribir + organizar).
+export const maxDuration = 60;
 
 // urlDelPedido() reconstruye la URL pública exacta que llamó Twilio (la que firmó).
 // Detrás de Vercel el dominio y el https vienen en x-forwarded-host / x-forwarded-proto.
@@ -52,11 +58,13 @@ export async function POST(req: Request) {
     if (!secreto) throw new Error('Falta la clave para los códigos.');
     const repo = whatsappRepoDrizzle(getDb());
     const ahora = new Date();
+    const nuevos: string[] = [];
     for (const m of proveedor.leerMensajes(pedido, ahora)) {
-      const r = await procesarEntrante(repo, m, secreto, ahora);
+      const r = await procesarEntrante(repo, m, secreto, ahora, (id) => nuevos.push(id));
       // Al registro solo va el resultado, nunca el texto ni el número.
       console.info('WhatsApp/Twilio:', r);
     }
+    if (nuevos.length) after(() => procesarMensajesConIA(nuevos));
   } catch (e) {
     console.error('WhatsApp/Twilio:', e instanceof SinBaseError ? 'falta DATABASE_URL' : e instanceof Error ? e.name + ': ' + e.message : e);
   }

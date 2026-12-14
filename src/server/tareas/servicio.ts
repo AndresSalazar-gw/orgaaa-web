@@ -25,7 +25,8 @@ import {
 import { esEtiquetaRelativa, esFecha, hoyEn, sumarDias, zonaValida } from './fechas';
 
 /* ---------- lo que necesita de la base ---------- */
-export type TareaGuardada = Pick<Task, 'id' | 'userId' | 'status' | 'plannedFor' | 'startedAt' | 'movedCount'>;
+export type TareaGuardada = Pick<Task, 'id' | 'userId' | 'status' | 'plannedFor' | 'startedAt' | 'movedCount'> &
+  Partial<Pick<Task, 'needsReview' | 'reviewMissing'>>;
 export type ReglaNueva = { kind: 'channel' | 'person' | 'keyword' | 'time'; value: string; weight: number };
 
 // Escritura = un cambio a guardar. El repo las guarda TODAS juntas (una transacción).
@@ -36,6 +37,9 @@ export type Escritura =
   | { t: 'entrante.ligar'; id: string; taskId: string }
   | { t: 'ws.insertar'; fila: NewWorkspace; reglas: ReglaNueva[] }
   | { t: 'reglas.reemplazar'; wsId: string; reglas: ReglaNueva[] }
+  | { t: 'ws.actualizar'; id: string; set: { name: string; icon: string; updatedAt: Date } }
+  // Archiva el workspace y deja sus tareas sin workspace.
+  | { t: 'ws.archivar'; id: string; at: Date }
   | { t: 'usuario.perfil'; set: { name: string; rubro: string | null; usos: string[]; apps: string[]; fuente: string | null }; onboardedAt: Date | null };
 
 export interface TareasRepo {
@@ -51,6 +55,8 @@ export interface TareasRepo {
   // Mensaje de "Te escribieron" de esa persona (o null).
   entrante(userId: string, id: string): Promise<{ id: string; taskId: string | null } | null>;
   guardar(userId: string, escrituras: Escritura[]): Promise<void>;
+  // Ids de las tareas de la persona que están en ese workspace (para dejar su evento al eliminarlo).
+  tareasDeWs(userId: string, wsId: string): Promise<string[]>;
   // Tareas abiertas y movidas, más las cerradas desde `cerradasDesde`.
   listarTareas(userId: string, cerradasDesde: Date): Promise<{ tarea: Task; inboundId: string | null }[]>;
 }
@@ -133,7 +139,10 @@ export function validarOp(x: unknown): Op | null {
     case 'tarea.reabrir':
     case 'tarea.manana':
     case 'tarea.hoy':
+    case 'tarea.sugerencia':
       return id ? { ...base, tipo: o.tipo, id } : null;
+    case 'tarea.fecha':
+      return id && esFecha(o.fecha) ? { ...base, tipo: 'tarea.fecha', id, fecha: o.fecha } : null;
     case 'foco.empezar': {
       const minutos = numero(o.minutos, 1, 240);
       return id && minutos != null ? { ...base, tipo: 'foco.empezar', id, minutos: Math.round(minutos) } : null;
@@ -165,6 +174,13 @@ export function validarOp(x: unknown): Op | null {
       const reglas = reglasDe((o.reglas ?? {}) as Record<string, unknown>);
       return id && reglas ? { ...base, tipo: 'ws.reglas', id, reglas } : null;
     }
+    case 'ws.renombrar': {
+      const name = texto(o.name, 60);
+      if (!id || !name) return null;
+      return { ...base, tipo: 'ws.renombrar', id, name, icon: texto(o.icon, 4) || name.charAt(0).toUpperCase() };
+    }
+    case 'ws.eliminar':
+      return id ? { ...base, tipo: 'ws.eliminar', id } : null;
     case 'perfil': {
       const p = (o.perfil ?? {}) as Record<string, unknown>;
       const perfil: PerfilApi = {
@@ -210,7 +226,34 @@ export function horaDe(at: string, ahora: Date): Date {
   return new Date(t);
 }
 
-const OPS_DE_TAREA = new Set(['tarea.crear', 'tarea.editar', 'tarea.ordenar', 'tarea.cerrar', 'tarea.reabrir', 'tarea.manana', 'tarea.hoy', 'foco.empezar', 'foco.terminar']);
+const OPS_DE_TAREA = new Set([
+  'tarea.crear',
+  'tarea.editar',
+  'tarea.ordenar',
+  'tarea.cerrar',
+  'tarea.reabrir',
+  'tarea.manana',
+  'tarea.hoy',
+  'tarea.fecha',
+  'tarea.sugerencia',
+  'foco.empezar',
+  'foco.terminar',
+]);
+
+// resolver() saca de "lo que falta" lo que la persona ya eligió. Si no queda nada, deja de estar
+// "Por revisar" (solo si faltaba algo concreto; la baja confianza se resuelve con "Listo").
+function resolver(t: TareaGuardada, item: 'fecha' | 'workspace'): Partial<NewTask> {
+  const falta = t.reviewMissing ?? [];
+  if (!falta.includes(item)) return {};
+  const quedan = falta.filter((f) => f !== item);
+  t.reviewMissing = quedan;
+  const set: Partial<NewTask> = { reviewMissing: quedan };
+  if (!quedan.length) {
+    set.needsReview = false;
+    t.needsReview = false;
+  }
+  return set;
+}
 
 // aplicarCambios() aplica las operaciones EN ORDEN y guarda todo junto.
 // Devuelve qué pasó con cada una (la app saca de su cola las que ya no hay que reintentar).
@@ -304,6 +347,7 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
             sortOrder: t.ord,
             estimateMin: t.min,
             status: 'open',
+            inboundMessageId: ligar,
             createdAt: at,
             updatedAt: at,
           },
@@ -343,6 +387,41 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
         r('ok');
         break;
       }
+      case 'ws.renombrar': {
+        if (!ws.has(o.id)) {
+          r('no_encontrada');
+          break;
+        }
+        escrituras.push({ t: 'ws.actualizar', id: o.id, set: { name: o.name, icon: o.icon, updatedAt: at } });
+        r('ok');
+        break;
+      }
+      case 'ws.eliminar': {
+        // Ya eliminado (reintento) o de otra persona: no hay nada que hacer.
+        if (!ws.has(o.id)) {
+          r('no_encontrada');
+          break;
+        }
+        // Cada tarea que queda sin workspace deja su evento (id fijo: un reintento no lo duplica).
+        for (const taskId of await repo.tareasDeWs(userId, o.id)) {
+          escrituras.push({
+            t: 'evento',
+            fila: {
+              id: uuidDe(o.opId + ':' + taskId),
+              userId,
+              taskId,
+              type: 'updated',
+              at,
+              timezone: tz,
+              meta: { campos: ['ws'], de: o.id, a: null, motivo: 'workspace_eliminado' },
+            },
+          });
+        }
+        escrituras.push({ t: 'ws.archivar', id: o.id, at });
+        ws.delete(o.id);
+        r('ok');
+        break;
+      }
       case 'perfil': {
         const p = o.perfil;
         escrituras.push({
@@ -364,7 +443,7 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
         switch (o.tipo) {
           case 'tarea.editar': {
             const set: Partial<NewTask> = {};
-            if ('ws' in o.cambios) set.workspaceId = wsOk(o.cambios.ws);
+            if ('ws' in o.cambios) Object.assign(set, { workspaceId: wsOk(o.cambios.ws) }, resolver(t, 'workspace'));
             if (o.cambios.title !== undefined) set.title = o.cambios.title;
             if (o.cambios.start !== undefined) set.firstStep = o.cambios.start || null;
             if (o.cambios.min !== undefined) set.estimateMin = o.cambios.min;
@@ -400,6 +479,20 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
             evento(o, t.id, 'updated', { campos: ['plannedFor'], de: t.plannedFor, a: hoy });
             t.status = 'open';
             t.plannedFor = hoy;
+            break;
+          case 'tarea.fecha': {
+            // Hoy o un día futuro. Una fecha pasada se toma como hoy.
+            const a = o.fecha < hoy ? hoy : o.fecha;
+            actualizar({ status: 'open', plannedFor: a, completedAt: null, ...resolver(t, 'fecha') });
+            evento(o, t.id, 'updated', { campos: ['plannedFor'], de: t.plannedFor, a });
+            t.status = 'open';
+            t.plannedFor = a;
+            break;
+          }
+          case 'tarea.sugerencia':
+            actualizar({ suggestionClosedAt: at, needsReview: false });
+            t.needsReview = false;
+            evento(o, t.id, 'updated', { campos: ['sugerencia'] });
             break;
           case 'foco.empezar':
             // La primera vez que se enfoca, la tarea queda "empezada".
@@ -444,6 +537,9 @@ export function armarTareas(filas: { tarea: Task; inboundId: string | null }[]):
     min: t.estimateMin ?? 15,
     start: t.firstStep ?? '',
     inboundId,
+    ...(t.aiCreated
+      ? { ai: true, banner: !t.suggestionClosedAt && t.status !== 'done', revisar: t.needsReview, falta: t.reviewMissing ?? [] }
+      : {}),
   }));
 }
 
