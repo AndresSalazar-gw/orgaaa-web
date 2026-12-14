@@ -33,6 +33,7 @@ export type WorkspaceNuevo = {
   icon: string;
   color: string;
   type: string;
+  description?: string; // "¿De qué se trata?" (opcional)
   channels: string[];
   people: string[];
   keywords: string[];

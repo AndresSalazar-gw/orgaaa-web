@@ -30,7 +30,7 @@ export function repoEnMemoria() {
   ]);
   const tareas = new Map<string, NewTask>();
   const eventos = new Map<string, NewTaskEvent>();
-  const ws = new Map<string, { id: string; userId: string; name: string; icon?: string; archivedAt?: Date | null }>();
+  const ws = new Map<string, { id: string; userId: string; name: string; icon?: string; description?: string | null; archivedAt?: Date | null }>();
   const reglas = new Map<string, ReglaNueva[]>();
   const entrantes = new Map<string, { id: string; userId: string; taskId: string | null; status: string }>();
   const guardados: Escritura[][] = [];
@@ -84,7 +84,7 @@ export function repoEnMemoria() {
           const m = entrantes.get(e.id);
           if (m && m.userId === userId && !m.taskId) Object.assign(m, { taskId: e.taskId, status: 'converted' });
         } else if (e.t === 'ws.insertar') {
-          if (!ws.has(e.fila.id!)) ws.set(e.fila.id!, { id: e.fila.id!, userId, name: e.fila.name });
+          if (!ws.has(e.fila.id!)) ws.set(e.fila.id!, { id: e.fila.id!, userId, name: e.fila.name, description: e.fila.description ?? null });
           reglas.set(e.fila.id!, e.reglas);
         } else if (e.t === 'reglas.reemplazar') {
           reglas.set(e.wsId, e.reglas);
@@ -291,6 +291,26 @@ describe('aplicarCambios', () => {
     entrantes.set(ajeno, { id: ajeno, userId: OTRO, taskId: null, status: 'new' });
     await aplicarCambios(repo, YO, [crear({ inboundId: ajeno }).op], AHORA);
     expect(entrantes.get(ajeno)?.taskId).toBeNull();
+  });
+
+  it('workspace nuevo con "¿De qué se trata?": se guarda la descripción (recortada); vacía no se manda', async () => {
+    const { repo, ws } = repoEnMemoria();
+    const a = nuevoUuid();
+    const b = nuevoUuid();
+    const base = { icon: 'T', color: '#FF6FCF', type: 'Trabajo', channels: [], people: [], keywords: [], time: [] };
+    await aplicarCambios(
+      repo,
+      YO,
+      [
+        op({ tipo: 'ws.crear', ws: { id: a, name: 'Trabajo', description: '  mi trabajo, artes y reels para clientes ', ...base } }),
+        op({ tipo: 'ws.crear', ws: { id: b, name: 'Casa', description: '', ...base } }),
+      ],
+      AHORA,
+    );
+    expect(ws.get(a)!.description).toBe('mi trabajo, artes y reels para clientes');
+    expect(ws.get(b)!.description).toBeNull();
+    const largo = validarOp(op({ tipo: 'ws.crear', ws: { id: a, name: 'X', description: 'x'.repeat(500), ...base } }));
+    expect((largo as Extract<Op, { tipo: 'ws.crear' }>).ws.description).toHaveLength(140);
   });
 
   it('workspace nuevo con reglas; después Orga aprende y se reemplazan', async () => {

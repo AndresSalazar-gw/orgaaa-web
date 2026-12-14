@@ -72,6 +72,7 @@ export function wsDesdeApi(w: WorkspaceApi): Workspace {
     icon: w.icon,
     color: w.color,
     type: w.type,
+    ...(w.description ? { description: w.description } : {}),
     channels: w.channels,
     people: w.people,
     keywords: w.keywords,

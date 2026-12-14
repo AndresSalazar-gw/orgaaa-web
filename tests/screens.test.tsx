@@ -48,6 +48,7 @@ import TaskDrawer from '@/screens/daily/TaskDrawer';
 import Orga from '@/screens/orga/Orga';
 import Cuenta from '@/screens/cuenta/Cuenta';
 import NuevoWorkspace from '@/screens/cuenta/NuevoWorkspace';
+import { addWs } from '@/screens/cuenta/actions';
 import ConnectModal from '@/screens/cuenta/ConnectModal';
 import ShareModal from '@/screens/cuenta/ShareModal';
 import TourModal from '@/chrome/TourModal';
@@ -89,6 +90,14 @@ const entry: [RouteName, ComponentType][] = [
   ['crear-perfil', CrearPerfil],
 ];
 
+// escribir() cambia el valor de un input como lo haría la persona (React escucha "input").
+function escribir(input: HTMLInputElement, valor: string) {
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, valor);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
 describe('pantallas de entrada', () => {
   it.each(entry)('%s', (route, C) => {
     resetS();
@@ -128,6 +137,28 @@ describe('pantallas de la app', () => {
   it('nuevo-workspace', () => {
     loggedIn('nuevo-workspace');
     render(<Shell><NuevoWorkspace /></Shell>);
+  });
+  it('nuevo-workspace en 2 pasos: nombre + "¿De qué se trata?" → resumen → crea con descripción', () => {
+    loggedIn('cuenta');
+    act(() => addWs());
+    const { container, getByLabelText, getByText } = render(<Shell><NuevoWorkspace /></Shell>);
+    expect(container.textContent).toContain('1 de 2');
+    expect(container.textContent).not.toContain('¿De dónde llegan');
+    expect(container.textContent).not.toContain('son parte');
+    expect(container.textContent).not.toContain('lo identifican');
+    const desc = getByLabelText('¿De qué se trata?') as HTMLInputElement;
+    expect(desc.placeholder).toBe('Ej: mi trabajo, artes y reels para clientes');
+    escribir(getByLabelText('Nombre del workspace') as HTMLInputElement, 'Estudio');
+    escribir(desc, 'artes y reels para clientes');
+    act(() => getByText('Continuar').click());
+    expect(container.textContent).toContain('2 de 2');
+    expect(container.textContent).toContain('Orga ya sabe');
+    expect(container.textContent).toContain('artes y reels para clientes');
+    expect(container.textContent).toContain('Si Orga no está seguro, te pregunta. Cada vez que corregís, aprende.');
+    const antes = S().workspaces.length;
+    act(() => getByText('Crear workspace').click());
+    const w = S().workspaces[antes];
+    expect(w).toMatchObject({ name: 'Estudio', description: 'artes y reels para clientes', channels: [], people: [], time: [] });
   });
 });
 

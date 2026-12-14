@@ -1131,12 +1131,6 @@ export const st = stylex.create({
   nwName: {
     maxWidth: '460px',
   },
-  nwHint: {
-    fontSize: '14px',
-  },
-  nwGap: {
-    height: '20px',
-  },
   skip: {
     fontSize: '14px',
     color: { default: colors.mu, ':hover': '#fff' },
@@ -1164,12 +1158,6 @@ export const st = stylex.create({
     backgroundColor: '#fff',
     color: '#111',
   },
-  addrow: {
-    display: 'flex',
-    gap: '8px',
-    marginTop: '12px',
-    maxWidth: '420px',
-  },
   rules: {
     paddingTop: { default: '22px', [MQ.phone]: '18px' },
     paddingRight: { default: '22px', [MQ.phone]: '18px' },
@@ -1189,13 +1177,10 @@ export const st = stylex.create({
     fontSize: '18px',
     fontWeight: 600,
   },
-  rule: {
-    fontSize: '14px',
-    display: 'grid',
-    gridTemplateColumns: '120px 1fr',
-    gap: '10px',
-  },
-  ruleSpan: {
+  nwDesc: {
+    margin: 0,
+    fontSize: '14.5px',
+    lineHeight: 1.45,
     color: colors.mu,
   },
   nwReady: {

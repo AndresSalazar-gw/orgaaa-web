@@ -166,6 +166,7 @@ export function validarOp(x: unknown): Op | null {
           icon: texto(w.icon, 4) || name.charAt(0).toUpperCase(),
           color: /^#[0-9a-f]{3,8}$/i.test(String(w.color)) ? String(w.color) : '#EF7A35',
           type: texto(w.type, 40) || 'Personal',
+          description: texto(w.description, 140) ?? '',
           ...reglas,
         },
       };
@@ -371,7 +372,18 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
         }
         escrituras.push({
           t: 'ws.insertar',
-          fila: { id: w.id, userId, name: w.name, icon: w.icon, color: w.color, type: w.type, position: ws.size, createdAt: at, updatedAt: at },
+          fila: {
+            id: w.id,
+            userId,
+            name: w.name,
+            icon: w.icon,
+            color: w.color,
+            type: w.type,
+            ...(w.description ? { description: w.description } : {}),
+            position: ws.size,
+            createdAt: at,
+            updatedAt: at,
+          },
           reglas: filasDeReglas(w),
         });
         ws.add(w.id);

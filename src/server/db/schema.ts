@@ -105,6 +105,8 @@ export const workspaces = pgTable(
     icon: text('icon').notNull().default(''),
     color: text('color').notNull().default('#EF7A35'),
     type: text('type').notNull().default('Personal'),
+    // "¿De qué se trata?" (opcional): con esto Orga entiende qué tareas van acá.
+    description: text('description'),
     position: integer('position').notNull().default(0),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: creada(),
