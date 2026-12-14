@@ -335,6 +335,36 @@ export const aiUsage = pgTable(
   (t) => [index('ai_usage_user_at_idx').on(t.userId, t.createdAt)],
 );
 
+/* ---------- lista de espera (landing pública) ---------- */
+// Qué hace la persona que se anota (la landing pregunta "¿Estudiás, trabajás o las dos?").
+export const waitlistPerfilEnum = pgEnum('waitlist_perfil', ['estudia', 'trabaja', 'ambos']);
+
+// waitlist: gente que se anotó desde la landing. NO cuelga de users: todavía no tiene cuenta.
+// El email se guarda normalizado (sin espacios y en minúsculas) y es único: anotarse dos veces no duplica.
+// La posición ("Sos el #N") se calcula por orden de llegada (created_at, id).
+export const waitlist = pgTable(
+  'waitlist',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    nombre: text('nombre').notNull(),
+    email: text('email').notNull().unique(),
+    whatsapp: text('whatsapp'), // formato internacional (+50370000000), opcional
+    perfil: waitlistPerfilEnum('perfil').notNull(),
+    // Permisos separados y explícitos (los checkboxes arrancan sin marcar).
+    consentimientoEmail: boolean('consentimiento_email').notNull().default(false),
+    consentimientoWhatsapp: boolean('consentimiento_whatsapp').notNull().default(false),
+    // De dónde vino (?src=qr-evento) y las UTM de la campaña, si las hay.
+    fuente: text('fuente'),
+    utmSource: text('utm_source'),
+    utmMedium: text('utm_medium'),
+    utmCampaign: text('utm_campaign'),
+    utmContent: text('utm_content'),
+    utmTerm: text('utm_term'),
+    createdAt: creada(),
+  },
+  (t) => [index('waitlist_orden_idx').on(t.createdAt, t.id)],
+);
+
 // Tipos de fila, para usar en el resto del servidor.
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
@@ -349,3 +379,5 @@ export type NewTaskEvent = typeof taskEvents.$inferInsert;
 export type WhatsappLink = typeof whatsappLinks.$inferSelect;
 export type InboundMessage = typeof inboundMessages.$inferSelect;
 export type NewAiUsage = typeof aiUsage.$inferInsert;
+export type Waitlist = typeof waitlist.$inferSelect;
+export type NewWaitlist = typeof waitlist.$inferInsert;

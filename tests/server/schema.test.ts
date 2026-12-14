@@ -11,7 +11,7 @@ const tablas = (Object.values(schema) as unknown[]).filter((v): v is PgTable => 
 const config = (t: PgTable) => getTableConfig(t);
 
 describe('esquema de la base', () => {
-  it('tiene las 12 tablas (11 base + ai_usage)', () => {
+  it('tiene las 13 tablas (11 base + ai_usage + waitlist)', () => {
     expect(tablas.map((t) => config(t).name).sort()).toEqual(
       [
         'ai_usage',
@@ -23,6 +23,7 @@ describe('esquema de la base', () => {
         'tasks',
         'user_settings',
         'users',
+        'waitlist',
         'whatsapp_links',
         'workspace_rules',
         'workspaces',
@@ -30,10 +31,11 @@ describe('esquema de la base', () => {
     );
   });
 
-  it('cada tabla (menos users) está ligada al usuario de Clerk y se borra con él', () => {
+  it('cada tabla (menos users y waitlist) está ligada al usuario de Clerk y se borra con él', () => {
     for (const t of tablas) {
       const c = config(t);
-      if (c.name === 'users') continue;
+      // waitlist es de gente que todavía no tiene cuenta.
+      if (c.name === 'users' || c.name === 'waitlist') continue;
       const col = c.columns.find((x) => x.name === 'user_id');
       expect(col, `${c.name} no tiene user_id`).toBeDefined();
       expect(col?.notNull, `${c.name}.user_id puede quedar vacío`).toBe(true);
@@ -69,5 +71,12 @@ describe('esquema de la base', () => {
     expect(wa.find((c) => c.name === 'user_id')?.isUnique).toBe(true);
     const unico = config(schema.inboundMessages).indexes.find((i) => i.config.name === 'inbound_messages_origen_unico');
     expect(unico?.config.unique).toBe(true);
+  });
+
+  it('lista de espera: email único y consentimientos sin marcar por defecto', () => {
+    const cols = config(schema.waitlist).columns;
+    expect(cols.find((c) => c.name === 'email')?.isUnique).toBe(true);
+    expect(cols.find((c) => c.name === 'consentimiento_email')?.default).toBe(false);
+    expect(cols.find((c) => c.name === 'consentimiento_whatsapp')?.default).toBe(false);
   });
 });
