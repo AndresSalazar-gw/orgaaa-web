@@ -11,6 +11,7 @@
    se puede abrir a visitantes sin sesión con ORGA_DEMO_ABIERTO=1 (con un límite más bajo).
    ========================================================= */
 import { auth } from '@clerk/nextjs/server';
+import { tieneAcceso } from '@/server/sesion';
 
 export const runtime = 'nodejs';
 
@@ -382,6 +383,8 @@ async function responderOrga(req: Request) {
   const { userId } = await auth();
   const demoAbierto = process.env.ORGA_DEMO_ABIERTO === '1';
   if (!userId && !demoAbierto) return error('Iniciá sesión para hablar con Orga.', 401);
+  // Acceso cerrado: con sesión, solo los correos permitidos.
+  if (userId && !(await tieneAcceso(userId))) return error('Todavía estás en lista de espera.', 403);
   const clave = userId ? 'u:' + userId : 'ip:' + ip;
   const limitePedidos = userId ? LIMITE_POR_MINUTO : LIMITE_DEMO_POR_MINUTO;
   if (demasiadosPedidos(clave, limitePedidos)) return error('Vas muy rápido. Esperá un minuto y probá otra vez.', 429);

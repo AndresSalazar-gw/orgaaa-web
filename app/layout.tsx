@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="es" className={`${geist.variable} ${cond.variable} ${hand.variable}`}>
       <body>
         {/* Clerk maneja la sesión; las pantallas de login son nuestras (src/screens/entry). */}
-        <ClerkProvider signInUrl="/iniciar-sesion" signUpUrl="/registro" afterSignOutUrl="/bienvenida">
+        <ClerkProvider signInUrl="/iniciar-sesion" signUpUrl="/" afterSignOutUrl="/bienvenida">
           <Providers>{children}</Providers>
         </ClerkProvider>
       </body>

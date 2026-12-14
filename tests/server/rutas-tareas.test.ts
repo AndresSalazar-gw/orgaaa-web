@@ -7,8 +7,17 @@ import { nuevoUuid } from '@/server/tareas/contrato';
 const sesion = vi.hoisted(() => ({ userId: null as string | null }));
 vi.mock('@clerk/nextjs/server', () => ({
   auth: async () => ({ userId: sesion.userId }),
-  currentUser: async () => ({ firstName: 'Sofía', primaryEmailAddress: { emailAddress: 'sofia@ejemplo.com' } }),
+  // user_bloqueado tiene un correo que no está en la lista de acceso.
+  currentUser: async () => ({
+    firstName: 'Sofía',
+    primaryEmailAddress: {
+      emailAddress: sesion.userId === 'user_bloqueado' ? 'curioso@gmail.com' : 'sofia@ejemplo.com',
+      verification: { status: 'verified' },
+    },
+  }),
 }));
+// Acceso cerrado: solo entra el correo de la lista.
+process.env.ORGA_CORREOS_PERMITIDOS = 'sofia@ejemplo.com';
 vi.mock('@/server/db/client', () => ({ getDb: () => ({}), SinBaseError: class extends Error {} }));
 
 // Repos de mentira compartidos por las rutas.
@@ -69,6 +78,16 @@ describe('GET /api/estado', () => {
     const n = mem.obtenerMe;
     const r = await estado.GET();
     expect(r.status).toBe(401);
+    expect(mem.obtenerMe).toBe(n);
+  });
+
+  it('con sesión pero fuera de la lista de acceso responde 403 y no toca la base', async () => {
+    const n = mem.obtenerMe;
+    sesion.userId = 'user_bloqueado';
+    const r = await estado.GET();
+    expect(r.status).toBe(403);
+    expect((await r.json()).espera).toBe(true);
+    expect((await post({ ops: [opCrear()] })).status).toBe(403);
     expect(mem.obtenerMe).toBe(n);
   });
 

@@ -5,10 +5,11 @@
    Todavía no la usa ninguna pantalla (PR "base de datos").
    La lógica vive en src/server/users (sin Next.js): acá solo está el "enchufe" HTTP.
    ========================================================= */
-import { auth, currentUser } from '@clerk/nextjs/server';
+import { currentUser } from '@clerk/nextjs/server';
 import { getDb, SinBaseError } from '@/server/db/client';
 import { obtenerMe } from '@/server/users/me';
 import { meRepoDrizzle } from '@/server/users/me-repo';
+import { exigirAcceso } from '@/server/sesion';
 
 export const runtime = 'nodejs';
 // Siempre datos frescos: nada de caché para el perfil de una persona.
@@ -20,9 +21,10 @@ function json(data: unknown, status = 200) {
 }
 
 export async function GET() {
-  // 1) ¿Hay sesión? Sin sesión, 401.
-  const { userId } = await auth();
-  if (!userId) return json({ error: 'Iniciá sesión.' }, 401);
+  // Sin sesión 401; con sesión pero fuera de la lista de acceso, 403.
+  const acceso = await exigirAcceso();
+  if (acceso instanceof Response) return acceso;
+  const { userId } = acceso;
 
   try {
     const db = getDb();

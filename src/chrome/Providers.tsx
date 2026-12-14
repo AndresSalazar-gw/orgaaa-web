@@ -4,6 +4,7 @@
    1) Lee el estado guardado (localStorage) una sola vez, ya en el navegador.
    2) Registra el router de Next.js para que go() funcione desde cualquier lado.
    3) Copia la sesión de Clerk al estado (S.authed, perfil) cada vez que cambia.
+      Acceso cerrado: si el correo no está permitido, cierra la sesión y manda a /lista-espera.
       Con sesión, el estado sale de la base (modo cuenta); sin sesión, de la demo.
    4) Mantiene UI.route igual a la URL y aplica guard() (sin sesión → bienvenida, etc.).
    5) Hasta leer localStorage Y saber si hay sesión en Clerk no dibuja nada
@@ -12,7 +13,8 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useClerk, useUser } from '@clerk/nextjs';
-import { applyUser, setClerk, type ClerkUser } from '@/lib/auth';
+import { consultarAcceso, recordarCorreoEnEspera } from '@/lib/acceso';
+import { applyUser, setClerk, signOutClerk, type ClerkUser } from '@/lib/auth';
 import { loadS, setS, useS } from '@/state/store';
 import { sincronizarSesion } from '@/state/sync';
 import { setUI, UI, useUI } from '@/state/ui';
@@ -53,11 +55,21 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     let vivo = true;
     const u = (user as ClerkUser | null | undefined) ?? null;
     const onboarded = !!(u?.unsafeMetadata as { onboarded?: boolean } | undefined)?.onboarded;
-    void sincronizarSesion(u ? u.id : null, onboarded).then(() => {
+    void (async () => {
+      // Acceso cerrado: antes de entrar, el servidor confirma que el correo está en la lista.
+      // Si no está: se cierra la sesión y va a "Todavía estás en lista de espera".
+      // (Si no se pudo preguntar, sigue: las rutas del servidor igual responden 403.)
+      if (u && (await consultarAcceso()) === false) {
+        if (!vivo) return;
+        recordarCorreoEnEspera(u.primaryEmailAddress?.emailAddress ?? '');
+        await signOutClerk('/lista-espera');
+        return;
+      }
+      await sincronizarSesion(u ? u.id : null, onboarded);
       if (!vivo) return;
       applyUser(u);
       setUI((x) => void (x.hydrated = true));
-    });
+    })();
     return () => {
       vivo = false;
     };

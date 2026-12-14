@@ -40,6 +40,7 @@ import Bienvenida from '@/screens/entry/Bienvenida';
 import IniciarSesion from '@/screens/entry/IniciarSesion';
 import Registro from '@/screens/entry/Registro';
 import SsoCallback from '@/screens/entry/SsoCallback';
+import ListaEspera from '@/screens/entry/ListaEspera';
 import Intro from '@/screens/entry/Intro';
 import CrearPerfil from '@/screens/entry/CrearPerfil';
 import Hoy from '@/screens/daily/Hoy';
@@ -88,6 +89,7 @@ const entry: [RouteName, ComponentType][] = [
   ['sso-callback', SsoCallback],
   ['intro', Intro],
   ['crear-perfil', CrearPerfil],
+  ['lista-espera', ListaEspera],
 ];
 
 // escribir() cambia el valor de un input como lo haría la persona (React escucha "input").
@@ -485,5 +487,17 @@ describe('ruta raíz /', () => {
     render(<Home />);
     expect(nav.replaced).toEqual(['/semana']);
     window.location.hash = '';
+  });
+});
+
+describe('acceso cerrado (rutas)', () => {
+  it('/registro ya no existe para el público: sin sesión va a la bienvenida, con sesión a hoy', async () => {
+    const { guard } = await import('@/lib/routes');
+    resetS();
+    expect(guard('registro')).toBe('bienvenida');
+    expect(guard('lista-espera')).toBe('lista-espera');
+    loggedIn('hoy');
+    expect(guard('registro')).toBe('hoy');
+    expect(guard('lista-espera')).toBe('hoy');
   });
 });

@@ -78,9 +78,9 @@ export default function Bienvenida() {
         <button
           type="button"
           {...stylex.props(isB ? ui.kbtn : ui.wbtn, st.actBtn)}
-          onClick={() => go('registro')}
+          onClick={() => window.location.assign('/#lista')}
         >
-          Registrarte
+          Unirme a la lista de espera
         </button>
         <button type="button" {...stylex.props(st.ghost, isB && st.ghostB)} onClick={() => go('iniciar-sesion')}>
           Iniciar sesión

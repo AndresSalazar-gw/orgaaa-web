@@ -44,9 +44,10 @@ export function applyUser(user: ClerkUser | null): void {
 }
 
 // signOutClerk() cierra la sesión en Clerk (sin recargar: la app ya navega sola).
-export async function signOutClerk(): Promise<void> {
+// redirectUrl: a dónde va Clerk después (si no se pasa, usa afterSignOutUrl del layout).
+export async function signOutClerk(redirectUrl?: string): Promise<void> {
   try {
-    await clerk?.signOut();
+    await clerk?.signOut(redirectUrl ? { redirectUrl } : undefined);
   } catch {}
 }
 
@@ -65,7 +66,7 @@ function errCode(err: unknown): string {
 }
 
 const MSG: Record<string, string> = {
-  form_identifier_not_found: 'No encontramos esa cuenta. Registrate.',
+  form_identifier_not_found: 'Ese correo todavía no tiene acceso.',
   form_identifier_exists: 'Ese correo ya tiene cuenta. Iniciá sesión.',
   form_param_format_invalid: 'Revisá tu correo',
   form_param_nil: 'Revisá tu correo',

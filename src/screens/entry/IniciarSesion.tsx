@@ -4,7 +4,8 @@ import * as stylex from '@stylexjs/stylex';
 import { useSignIn } from '@clerk/nextjs';
 import { I } from '@/lib/icons';
 import { go } from '@/lib/routes';
-import { authError, finishAuth } from '@/lib/auth';
+import { recordarCorreoEnEspera } from '@/lib/acceso';
+import { authError, finishAuth, isAuthCode } from '@/lib/auth';
 import { useS } from '@/state/store';
 import { toast } from '@/state/ui';
 import { ui } from '@/styles/ui';
@@ -17,6 +18,7 @@ import { ico } from './ico';
 const OK_MAIL = /\S+@\S+\.\S+/;
 
 // IniciarSesion() entra con Google o con un código que llega al correo (Clerk, UI propia).
+// Es solo para el equipo: el registro público está cerrado (ver /lista-espera).
 export default function IniciarSesion() {
   const saved = useS((s) => s.profile.email);
   const { signIn, fetchStatus } = useSignIn();
@@ -41,6 +43,12 @@ export default function IniciarSesion() {
     }
     const { error } = await signIn.emailCode.sendCode({ emailAddress: mail });
     if (error) {
+      // Sin cuenta (el registro público está cerrado): va a la pantalla de lista de espera.
+      if (isAuthCode(error, 'form_identifier_not_found')) {
+        recordarCorreoEnEspera(mail);
+        go('lista-espera');
+        return false;
+      }
       toast(authError(error));
       return false;
     }
@@ -121,10 +129,10 @@ export default function IniciarSesion() {
             </form>
             <p {...stylex.props(ui.fine, st.ocultoEnCelular)}>Sin contraseñas: te llega un código al correo.</p>
             <p {...stylex.props(st.switch, st.switchCompacto)}>
-              ¿No tenés cuenta?{' '}
-              <button type="button" {...stylex.props(st.switchBtn)} onClick={() => go('registro')}>
-                Registrate
-              </button>
+              ¿Todavía no tenés acceso?{' '}
+              <a href="/#lista" {...stylex.props(st.switchBtn)}>
+                Anotate en la lista
+              </a>
             </p>
           </>
         )}

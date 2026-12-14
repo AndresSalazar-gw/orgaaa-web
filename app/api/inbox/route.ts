@@ -3,18 +3,20 @@
    Los mensajes que entraron por WhatsApp (los más nuevos primero), para "Te escribieron".
    Cada uno dice si Orga todavía lo está leyendo y qué tarea salió (la creó la IA o "→ tarea").
    ========================================================= */
-import { auth } from '@clerk/nextjs/server';
 import { getDb } from '@/server/db/client';
 import { errorDe, json } from '@/server/http';
 import { leyendo } from '@/server/ia/estado';
 import { whatsappRepoDrizzle } from '@/server/whatsapp/repo';
+import { exigirAcceso } from '@/server/sesion';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const { userId } = await auth();
-  if (!userId) return json({ error: 'Iniciá sesión.' }, 401);
+  // Sin sesión 401; con sesión pero fuera de la lista de acceso, 403.
+  const acceso = await exigirAcceso();
+  if (acceso instanceof Response) return acceso;
+  const { userId } = acceso;
   try {
     const filas = await whatsappRepoDrizzle(getDb()).listarEntrantes(userId, 30);
     const ahora = new Date();
