@@ -304,6 +304,7 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
             sortOrder: t.ord,
             estimateMin: t.min,
             status: 'open',
+            inboundMessageId: ligar,
             createdAt: at,
             updatedAt: at,
           },

@@ -48,7 +48,7 @@ export function whatsappRepoDrizzle(db: Db): WhatsappRepo {
         .values(d)
         .onConflictDoNothing({ target: [inboundMessages.source, inboundMessages.externalId] })
         .returning({ id: inboundMessages.id });
-      return f.length > 0;
+      return f[0]?.id ?? null;
     },
     async guardarCodigo(userId, hash, venceEn) {
       try {

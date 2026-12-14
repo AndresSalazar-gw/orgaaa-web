@@ -117,8 +117,11 @@ export function tareasRepoDrizzle(db: Db): TareasRepo {
         .orderBy(asc(tasks.sortOrder), asc(tasks.createdAt))
         .limit(500);
       // Si (por error) dos mensajes apuntan a la misma tarea, la tarea va una sola vez.
+      // Las tareas que la IA sacó de un mensaje (pueden ser varias) lo guardan en inbound_message_id.
       const vistas = new Set<string>();
-      return filas.filter((f) => !vistas.has(f.tarea.id) && vistas.add(f.tarea.id));
+      return filas
+        .filter((f) => !vistas.has(f.tarea.id) && vistas.add(f.tarea.id))
+        .map((f) => ({ tarea: f.tarea, inboundId: f.inboundId ?? f.tarea.inboundMessageId ?? null }));
     },
   };
 }

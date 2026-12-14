@@ -7,6 +7,7 @@
    Habla con la base a través de WhatsappRepo (real en repo.ts; los tests usan uno en memoria).
    ========================================================= */
 import type { InboundMessage, WhatsappLink } from '../db/schema';
+import { tipoDeMensaje } from './adjuntos';
 import { codigoEn, generarCodigo, hashCodigo, VIGENCIA_CODIGO_MS } from './codigo';
 import type { MensajeEntrante } from './proveedor';
 
@@ -18,8 +19,8 @@ export interface WhatsappRepo {
   // Vincula el número a esa fila: guarda el número, marca verificado y borra el código.
   // Si el número estaba en otra cuenta, se lo saca (el que manda el código demuestra que es suyo).
   vincular(linkId: string, numero: string, ahora: Date): Promise<void>;
-  // Guarda un mensaje entrante. Devuelve false si ya estaba (mismo proveedor + mismo id).
-  guardarEntrante(datos: NuevoEntrante): Promise<boolean>;
+  // Guarda un mensaje entrante. Devuelve su id, o null si ya estaba (mismo proveedor + mismo id).
+  guardarEntrante(datos: NuevoEntrante): Promise<string | null>;
   // Crea o reemplaza el código pendiente de la persona. Tira CodigoRepetidoError si el hash ya existe.
   guardarCodigo(userId: string, hash: string, venceEn: Date): Promise<void>;
   leerVinculo(userId: string): Promise<WhatsappLink | null>;
@@ -37,6 +38,8 @@ export type NuevoEntrante = {
   gist: string;
   receivedAt: Date;
   raw: Record<string, string>;
+  kind: 'text' | 'audio' | 'image' | 'other';
+  aiStatus: 'pending'; // queda en cola para que la IA lo lea en segundo plano
 };
 
 export class CodigoRepetidoError extends Error {
@@ -64,12 +67,22 @@ export function resumen(texto: string, medios: number): string {
   return t.length > 140 ? t.slice(0, 139).trimEnd() + '…' : t;
 }
 
+// gistInicial() = lo que se ve en "Te escribieron" antes de que Orga lo lea.
+function gistInicial(texto: string, medios: number, kind: NuevoEntrante['kind']): string {
+  if (texto.trim()) return resumen(texto, medios);
+  if (kind === 'audio') return 'Nota de voz';
+  if (kind === 'image') return 'Foto';
+  return resumen(texto, medios);
+}
+
 // procesarEntrante() decide qué hacer con un mensaje que llegó por WhatsApp.
+// alGuardar(id) avisa qué mensaje nuevo quedó guardado (el webhook se lo pasa a la IA).
 export async function procesarEntrante(
   repo: WhatsappRepo,
   m: MensajeEntrante,
   secreto: string,
   ahora: Date,
+  alGuardar?: (inboundId: string) => void,
 ): Promise<Resultado> {
   // 1) El "join palabra-palabra" del sandbox no es un mensaje para Orga.
   if (UNION_SANDBOX.test(m.texto)) return 'ignorado_union';
@@ -87,7 +100,8 @@ export async function procesarEntrante(
   // 3) Mensaje normal: solo se guarda si el número está vinculado a alguien.
   const link = await repo.buscarVerificadoPorNumero(m.desde);
   if (!link) return 'no_vinculado';
-  const nuevo = await repo.guardarEntrante({
+  const kind = tipoDeMensaje(m.crudo);
+  const id = await repo.guardarEntrante({
     userId: link.userId,
     source: 'wa',
     externalId: m.id,
@@ -95,11 +109,15 @@ export async function procesarEntrante(
     fromHandle: m.desde,
     chatName: 'WhatsApp',
     body: m.texto,
-    gist: resumen(m.texto, m.medios),
+    gist: gistInicial(m.texto, m.medios, kind),
     receivedAt: m.recibidoEn,
     raw: m.crudo,
+    kind,
+    aiStatus: 'pending',
   });
-  return nuevo ? 'guardado' : 'duplicado';
+  if (!id) return 'duplicado';
+  alGuardar?.(id);
+  return 'guardado';
 }
 
 // crearCodigoVinculo() genera un código nuevo para la persona (reemplaza el anterior si había).

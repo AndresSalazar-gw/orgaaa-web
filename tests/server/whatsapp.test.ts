@@ -38,9 +38,10 @@ function repoEnMemoria() {
       Object.assign(l, { phoneE164: numero, verifiedAt: ahora, verifyCodeHash: null, codeExpiresAt: null });
     },
     async guardarEntrante(d) {
-      if (entrantes.some((e) => e.source === d.source && e.externalId === d.externalId)) return false;
-      entrantes.push({ ...d, id: 'm' + entrantes.length });
-      return true;
+      if (entrantes.some((e) => e.source === d.source && e.externalId === d.externalId)) return null;
+      const id = 'm' + entrantes.length;
+      entrantes.push({ ...d, id });
+      return id;
     },
     async guardarCodigo(userId, hash, venceEn) {
       if (links.some((l) => l.verifyCodeHash === hash && l.userId !== userId)) throw new CodigoRepetidoError();
@@ -222,5 +223,19 @@ describe('crearCodigoVinculo y estadoVinculo', () => {
     expect((await estadoVinculo(repo, 'user_1', AHORA)).pendiente).toBe(true);
     await procesarEntrante(repo, mensaje('ORGA-7KQM'), SECRETO, AHORA);
     expect(await estadoVinculo(repo, 'user_1', AHORA)).toEqual({ vinculado: true, ultimos4: '1234', pendiente: false });
+  });
+});
+
+describe('procesarEntrante y la IA', () => {
+  it('un mensaje nuevo queda en cola para la IA (pending) y avisa su id; un duplicado no', async () => {
+    const { repo, entrantes } = repoEnMemoria();
+    await crearCodigoVinculo(repo, 'user_1', SECRETO, AHORA, () => 'ORGA-7KQM');
+    await procesarEntrante(repo, mensaje('ORGA-7KQM'), SECRETO, AHORA);
+    const avisados: string[] = [];
+    const m = mensaje('', { medios: 1, crudo: { NumMedia: '1', MediaUrl0: 'https://api.twilio.com/x', MediaContentType0: 'audio/ogg' } });
+    await procesarEntrante(repo, m, SECRETO, AHORA, (id) => avisados.push(id));
+    await procesarEntrante(repo, m, SECRETO, AHORA, (id) => avisados.push(id));
+    expect(avisados).toEqual([entrantes[0].id]);
+    expect(entrantes[0]).toMatchObject({ kind: 'audio', aiStatus: 'pending', gist: 'Nota de voz' });
   });
 });

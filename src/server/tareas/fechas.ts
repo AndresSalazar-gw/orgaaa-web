@@ -53,6 +53,39 @@ export function diasEntre(a: string, b: string): number {
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86_400_000);
 }
 
+// instanteEn() = el momento real (UTC) de una fecha AAAA-MM-DD y hora HH:MM vistas en esa zona.
+// Ej.: ('2026-12-18', '17:00', 'America/El_Salvador') → 2026-12-18T23:00:00Z.
+export function instanteEn(fecha: string, hora: string, tz: string): Date {
+  const [y, m, d] = fecha.split('-').map(Number);
+  const [h, mi] = hora.split(':').map(Number);
+  const comoUtc = Date.UTC(y, m - 1, d, h, mi);
+  // Diferencia entre la zona y UTC en ese momento (se calcula dos veces por los cambios de horario).
+  const desfase = (t: number) => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: zonaValida(tz),
+        hourCycle: 'h23',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+        .formatToParts(new Date(t))
+        .map((x) => [x.type, x.value]),
+    );
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - t;
+  };
+  const t1 = comoUtc - desfase(comoUtc);
+  return new Date(comoUtc - desfase(t1));
+}
+
+// diaSemana() = 0 domingo … 6 sábado, de una fecha AAAA-MM-DD.
+export function diaSemana(fecha: string): number {
+  const [y, m, d] = fecha.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
 const DIAS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
 // etiquetaDia() es la etiqueta corta que muestra la app: "Hoy", "Mañana", "Vie" o "20/12".
