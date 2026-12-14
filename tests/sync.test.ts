@@ -8,6 +8,7 @@ import { done, focus, move, sim, undo, unmove } from '@/state/actions';
 import { estadoVacio, mezclar, pendientesDe, tareaDesdeApi } from '@/state/cuenta';
 import { diffEstados } from '@/state/diff';
 import { openT } from '@/lib/core';
+import { eliminarWs, renombrarWs } from '@/screens/cuenta/actions';
 import { bannerDia, bannerListo, bannerWs, opcionesDia, tareaDelBanner } from '@/state/banner';
 import { cuentaActiva } from '@/state/modo';
 import { resetS, S, setS } from '@/state/store';
@@ -110,6 +111,53 @@ function estadoApi(tareas: TareaApi[], extra: Partial<EstadoApi> = {}): EstadoAp
     ...extra,
   };
 }
+
+describe('renombrar y eliminar workspace', () => {
+  const W = { id: nuevoUuid(), name: 'Trabajo', icon: 'T', color: '#EF7A35', type: 'Trabajo', channels: [], people: [], keywords: [], time: [] };
+  it('renombrar → ws.renombrar', () => {
+    const a = { ...cuentaCon([]), workspaces: [W] };
+    const ops = diffEstados(a, { ...a, workspaces: [{ ...W, name: 'Oficina', icon: 'O' }] }, ctx());
+    expect(ops).toMatchObject([{ tipo: 'ws.renombrar', id: W.id, name: 'Oficina', icon: 'O' }]);
+  });
+  it('eliminar → solo ws.eliminar (el servidor deja las tareas sin workspace, sin un editar por cada una)', () => {
+    const t = tarea({ ws: W.id });
+    const a = { ...cuentaCon([t]), workspaces: [W] };
+    const ops = diffEstados(a, { ...a, workspaces: [], tasks: [{ ...t, ws: null }] }, ctx());
+    expect(tipos(ops)).toEqual(['ws.eliminar']);
+  });
+  it('eliminarWs: saca el workspace, sus tareas quedan sin workspace y "Todo" vuelve a estar elegido', () => {
+    const t = tarea({ ws: W.id });
+    setS(() => ({ ...cuentaCon([t, tarea()]), workspaces: [W], ws: W.id }));
+    eliminarWs(W.id);
+    expect(S().workspaces).toEqual([]);
+    expect(S().tasks).toHaveLength(2);
+    expect(S().tasks[0].ws).toBeNull();
+    expect(S().ws).toBe('todo');
+  });
+  it('renombrarWs: no acepta vacío ni repetido; el ícono que era la inicial cambia', () => {
+    const otro = { ...W, id: nuevoUuid(), name: 'Personal', icon: 'P' };
+    setS(() => ({ ...cuentaCon([]), workspaces: [W, otro] }));
+    expect(renombrarWs(W.id, '  ')).toBe(false);
+    expect(renombrarWs(W.id, 'personal')).toBe(false);
+    expect(renombrarWs(W.id, 'Oficina')).toBe(true);
+    expect(S().workspaces[0]).toMatchObject({ name: 'Oficina', icon: 'O' });
+  });
+  it('mezclar: un workspace eliminado acá no vuelve mientras la base no confirma, y sus tareas van sin workspace', () => {
+    const t = tarea({ ws: W.id });
+    const local = { ...cuentaCon([{ ...t, ws: null }]), workspaces: [] };
+    const cola = [{ opId: nuevoUuid(), at: '', tipo: 'ws.eliminar', id: W.id }] as Op[];
+    const api: EstadoApi = {
+      user: { id: 'u', email: '', name: '', rubro: null, usos: [], apps: [], fuente: null, timezone: 'America/El_Salvador', onboardedAt: '2026-12-01' },
+      settings: { view: 'cards', bg: 'tinta', brandOpt: 'a', coachDone: true },
+      workspaces: [{ ...W, position: 0 }],
+      tareas: [{ id: t.id, ws: W.id, title: t.title, src: 'voz', from: 'Vos', chat: null, dueNote: null, plannedFor: HOY, status: 'open', prio: 2, ord: 1, min: 15, start: '', inboundId: null }],
+      hoy: HOY,
+    };
+    const s = mezclar(local, api, pendientesDe(cola));
+    expect(s.workspaces).toEqual([]);
+    expect(s.tasks[0].ws).toBeNull();
+  });
+});
 
 describe('tareas que creó Orga', () => {
   const api = (extra: Partial<TareaApi>): TareaApi => ({

@@ -42,7 +42,17 @@ export function diffEstados(a: AppState, b: AppState, ctx: Contexto): Op[] {
   const add = (o: SinBase<Op>) => ops.push({ ...o, opId: ctx.nuevoId(), at } as Op);
 
   /* ---------- workspaces (primero: las tareas nuevas pueden apuntar a uno nuevo) ---------- */
+  // Eliminados: el servidor deja sus tareas sin workspace (con su evento), así que acá no se manda
+  // un "editar" por cada tarea.
+  const eliminados = new Set<string>();
   if (a.workspaces !== b.workspaces) {
+    const ahora = new Set(b.workspaces.map((w) => w.id));
+    for (const w of a.workspaces) {
+      if (esUuid(w.id) && !ahora.has(w.id)) {
+        eliminados.add(w.id);
+        add({ tipo: 'ws.eliminar', id: w.id });
+      }
+    }
     const antes = new Map(a.workspaces.map((w) => [w.id, w]));
     for (const w of b.workspaces) {
       if (!esUuid(w.id)) continue;
@@ -52,6 +62,7 @@ export function diffEstados(a: AppState, b: AppState, ctx: Contexto): Op[] {
         add({ tipo: 'ws.crear', ws: { id: w.id, name: w.name, icon: w.icon, color: w.color, type: w.type, ...reglasDe(w) } });
         continue;
       }
+      if (p.name !== w.name || p.icon !== w.icon) add({ tipo: 'ws.renombrar', id: w.id, name: w.name, icon: w.icon });
       // Orga aprendió (persona o canal) o cambiaron las reglas.
       if (!mismaLista(p.channels, w.channels) || !mismaLista(p.people, w.people) || !mismaLista(p.keywords, w.keywords) || !mismaLista(p.time, w.time))
         add({ tipo: 'ws.reglas', id: w.id, reglas: reglasDe(w) });
@@ -73,7 +84,7 @@ export function diffEstados(a: AppState, b: AppState, ctx: Contexto): Op[] {
       }
       // Texto o workspace → "updated".
       const cambios: { ws?: string | null; title?: string; start?: string; min?: number } = {};
-      if (p.ws !== t.ws) cambios.ws = t.ws;
+      if (p.ws !== t.ws && !(t.ws === null && p.ws && eliminados.has(p.ws))) cambios.ws = t.ws;
       if (p.title !== t.title) cambios.title = t.title;
       if (p.start !== t.start) cambios.start = t.start;
       if (p.min !== t.min) cambios.min = t.min;

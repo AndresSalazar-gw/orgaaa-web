@@ -234,6 +234,28 @@ describe('tareas sin workspace = tareas normales', () => {
   });
 });
 
+describe('workspaces en Cuenta', () => {
+  it('renombrar y eliminar desde la fila (al eliminar, la tarea queda sin workspace)', () => {
+    cuentaReal([sinWs({ ws: ID(1) })], true);
+    const { container, getByText, getByLabelText } = render(<Shell><Cuenta pane="cuenta" /></Shell>);
+    act(() => getByLabelText('Renombrar La U').click());
+    const input = getByLabelText('Nuevo nombre para La U') as HTMLInputElement;
+    act(() => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, 'Facultad');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => getByText('Guardar').click());
+    expect(S().workspaces[0].name).toBe('Facultad');
+    act(() => getByLabelText('Eliminar Facultad').click());
+    expect(container.textContent).toContain('¿Eliminar «Facultad»?');
+    expect(container.textContent).toContain('Su tarea queda sin workspace. No se borra nada.');
+    act(() => getByText('Eliminar').click());
+    expect(S().workspaces).toEqual([]);
+    expect(S().tasks[0].ws).toBeNull();
+  });
+});
+
 describe('banner de Orga en Hoy', () => {
   const deIA = (extra: Partial<Task> = {}) =>
     sinWs({ title: 'Hacer prototipos', src: 'wa', ai: true, banner: true, revisar: false, falta: [], plannedFor: '2026-12-13', ...extra });

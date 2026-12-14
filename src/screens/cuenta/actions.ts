@@ -120,6 +120,41 @@ export function addWs(): void {
   go('nuevo-workspace');
 }
 
+// renombrarWs() cambia el nombre de un workspace. Si el ícono era su inicial, pasa a ser la nueva.
+// Devuelve false si el nombre queda vacío o ya lo usa otro workspace.
+export function renombrarWs(id: string, nombre: string): boolean {
+  const name = nombre.replace(/\s+/g, ' ').trim().slice(0, 60);
+  const s = S();
+  const w = s.workspaces.find((x) => x.id === id);
+  if (!w || !name) return false;
+  if (name === w.name) return true;
+  if (s.workspaces.some((x) => x.id !== id && x.name.toLowerCase() === name.toLowerCase())) {
+    toast('Ya tenés un workspace con ese nombre');
+    return false;
+  }
+  setS((d) => {
+    const x = d.workspaces.find((y) => y.id === id);
+    if (!x) return;
+    if (!x.icon || x.icon === x.name.charAt(0).toUpperCase()) x.icon = name.charAt(0).toUpperCase();
+    x.name = name;
+  });
+  toast('Listo: ahora se llama ' + name);
+  return true;
+}
+
+// eliminarWs() saca un workspace. Sus tareas NO se borran: quedan sin workspace (se ven en "Todo").
+// Con cuenta real, en la base queda archivado.
+export function eliminarWs(id: string): void {
+  const w = S().workspaces.find((x) => x.id === id);
+  if (!w) return;
+  setS((d) => {
+    d.workspaces = d.workspaces.filter((x) => x.id !== id);
+    for (const t of d.tasks) if (t.ws === id) t.ws = null;
+    if (d.ws === id) d.ws = 'todo';
+  });
+  toast('Eliminaste ' + w.name + '. Sus tareas siguen, sin workspace.');
+}
+
 // nwSetName() guarda el nombre mientras lo escribís (antes nwCap leía #nwname).
 export function nwSetName(name: string): void {
   setS((d) => {

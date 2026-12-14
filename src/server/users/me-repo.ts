@@ -2,7 +2,7 @@
    ORGAAA · MeRepo con Drizzle (la versión real, contra Neon)
    Solo consultas: la lógica está en me.ts. Todo filtra por el userId de Clerk.
    ========================================================= */
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { userSettings, users, workspaceRules, workspaces } from '../db/schema';
 import type { MeRepo } from './me';
@@ -26,7 +26,11 @@ export function meRepoDrizzle(db: Db): MeRepo {
       await db.insert(userSettings).values({ userId }).onConflictDoNothing({ target: userSettings.userId });
     },
     async listarWorkspaces(userId) {
-      return db.select().from(workspaces).where(eq(workspaces.userId, userId));
+      // Los eliminados quedan archivados (archived_at): no se muestran.
+      return db
+        .select()
+        .from(workspaces)
+        .where(and(eq(workspaces.userId, userId), isNull(workspaces.archivedAt)));
     },
     async listarReglas(userId) {
       return db.select().from(workspaceRules).where(eq(workspaceRules.userId, userId));

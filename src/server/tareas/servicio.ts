@@ -37,6 +37,9 @@ export type Escritura =
   | { t: 'entrante.ligar'; id: string; taskId: string }
   | { t: 'ws.insertar'; fila: NewWorkspace; reglas: ReglaNueva[] }
   | { t: 'reglas.reemplazar'; wsId: string; reglas: ReglaNueva[] }
+  | { t: 'ws.actualizar'; id: string; set: { name: string; icon: string; updatedAt: Date } }
+  // Archiva el workspace y deja sus tareas sin workspace.
+  | { t: 'ws.archivar'; id: string; at: Date }
   | { t: 'usuario.perfil'; set: { name: string; rubro: string | null; usos: string[]; apps: string[]; fuente: string | null }; onboardedAt: Date | null };
 
 export interface TareasRepo {
@@ -52,6 +55,8 @@ export interface TareasRepo {
   // Mensaje de "Te escribieron" de esa persona (o null).
   entrante(userId: string, id: string): Promise<{ id: string; taskId: string | null } | null>;
   guardar(userId: string, escrituras: Escritura[]): Promise<void>;
+  // Ids de las tareas de la persona que están en ese workspace (para dejar su evento al eliminarlo).
+  tareasDeWs(userId: string, wsId: string): Promise<string[]>;
   // Tareas abiertas y movidas, más las cerradas desde `cerradasDesde`.
   listarTareas(userId: string, cerradasDesde: Date): Promise<{ tarea: Task; inboundId: string | null }[]>;
 }
@@ -169,6 +174,13 @@ export function validarOp(x: unknown): Op | null {
       const reglas = reglasDe((o.reglas ?? {}) as Record<string, unknown>);
       return id && reglas ? { ...base, tipo: 'ws.reglas', id, reglas } : null;
     }
+    case 'ws.renombrar': {
+      const name = texto(o.name, 60);
+      if (!id || !name) return null;
+      return { ...base, tipo: 'ws.renombrar', id, name, icon: texto(o.icon, 4) || name.charAt(0).toUpperCase() };
+    }
+    case 'ws.eliminar':
+      return id ? { ...base, tipo: 'ws.eliminar', id } : null;
     case 'perfil': {
       const p = (o.perfil ?? {}) as Record<string, unknown>;
       const perfil: PerfilApi = {
@@ -372,6 +384,41 @@ export async function aplicarCambios(repo: TareasRepo, userId: string, crudas: u
           break;
         }
         escrituras.push({ t: 'reglas.reemplazar', wsId: o.id, reglas: filasDeReglas(o.reglas) });
+        r('ok');
+        break;
+      }
+      case 'ws.renombrar': {
+        if (!ws.has(o.id)) {
+          r('no_encontrada');
+          break;
+        }
+        escrituras.push({ t: 'ws.actualizar', id: o.id, set: { name: o.name, icon: o.icon, updatedAt: at } });
+        r('ok');
+        break;
+      }
+      case 'ws.eliminar': {
+        // Ya eliminado (reintento) o de otra persona: no hay nada que hacer.
+        if (!ws.has(o.id)) {
+          r('no_encontrada');
+          break;
+        }
+        // Cada tarea que queda sin workspace deja su evento (id fijo: un reintento no lo duplica).
+        for (const taskId of await repo.tareasDeWs(userId, o.id)) {
+          escrituras.push({
+            t: 'evento',
+            fila: {
+              id: uuidDe(o.opId + ':' + taskId),
+              userId,
+              taskId,
+              type: 'updated',
+              at,
+              timezone: tz,
+              meta: { campos: ['ws'], de: o.id, a: null, motivo: 'workspace_eliminado' },
+            },
+          });
+        }
+        escrituras.push({ t: 'ws.archivar', id: o.id, at });
+        ws.delete(o.id);
         r('ok');
         break;
       }

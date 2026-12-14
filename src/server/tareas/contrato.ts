@@ -63,6 +63,9 @@ export type Op = Base &
     | { tipo: 'foco.terminar'; id: string; minutos: number; motivo: 'tiempo' | 'cerrada' | 'cortado' }
     | { tipo: 'ws.crear'; ws: WorkspaceNuevo }
     | { tipo: 'ws.reglas'; id: string; reglas: Reglas }
+    | { tipo: 'ws.renombrar'; id: string; name: string; icon: string }
+    // Eliminar = archivar: sus tareas quedan sin workspace (no se borran), cada una con su evento.
+    | { tipo: 'ws.eliminar'; id: string }
     | { tipo: 'perfil'; perfil: PerfilApi; onboarded: boolean }
   );
 export type TipoOp = Op['tipo'];

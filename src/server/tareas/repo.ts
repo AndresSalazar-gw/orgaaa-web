@@ -43,6 +43,19 @@ export function tareasRepoDrizzle(db: Db): TareasRepo {
           s.push(db.insert(workspaceRules).values(e.reglas.map((r) => ({ ...r, workspaceId: e.wsId, userId }))).onConflictDoNothing());
         return s;
       }
+      case 'ws.actualizar':
+        return [db.update(workspaces).set(e.set).where(and(eq(workspaces.id, e.id), eq(workspaces.userId, userId)))];
+      case 'ws.archivar':
+        return [
+          db
+            .update(tasks)
+            .set({ workspaceId: null, updatedAt: e.at })
+            .where(and(eq(tasks.workspaceId, e.id), eq(tasks.userId, userId))),
+          db
+            .update(workspaces)
+            .set({ archivedAt: e.at, updatedAt: e.at })
+            .where(and(eq(workspaces.id, e.id), eq(workspaces.userId, userId))),
+        ];
       case 'usuario.perfil':
         return [
           db
@@ -87,6 +100,13 @@ export function tareasRepoDrizzle(db: Db): TareasRepo {
         .from(workspaces)
         .where(and(eq(workspaces.userId, userId), isNull(workspaces.archivedAt)));
       return f.map((w) => w.id);
+    },
+    async tareasDeWs(userId, wsId) {
+      const f = await db
+        .select({ id: tasks.id })
+        .from(tasks)
+        .where(and(eq(tasks.userId, userId), eq(tasks.workspaceId, wsId)));
+      return f.map((t) => t.id);
     },
     async eventosExistentes(ids) {
       const f = await db.select({ id: taskEvents.id }).from(taskEvents).where(inArray(taskEvents.id, ids));

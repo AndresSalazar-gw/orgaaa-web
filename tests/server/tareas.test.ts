@@ -30,7 +30,7 @@ export function repoEnMemoria() {
   ]);
   const tareas = new Map<string, NewTask>();
   const eventos = new Map<string, NewTaskEvent>();
-  const ws = new Map<string, { id: string; userId: string; name: string }>();
+  const ws = new Map<string, { id: string; userId: string; name: string; icon?: string; archivedAt?: Date | null }>();
   const reglas = new Map<string, ReglaNueva[]>();
   const entrantes = new Map<string, { id: string; userId: string; taskId: string | null; status: string }>();
   const guardados: Escritura[][] = [];
@@ -58,7 +58,10 @@ export function repoEnMemoria() {
       return ids.map((id) => ws.get(id)).filter((w): w is NonNullable<typeof w> => !!w);
     },
     async workspacesDe(userId) {
-      return [...ws.values()].filter((w) => w.userId === userId).map((w) => w.id);
+      return [...ws.values()].filter((w) => w.userId === userId && !w.archivedAt).map((w) => w.id);
+    },
+    async tareasDeWs(userId, wsId) {
+      return [...tareas.values()].filter((t) => t.userId === userId && t.workspaceId === wsId).map((t) => t.id!);
     },
     async eventosExistentes(ids) {
       return ids.filter((id) => eventos.has(id));
@@ -85,6 +88,13 @@ export function repoEnMemoria() {
           reglas.set(e.fila.id!, e.reglas);
         } else if (e.t === 'reglas.reemplazar') {
           reglas.set(e.wsId, e.reglas);
+        } else if (e.t === 'ws.actualizar') {
+          const w = ws.get(e.id);
+          if (w && w.userId === userId) Object.assign(w, { name: e.set.name, icon: e.set.icon });
+        } else if (e.t === 'ws.archivar') {
+          const w = ws.get(e.id);
+          if (w && w.userId === userId) w.archivedAt = e.at;
+          for (const t of tareas.values()) if (t.userId === userId && t.workspaceId === e.id) t.workspaceId = null;
         } else if (e.t === 'usuario.perfil') {
           const u = usuarios.get(userId)!;
           Object.assign(u, { name: e.set.name, apps: e.set.apps });
@@ -386,6 +396,56 @@ describe('banner de Orga', () => {
     const id = deIA(r, { userId: OTRO });
     expect((await aplicarCambios(r.repo, YO, [op({ tipo: 'tarea.sugerencia', id } as never)], AHORA))[0].estado).toBe('no_encontrada');
     expect(validarOp(op({ tipo: 'tarea.fecha', id, fecha: 'viernes' } as never))).toBeNull();
+  });
+});
+
+/* ---------- renombrar y eliminar workspace ---------- */
+describe('renombrar y eliminar workspace', () => {
+  function conWs() {
+    const r = repoEnMemoria();
+    const wsId = nuevoUuid();
+    r.ws.set(wsId, { id: wsId, userId: YO, name: 'Trabajo', icon: 'T' });
+    return { ...r, wsId };
+  }
+
+  it('renombrar cambia nombre e ícono', async () => {
+    const r = conWs();
+    const [res] = await aplicarCambios(r.repo, YO, [op({ tipo: 'ws.renombrar', id: r.wsId, name: 'Oficina', icon: 'O' } as never)], AHORA);
+    expect(res.estado).toBe('ok');
+    expect(r.ws.get(r.wsId)).toMatchObject({ name: 'Oficina', icon: 'O' });
+  });
+
+  it('un nombre vacío no vale', () => {
+    expect(validarOp(op({ tipo: 'ws.renombrar', id: nuevoUuid(), name: '   ', icon: '' } as never))).toBeNull();
+  });
+
+  it('eliminar archiva el workspace y sus tareas quedan sin workspace (no se borran), cada una con su evento', async () => {
+    const r = conWs();
+    const a = crear({ ws: r.wsId });
+    const b = crear({ ws: r.wsId });
+    const c = crear();
+    await aplicarCambios(r.repo, YO, [a.op, b.op, c.op], AHORA);
+    expect(r.tareas.get(a.id)!.workspaceId).toBe(r.wsId);
+    const [res] = await aplicarCambios(r.repo, YO, [op({ tipo: 'ws.eliminar', id: r.wsId } as never)], AHORA);
+    expect(res.estado).toBe('ok');
+    expect(r.ws.get(r.wsId)!.archivedAt).toEqual(AHORA);
+    expect(r.tareas.size).toBe(3);
+    expect([a.id, b.id].map((id) => r.tareas.get(id)!.workspaceId)).toEqual([null, null]);
+    expect(tiposDe(r.eventos, a.id)).toEqual(['created', 'updated']);
+    expect(tiposDe(r.eventos, c.id)).toEqual(['created']);
+    const ev = [...r.eventos.values()].find((e) => e.taskId === a.id && e.type === 'updated')!;
+    expect(ev.meta).toMatchObject({ campos: ['ws'], de: r.wsId, motivo: 'workspace_eliminado' });
+    // Ya no aparece entre los workspaces de la persona; un reintento no hace nada.
+    expect(await r.repo.workspacesDe(YO)).toEqual([]);
+    expect((await aplicarCambios(r.repo, YO, [op({ tipo: 'ws.eliminar', id: r.wsId } as never)], AHORA))[0].estado).toBe('no_encontrada');
+  });
+
+  it('no se puede eliminar ni renombrar el workspace de otra persona', async () => {
+    const r = conWs();
+    const res = await aplicarCambios(r.repo, OTRO, [op({ tipo: 'ws.eliminar', id: r.wsId } as never), op({ tipo: 'ws.renombrar', id: r.wsId, name: 'X', icon: 'X' } as never)], AHORA);
+    expect(res.map((x) => x.estado)).toEqual(['no_encontrada', 'no_encontrada']);
+    expect(r.ws.get(r.wsId)!.name).toBe('Trabajo');
+    expect(r.ws.get(r.wsId)!.archivedAt).toBeUndefined();
   });
 });
 

@@ -1,12 +1,15 @@
 'use client';
+import { useState } from 'react';
 import * as stylex from '@stylexjs/stylex';
 import WsIcon from '@/components/WsIcon';
 import { userName } from '@/lib/core';
 import { USOS } from '@/lib/data';
 import { setBg } from '@/state/actions';
 import { useS } from '@/state/store';
+import type { Workspace } from '@/state/types';
+import { colors } from '@/styles/tokens.stylex';
 import { ui } from '@/styles/ui';
-import { addWs } from './actions';
+import { addWs, eliminarWs, renombrarWs } from './actions';
 import { st } from './cuenta.styles';
 import PaneBack from './pane-back';
 
@@ -74,16 +77,140 @@ export default function PanePerfil() {
         </button>
       </div>
       {s.workspaces.map((w) => (
-        <div key={w.id} {...stylex.props(ui.glass, st.row)}>
-          <WsIcon icon={w.icon} color={w.color} />
-          <span {...stylex.props(st.rowT)}>
-            {w.name}
-            <br />
-            <span {...stylex.props(ui.label)}>{[...w.channels.slice(0, 2), ...w.people.slice(0, 2)].join(' · ')}</span>
-          </span>
-          <span {...stylex.props(st.rowM)}>{s.tasks.filter((t) => t.ws === w.id && !t.done).length} pendientes</span>
-        </div>
+        <FilaWs key={w.id} w={w} pendientes={s.tasks.filter((t) => t.ws === w.id && !t.done).length} />
       ))}
     </>
   );
 }
+
+// FilaWs() un workspace con Renombrar (ahí mismo) y Eliminar (con confirmación: sus tareas no se borran).
+function FilaWs({ w, pendientes }: { w: Workspace; pendientes: number }) {
+  const [modo, setModo] = useState<'ver' | 'renombrar' | 'eliminar'>('ver');
+  const [nombre, setNombre] = useState(w.name);
+  const guardar = () => {
+    if (renombrarWs(w.id, nombre)) setModo('ver');
+  };
+
+  if (modo === 'renombrar') {
+    return (
+      <form
+        {...stylex.props(ui.glass, st.row)}
+        onSubmit={(e) => {
+          e.preventDefault();
+          guardar();
+        }}
+      >
+        <WsIcon icon={w.icon} color={w.color} />
+        <input
+          autoFocus
+          aria-label={'Nuevo nombre para ' + w.name}
+          value={nombre}
+          maxLength={60}
+          onChange={(e) => setNombre(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setNombre(w.name);
+              setModo('ver');
+            }
+          }}
+          {...stylex.props(st.rowT, fila.input)}
+        />
+        <button type="submit" {...stylex.props(ui.chip, ui.chipOn, fila.chip)}>
+          Guardar
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setNombre(w.name);
+            setModo('ver');
+          }}
+          {...stylex.props(ui.chip, fila.chip)}
+        >
+          Cancelar
+        </button>
+      </form>
+    );
+  }
+
+  if (modo === 'eliminar') {
+    return (
+      <div {...stylex.props(ui.glass, st.row)} role="alertdialog" aria-label={'Eliminar ' + w.name}>
+        <WsIcon icon={w.icon} color={w.color} />
+        <span {...stylex.props(st.rowT, fila.pregunta)}>
+          ¿Eliminar «{w.name}»?
+          <br />
+          <span {...stylex.props(ui.label)}>
+            {pendientes
+              ? `${pendientes === 1 ? 'Su tarea queda' : `Sus ${pendientes} tareas quedan`} sin workspace. No se borra nada.`
+              : 'No tiene tareas pendientes.'}
+          </span>
+        </span>
+        <button type="button" onClick={() => eliminarWs(w.id)} {...stylex.props(ui.chip, fila.chip, fila.peligro)}>
+          Eliminar
+        </button>
+        <button type="button" onClick={() => setModo('ver')} {...stylex.props(ui.chip, fila.chip)}>
+          Cancelar
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div {...stylex.props(ui.glass, st.row)}>
+      <WsIcon icon={w.icon} color={w.color} />
+      <span {...stylex.props(st.rowT)}>
+        {w.name}
+        <br />
+        <span {...stylex.props(ui.label)}>{[...w.channels.slice(0, 2), ...w.people.slice(0, 2)].join(' · ')}</span>
+      </span>
+      <span {...stylex.props(st.rowM)}>{pendientes} pendientes</span>
+      <button
+        type="button"
+        aria-label={'Renombrar ' + w.name}
+        onClick={() => {
+          setNombre(w.name);
+          setModo('renombrar');
+        }}
+        {...stylex.props(st.sectBtn, fila.accion)}
+      >
+        Renombrar
+      </button>
+      <button type="button" aria-label={'Eliminar ' + w.name} onClick={() => setModo('eliminar')} {...stylex.props(st.sectBtn, fila.accion)}>
+        Eliminar
+      </button>
+    </div>
+  );
+}
+
+const fila = stylex.create({
+  input: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    borderBottomWidth: '1px',
+    borderStyle: 'solid',
+    borderColor: 'rgba(255, 255, 255, 0.3)',
+    color: 'inherit',
+    fontFamily: 'inherit',
+    paddingTop: '4px',
+    paddingBottom: '4px',
+    outlineStyle: 'none',
+  },
+  pregunta: {
+    fontSize: '15px',
+  },
+  chip: {
+    paddingTop: '6px',
+    paddingBottom: '6px',
+    paddingLeft: '12px',
+    paddingRight: '12px',
+    fontSize: '12.5px',
+    whiteSpace: 'nowrap',
+  },
+  peligro: {
+    color: colors.orange,
+    borderColor: { default: 'rgba(239, 122, 53, 0.5)', ':hover': colors.orange },
+  },
+  accion: {
+    whiteSpace: 'nowrap',
+  },
+});
